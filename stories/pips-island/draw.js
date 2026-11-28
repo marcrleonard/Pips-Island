@@ -77,8 +77,8 @@ function drawPops(){
   for (const p of S.pops) { if (p.scene !== S.scene) continue;
     const a = Math.min(1, 2 - p.t*1.1); ctx.globalAlpha = Math.max(0,a);
     const yy = p.y - p.t*30;
-    ctx.lineWidth = 5; ctx.strokeStyle = '#fffaf0'; ctx.strokeText(p.text, p.x, yy);
-    ctx.fillStyle = C.ink; ctx.fillText(p.text, p.x, yy);
+    ctx.lineWidth = 5; ctx.lineJoin = 'round'; ctx.strokeStyle = '#f7ecd3'; ctx.strokeText(p.text, p.x, yy);
+    ctx.fillStyle = '#4a3a28'; ctx.fillText(p.text, p.x, yy);
   }
   ctx.globalAlpha = 1;
 }
