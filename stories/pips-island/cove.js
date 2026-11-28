@@ -314,6 +314,7 @@ function drawBoatAt(x, y, t, k = 1){
 const PUFF_ROCK = { x:1640, y:562 };
 function drawPuffRock(){
   cached('puff-rock', PUFF_ROCK.x, PUFF_ROCK.y, [-44,-30,46,26], () => {
+    if (paintStorySprite('mossy-rock',PUFF_ROCK.x,PUFF_ROCK.y+14,1,1.6)) return;
     const pts = slabPts(rng(612), PUFF_ROCK.x, PUFF_ROCK.y, 38, 22, 6);
     ctx.fillStyle = '#7d7568'; polyPath(pts, 0, 12); ctx.fill();
     ctx.fillStyle = '#a39a8a'; polyPath(pts); ctx.fill();

@@ -165,8 +165,9 @@ function drawNest(){
 function drawSeal(t){
   const {x,y} = sealRock;
   ctx.beginPath(); ctx.ellipse(x,y+6,70+Math.sin(t)*4,24,0,0,Math.PI*2); ctx.fillStyle='rgba(255,255,255,.4)'; ctx.fill();
-  ell(x,y,58,22,'#a9a79a'); ell(x-12,y-8,36,12,'#bdbbae');
   const lift = Math.max(0, Math.sin(t*0.6))*6;
+  if (paintStorySprite('mossy-rock',x,y+12,1,2.2)) { paintStorySprite('pearl-seal',x+6,y-14-lift*0.4,1,1.15); return; }
+  ell(x,y,58,22,'#a9a79a'); ell(x-12,y-8,36,12,'#bdbbae');
   ell(x+4,y-18,30,12,'#8d9aa3');
   circ(x+30,y-26-lift,11,'#8d9aa3');
   circ(x+34,y-29-lift,1.8,C.ink); circ(x+40,y-24-lift,2,'#3b2a22');
@@ -213,6 +214,7 @@ function drawTree(tr){
   const {x,y,s,hue,kind} = tr;
   if (kind==='pine') return drawPine(x,y,s);
   if (kind==='birch') return drawBirch(x,y,s,S.t);
+  if (paintStorySprite('birch-tree',x,y,hue>0.5?1:-1,s*1.05)) return;   // stand-in until a round fruit-tree sprite exists
   shadow(x,y+4,34*s);
   ctx.fillStyle='#9a7556'; ctx.beginPath(); ctx.roundRect(x-6*s,y-36*s,12*s,40*s,4); ctx.fill();
   const g1 = hue>0.5 ? '#6f9e55' : '#7aa75c', g2 = hue>0.5 ? '#86b665' : '#93bf6c';
