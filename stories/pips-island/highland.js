@@ -474,7 +474,7 @@ function drawHRock(x,y,r,i){
 // ---------- the new friends ----------
 function drawStag(n,t){
   const {x,y} = n; const bob = Math.sin(t*1.6)*1;
-  if (paintStorySprite('willow',x,y+bob,n.face||1)) return;
+  if (paintStorySprite('willow',x,y,n.face||1)) return;
   ctx.save(); ctx.translate(x, y + bob); ctx.scale(n.face||1, 1);
   // legs
   ctx.strokeStyle='#a67f4f'; ctx.lineWidth=7; ctx.lineCap='round';
@@ -497,7 +497,7 @@ function drawStag(n,t){
   ctx.restore();
 }
 function drawFawn(n,t){
-  if (paintStorySprite('juniper',n.x,n.y+Math.sin(t*2.2),n.face||1)) return;
+  if (paintStorySprite('juniper',n.x,n.y,n.face||1)) return;
   const {x,y} = n; const bob = Math.sin(t*2)*1;
   ctx.save(); ctx.translate(x, y + bob); ctx.scale(n.face||1, 1);
   ctx.strokeStyle='#cb9f67'; ctx.lineWidth=5; ctx.lineCap='round';
@@ -516,7 +516,7 @@ function drawFawn(n,t){
   ctx.restore();
 }
 function drawSquirrel(n,t){
-  if (paintStorySprite('pine-squirrel',n.x,n.y+Math.sin(t*3)*1.4,n.face||1)) return;
+  if (paintStorySprite('pine-squirrel',n.x,n.y,n.face||1)) return;
   const {x,y} = n; const bob = Math.sin(t*3)*1.2;
   ctx.save(); ctx.translate(x, y + bob); ctx.scale(n.face||1, 1);
   // big curled tail
@@ -538,7 +538,7 @@ function drawSquirrel(n,t){
   ctx.restore();
 }
 function drawSkylark(n,t){
-  if (paintStorySprite(n.gliding ? 'lark-gliding' : 'lark',n.x,n.y+Math.sin(t*4)*2,n.face||1)) return;
+  if (paintStorySprite(n.gliding ? 'lark-gliding' : 'lark',n.x,n.y+(n.gliding ? Math.sin(t*4)*2 : 0),n.face||1)) return;
   const {x,y} = n; const hop = n.gliding ? Math.sin(t*3)*6 : Math.sin(t*2.4)*1;
   ctx.save(); ctx.translate(x, y - (n.gliding?16:0) + hop); ctx.scale(n.face||1, 1);
   if (!n.gliding) { ell(-4,2,5,2.5,'#8a6c48'); ell(6,2,5,2.5,'#8a6c48'); }   // little legs when perched
@@ -555,8 +555,8 @@ function drawSkylark(n,t){
   ctx.restore();
 }
 function drawHNpc(n,t){
-  // a friend on the move bobs a little with each step (matches drawNpcStyled)
-  const walk = fn => n.moving ? () => { ctx.save(); ctx.translate(0, -Math.abs(Math.sin(n.walkT||0))*3); fn(); ctx.restore(); } : fn;
+  // a friend on the move waddles, pivoting on their feet (matches drawNpcStyled)
+  const walk = fn => n.moving ? () => { ctx.save(); ctx.translate(n.x, n.y); ctx.rotate(Math.sin(n.walkT||0)*0.05); ctx.translate(-n.x, -n.y); fn(); ctx.restore(); } : fn;
   if (n.id==='stag' || n.id==='willow') return styled(n.x, n.y, [-40,-120,46,8], walk(() => drawStag(n,t)), { shadow:30, h:70, key:'npc:willow', fps:12 });
   if (n.id==='juniper') return styled(n.x, n.y, [-28,-66,30,6], walk(() => drawFawn(n,t)), { shadow:20, h:48, key:'npc:juniper', fps:12 });
   if (n.id==='pine') return styled(n.x, n.y, [-34,-60,30,6], walk(() => drawSquirrel(n,t)), { shadow:14, h:40, key:'npc:pine', fps:12 });

@@ -168,7 +168,7 @@ function drawSeal(t){
   const {x,y} = sealRock;
   ctx.beginPath(); ctx.ellipse(x,y+6,70+Math.sin(t)*4,24,0,0,Math.PI*2); ctx.fillStyle='rgba(255,255,255,.4)'; ctx.fill();
   const lift = Math.max(0, Math.sin(t*0.6))*6;
-  if (paintStorySprite('mossy-rock',x,y+12,1,2.2)) { paintStorySprite('pearl-seal',x+6,y-14-lift*0.4,1,1.15); return; }
+  if (paintStorySprite('mossy-rock',x,y+12,1,2.2)) { paintStorySprite('pearl-seal',x+6,y-14,1,1.15); return; }
   ell(x,y,58,22,'#a9a79a'); ell(x-12,y-8,36,12,'#bdbbae');
   ell(x+4,y-18,30,12,'#8d9aa3');
   circ(x+30,y-26-lift,11,'#8d9aa3');
@@ -280,7 +280,7 @@ function drawOtter(P,t){
   const pose = S.hasLantern && S.scene === 'cave' ? 'pip-with-lantern'
     : P.moving ? (Math.sin(P.walk) >= 0 ? 'pip-walk-a' : 'pip-walk-b')
     : S.dialog?.lines[S.dialog.i]?.speaker === 'pip' ? 'pip-talking' : 'pip-idle-pose';
-  if (paintStorySprite(pose,x,y-bob,P.face||1)) return;
+  if (paintStorySprite(pose,x,y,P.face||1)) return;
   const sq = P.moving ? Math.sin(P.walk*2)*0.05 : Math.sin(t*2.2)*0.018;
   ctx.save(); ctx.translate(x,y-bob); ctx.scale(P.face*(1-sq*0.6),1+sq);
   // tail
@@ -319,7 +319,7 @@ function drawOtter(P,t){
   ctx.restore();
 }
 function drawDuck(x,y,s,face,t,mama){
-  if (paintStorySprite(mama ? 'mama-duck' : 'duckling',x,y+Math.sin(t*3+x)*1.2,face||1,mama ? s : s/0.55)) return;
+  if (paintStorySprite(mama ? 'mama-duck' : 'duckling',x,y,face||1,mama ? s : s/0.55)) return;
   ctx.save(); ctx.translate(x,y); ctx.scale(face||1,1);
   if (!mama || true) shadow(0,2,16*s);
   const body = mama ? '#fffdf6' : '#f6d55c', dark = mama ? '#e8e3d4' : '#e9bf3f';
@@ -370,7 +370,7 @@ function drawPicnic(t){
 function drawHog(n,t){
   const {x,y} = n; shadow(x,y+2,24);
   const bob = Math.sin(t*2.2)*1;
-  if (paintStorySprite('hazel',x,y+bob,n.face||1)) return;
+  if (paintStorySprite('hazel',x,y,n.face||1)) return;
   ctx.save(); ctx.translate(x,y+bob);
   ctx.fillStyle='#7a5a44';
   for (let i=0;i<9;i++){ const a = Math.PI*(0.95+i*0.11); ctx.beginPath(); ctx.moveTo(Math.cos(a)*16-2,-14+Math.sin(a)*14); ctx.lineTo(Math.cos(a)*30-2,-14+Math.sin(a)*26); ctx.lineTo(Math.cos(a+0.12)*16-2,-14+Math.sin(a+0.12)*14); ctx.fill(); }
