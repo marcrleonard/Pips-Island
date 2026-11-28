@@ -231,7 +231,7 @@ function drawTideWater(t){
 // ---------- Cove drawing ----------
 function drawPuffin(x,y,s,face,t,captain){
   const sprite = captain ? 'captain-puff' : s < 0.7 ? 'pebble' : 'adult-puffin';
-  if (paintStorySprite(sprite,x,y+Math.sin(t*2.6+x*0.01)*1.2,face||1,sprite === 'pebble' ? s/0.62 : s)) return;
+  if (paintStorySprite(sprite,x,y,face||1,sprite === 'pebble' ? s/0.62 : s)) return;
   ctx.save(); ctx.translate(x,y); ctx.scale((face||1)*s, s);
   const bob = Math.sin(t*2.6 + x*0.01)*1.2;
   ell(-4,0,5,2.5,'#f08a3c'); ell(6,0,5,2.5,'#f08a3c');
