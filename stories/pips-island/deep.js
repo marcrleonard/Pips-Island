@@ -437,8 +437,8 @@ function drawGuide(t){
     const by = sy - 70 - Math.sin(t*3)*6, pulse = 0.5 + 0.5*Math.sin(t*3);
     const g = ctx.createRadialGradient(sx, by, 2, sx, by, 34); g.addColorStop(0, `rgba(255,236,160,${0.55+0.3*pulse})`); g.addColorStop(1, 'rgba(255,236,160,0)');
     ctx.fillStyle = g; ctx.beginPath(); ctx.arc(sx, by, 34, 0, Math.PI*2); ctx.fill();
-    ctx.fillStyle = '#fffaf0'; ctx.beginPath(); ctx.arc(sx, by, 17, 0, Math.PI*2); ctx.fill();
-    ctx.strokeStyle = '#e0904a'; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.fillStyle = '#f7ecd3'; ctx.beginPath(); ctx.arc(sx, by, 17, 0, Math.PI*2); ctx.fill(); ctx.strokeStyle = '#b08a55'; ctx.lineWidth = 1.6; ctx.stroke();
+    ctx.strokeStyle = '#c9772e'; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     ctx.beginPath(); ctx.moveTo(sx-7, by-4); ctx.lineTo(sx, by+4); ctx.lineTo(sx+7, by-4); ctx.stroke();
   } else {        // an arrow at the screen edge, pointing the way
     const cx = innerWidth/2, cy = innerHeight/2, a = Math.atan2(sy - cy, sx - cx);
@@ -446,8 +446,8 @@ function drawGuide(t){
     const ax = cx + Math.cos(a)*k, ay = cy + Math.sin(a)*k + (Math.sin(a) < 0 ? 30 : 0), nud = Math.sin(t*4)*4;
     ctx.translate(ax + Math.cos(a)*nud, ay + Math.sin(a)*nud); ctx.rotate(a);
     ctx.fillStyle = 'rgba(52,67,58,.25)'; ctx.beginPath(); ctx.arc(1, 3, 22, 0, Math.PI*2); ctx.fill();
-    ctx.fillStyle = '#fffaf0'; ctx.beginPath(); ctx.arc(0, 0, 22, 0, Math.PI*2); ctx.fill();
-    ctx.fillStyle = '#e0904a'; ctx.beginPath(); ctx.moveTo(12, 0); ctx.lineTo(-6, -10); ctx.lineTo(-2, 0); ctx.lineTo(-6, 10); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#f7ecd3'; ctx.beginPath(); ctx.arc(0, 0, 22, 0, Math.PI*2); ctx.fill(); ctx.strokeStyle = '#b08a55'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = '#c9772e'; ctx.beginPath(); ctx.moveTo(12, 0); ctx.lineTo(-6, -10); ctx.lineTo(-2, 0); ctx.lineTo(-6, 10); ctx.closePath(); ctx.fill();
   }
   ctx.restore();
 }
