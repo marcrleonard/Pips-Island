@@ -262,7 +262,7 @@ function drawMouse(n,t,stool=true){
     ell(x-30,y-2+fl*0.3,3.5,6,'#ffcf5a'); circ(x-30,y,1.6,'#fff6e8');
   } else shadow(x,y+2,16);
   const bob = Math.sin(t*3)*1.2;
-  if (paintStorySprite('fern',x,y+bob+(stool ? -2 : 0),n.face||1)) return;
+  if (paintStorySprite('fern',x,y+(stool ? -2 : 0),n.face||1)) return;
   ctx.save(); ctx.translate(x, y + bob + (stool ? -2 : 0));
   ctx.strokeStyle='#e0a9a0'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(-10,-2); ctx.quadraticCurveTo(-28,0,-24,14); ctx.stroke();
   ell(0,-10,12,13,'#c9a27e'); ell(2,-8,7,8,'#efdcc2');

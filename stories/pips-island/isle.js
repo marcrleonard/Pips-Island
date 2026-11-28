@@ -210,7 +210,7 @@ function drawPebble(n, t){
   else { circ(n.x-5, n.y-10, 3, '#fbf8ef'); circ(n.x+5, n.y-10, 3, '#fbf8ef'); circ(n.x-5+wig*0.4, n.y-10, 1.4, '#2e3138'); circ(n.x+5+wig*0.4, n.y-10, 1.4, '#2e3138'); }
 }
 function drawNana(n, t){
-  if (!paintStorySprite('nana-puff',n.x,n.y+Math.sin(t*1.6)*1.2,n.face||-1)) {
+  if (!paintStorySprite('nana-puff',n.x,n.y,n.face||-1)) {
     drawPuffin(n.x, n.y, 1.05, -1, t*0.6, false);
     // a knitted shawl and little glasses
     ctx.save(); ctx.translate(n.x, n.y); ctx.scale(-1.05, 1.05);

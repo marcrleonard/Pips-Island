@@ -2,6 +2,7 @@
 const storyAtlases = {};
 const storyTerrain = {};
 let storyTerrainScene;
+let STORY_PAINTED = false;   // set while baking a sprite that used painted art, so it is not re-graded
 
 function loadStoryAtlases(){
   for (const [group, asset] of Object.entries(STORY_ART.atlases)) {
@@ -19,7 +20,9 @@ function paintStorySprite(name, x, y, face = 1, scale = 1, angle = 0){
   const image = storyAtlases[sprite.atlas];
   if (!image?.complete || !image.naturalWidth) return false;
   const [dx,dy,w,h] = sprite.draw;
+  STORY_PAINTED = true;
   ctx.save();
+  ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
   ctx.translate(x,y);
   ctx.scale(face*scale,scale);
   if (angle) ctx.rotate(angle);

@@ -247,7 +247,7 @@ function drawPuffinDive(n,t){
   ctx.restore();
 }
 function drawDNpc(n,t){
-  const walk = fn => n.moving ? () => { ctx.save(); ctx.translate(0,-Math.abs(Math.sin(n.walkT||0))*2); fn(); ctx.restore(); } : fn;
+  const walk = fn => n.moving ? () => { ctx.save(); ctx.translate(n.x, n.y); ctx.rotate(Math.sin(n.walkT||0)*0.04); ctx.translate(-n.x, -n.y); fn(); ctx.restore(); } : fn;
   if (n.id==='marina') return styled(n.x, n.y, [-50,-48,50,40], walk(() => drawTurtle(n,t)), { key:'npc:marina', fps:12 });
   if (n.id==='seal')   return styled(n.x, n.y, [-48,-34,34,20], walk(() => drawSealSwim(n,t)), { key:'npc:seal:deep', fps:12 });
   if (n.id==='puffin') return styled(n.x, n.y, [-30,-34,30,22], walk(() => drawPuffinDive(n,t)), { key:'npc:puffin:deep', fps:12 });
