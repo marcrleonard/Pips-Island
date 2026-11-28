@@ -66,6 +66,18 @@ const POOLS = [
   { x:1255, y:900, k:'hermit',  name:'a little hermit crab' },
   { x:1495, y:812, k:'fishy',   name:'a tiny stripy fish' },
 ];
+// Traced water edges on the painted shelf, relative to each pool's quest anchor.
+const POOL_SHAPES = [
+  [[-45,-10],[-37,-19],[-29,-21],[-30,-28],[-20,-34],[-6,-33],[2,-24],[12,-22],[17,-16],[35,-15],[54,-9],[58,-2],[48,5],[37,7],[27,16],[13,20],[4,27],[-15,23],[-31,15],[-37,5]],
+  [[-45,-3],[-38,-14],[-23,-21],[-6,-23],[23,-20],[45,-12],[58,-1],[61,12],[54,22],[36,32],[13,33],[28,22],[28,11],[14,9],[0,13],[-9,19],[-25,15],[-40,7]],
+  [[-43,1],[-28,-9],[-5,-14],[9,-19],[25,-20],[18,-28],[31,-37],[50,-37],[71,-30],[71,-21],[63,-11],[46,-11],[37,-6],[41,7],[33,10],[17,9],[5,18],[-12,17],[-27,13],[-45,14]],
+  [[-59,-13],[-39,-16],[-24,-26],[-8,-29],[0,-36],[18,-37],[35,-34],[53,-44],[64,-45],[59,-29],[44,-16],[39,-4],[28,9],[24,24],[3,23],[-11,31],[-20,26],[-25,11],[-39,-1],[-57,-3]],
+];
+const poolOutline = (i,scale=1) => {
+  const {x,y} = POOLS[i];
+  return smoothPts(POOL_SHAPES[i].map(([dx,dy]) => [x+dx*scale,y+dy*scale]),4);
+};
+const POOL_WATER = POOLS.map((_,i) => poolOutline(i));
 const COVE_LADDER = { x:200, y:356 };
 const DOCK = { x0:1680, x1:1800, y0:572, y1:626 };
 const WOOD_SPOTS = [[560,742],[860,800],[1150,812],[1400,744]];
@@ -74,12 +86,26 @@ const FAR_ISLE = { x:1600, y:1130 };   // Puffin Isle, out at sea: Captain Puff'
 const tideH = () => 0.5 - 0.5*Math.cos(2*Math.PI*S.tideT/36);
 const onShelf = (x,y) => insidePoly(SHELF, x, y, 8);
 const onSandCove = (x,y) => insidePoly(BEACH, x, y, 10);
-const inPool = (x,y) => POOLS.some(p => ((x-p.x)/40)**2 + ((y-p.y)/24)**2 < 1);
+const inPool = (x,y) => POOLS.some((p,i) => Math.abs(x-p.x)<76 && Math.abs(y-p.y)<49 && inPoly(POOL_WATER[i],x,y));
 function coveWalkable(x,y){
   if (x > DOCK.x0 && x < DOCK.x1-6 && y > DOCK.y0+4 && y < DOCK.y1-4) return true;
   if (S.day >= 3 && d2(x,y,PUFF_ROCK.x,PUFF_ROCK.y+4) < 34) return false;
-  if (onSandCove(x,y)) return true;
-  return onShelf(x,y) && !inPool(x,y);
+  return (onSandCove(x,y) || onShelf(x,y)) && !inPool(x,y);
+}
+// A tap on the water means "look in this pool". Route to an open bank
+// within discovery range, including when the closest grid cell is isolated.
+function findCovePath(px,py,x,y){
+  const pool = POOLS.find((_,i) => inPoly(POOL_WATER[i],x,y));
+  if (!pool) return findPath('cove',px,py,x,y);
+  const banks = [[0,-48],[0,48],[-48,0],[48,0],[-34,-34],[34,-34],[-34,34],[34,34]]
+    .map(([dx,dy]) => [pool.x+dx,pool.y+dy])
+    .filter(([bx,by]) => coveWalkable(bx,by))
+    .sort(([ax,ay],[bx,by]) => d2(px,py,ax,ay)-d2(px,py,bx,by));
+  for (const [bx,by] of banks) {
+    const path = findPath('cove',px,py,bx,by), end = path?.[path.length-1];
+    if (end && d2(end.x,end.y,pool.x,pool.y)<=66) return path;
+  }
+  return findPath('cove',px,py,x,y);
 }
 // How deep Pip is: 0 on dry ground, rising to 1 a little way into the water. He wades first, then swims.
 function swimDepth(x,y){
@@ -162,13 +188,11 @@ function drawShelf(){
     ctx.beginPath(); ctx.moveTo(x, y+8); ctx.quadraticCurveTo(x+6, y+18, x+2, y+30); ctx.stroke();
   }
 }
-const POOL_SHAPES = POOLS.map((p,i) => { const R = rng(200+i); return Array.from({length:7}, (_,k) => { const a = k/7*Math.PI*2, j = 0.85 + R()*0.25; return [Math.cos(a)*j, Math.sin(a)*j]; }); });
-const poolOutline = (i, rx, ry) => smoothPts(POOL_SHAPES[i].map(([u,v]) => [POOLS[i].x + u*rx, POOLS[i].y + v*ry]), 6);
 function drawPoolBasin(i){
-  ctx.fillStyle = '#5d564c'; polyPath(poolOutline(i, 50, 31)); ctx.fill();
+  ctx.fillStyle = '#5d564c'; polyPath(poolOutline(i,1.12)); ctx.fill();
   const p = POOLS[i], g = ctx.createLinearGradient(0, p.y-26, 0, p.y+26);
   g.addColorStop(0,'#2f7684'); g.addColorStop(1,'#7cc3cd');
-  ctx.fillStyle = g; polyPath(poolOutline(i, 42, 25)); ctx.fill();
+  ctx.fillStyle = g; polyPath(POOL_WATER[i]); ctx.fill();
 }
 function waterline(x){ return 1030 - tideH()*240 + Math.sin(x*0.012 + S.tideT*0.9)*7; }
 const poolVisible = p => Math.max(0, Math.min(1, (waterline(p.x) - p.y - 8) / 28));
@@ -176,7 +200,7 @@ function drawPool(p, t){
   const i = POOLS.indexOf(p), visible = poolVisible(p);
   if (!visible) return;
   ctx.save();
-  polyPath(poolOutline(i, 41, 24)); ctx.clip();
+  polyPath(POOL_WATER[i]); ctx.clip();
   ctx.strokeStyle='#d6f2e5'; ctx.lineWidth=1.1; ctx.lineCap='round';
   for (let j=0; j<2; j++){
     const phase=(t*0.48+i*0.37+j*0.5)%1;
