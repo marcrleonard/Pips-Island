@@ -15,6 +15,7 @@ function loadStoryAtlases(){
   }
 }
 
+const artReady = name => { const s = STORY_ART.sprites[name], im = s && storyAtlases[s.atlas]; return !!(im?.complete && im.naturalWidth); };
 function paintStorySprite(name, x, y, face = 1, scale = 1, angle = 0){
   const sprite = STORY_ART.sprites[name];
   const image = storyAtlases[sprite.atlas];

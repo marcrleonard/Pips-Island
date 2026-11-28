@@ -233,10 +233,22 @@ function leafCurls(x, y, s, spots, col){
   ctx.strokeStyle = 'rgba(52,80,46,.35)';
   for (const [dx,dy] of spots){ ctx.beginPath(); ctx.arc(x+(dx+6)*s, y+(dy+12)*s, 4*s, Math.PI*0.15, Math.PI*0.8); ctx.stroke(); }
 }
+// Soft ground shading for the painted oak, drawn straight onto the ground (not inside the sprite's box, which
+// would clip it): a dark pool where the roots meet the earth, and the canopy's shadow falling to the lower right.
+function bigTreeShadow(){
+  const {x,y} = bigTree;
+  const pool = (cx, cy, rx, ry, a) => { ctx.save(); ctx.translate(cx, cy); ctx.scale(1, ry/rx);
+    const g = ctx.createRadialGradient(0,0,rx*0.08,0,0,rx); g.addColorStop(0,`rgba(44,40,20,${a})`); g.addColorStop(0.55,`rgba(44,40,20,${a*0.55})`); g.addColorStop(1,'rgba(44,40,20,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0,0,rx,0,Math.PI*2); ctx.fill(); ctx.restore(); };
+  pool(x+150, y+70, 170, 60, 0.24);      // canopy shadow, cast down-right by the low sun
+  pool(x+8, y+24, 110, 28, 0.55);        // roots in the earth
+}
 function drawBigTree(t){
   const {x,y} = bigTree;
+  if (artReady('brambles-tree')) {
+    paintStorySprite('brambles-tree',x,y); return;   // its shadow is painted on the ground first (bigTreeShadow)
+  }
   shadow(x,y+22,80);
-  if (paintStorySprite('brambles-tree',x,y)) return;
   ctx.fillStyle='#8c6a4d'; ctx.beginPath(); ctx.moveTo(x-30,y+24); ctx.quadraticCurveTo(x-18,y-40,x-22,y-80); ctx.lineTo(x+22,y-80); ctx.quadraticCurveTo(x+18,y-40,x+32,y+24); ctx.closePath(); ctx.fill();
   ell(x+4,y-52,9,12,'#5e4636');
   const sway = Math.sin(t*0.7)*2;
