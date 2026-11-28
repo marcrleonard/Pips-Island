@@ -721,7 +721,7 @@ function drawNorthPathGround(){
     const C0 = [[x-4,y+130],[x+8,y+70],[x-2,y+10],[x+2,y-52]], W0 = [34,27,19,12];
     const edge = (side,g) => catmullRom(C0.map(([px,py],i) => [px+side*(W0[i]+g), py]), 6);
     const band = (g,col) => { const pts = [...edge(-1,g), ...edge(1,g).reverse()]; ctx.fillStyle=col; ctx.beginPath(); pts.forEach(([px,py],i)=> i?ctx.lineTo(px,py):ctx.moveTo(px,py)); ctx.closePath(); ctx.fill(); };
-    band(6, 'rgba(60,50,40,.22)'); band(0, '#c8ad7e'); band(-7, '#d6c08f');
+    band(6, 'rgba(120,90,50,.18)'); band(0, '#d2ae78'); band(-7, '#dcbd8a');
     const R = rng(77); for (let i=0;i<14;i++){ const u=R(), py=y+130-u*180, px=x+(R()-0.5)*(34-u*20); ell(px, py, 2.2, 1.7, R()>0.5?'#b4a68e':'#9c9078'); }
     for (const [px,py] of [[x-44,y+110],[x+40,y+96],[x-34,y+40],[x+30,y+20]]) hTuft(px,py);
   });
@@ -733,6 +733,12 @@ function drawNorthMounds(t){
     ctx.fillStyle='rgba(236,244,242,.7)'; ctx.beginPath(); ctx.moveTo(x-14,y-132); ctx.quadraticCurveTo(x+6,y-152,x+24,y-128); ctx.quadraticCurveTo(x+6,y-136,x-14,y-132); ctx.fill();
   }
   cached('np-mounds', x, y, [-160,-100,160,30], () => {
+    // painted version: a mossy boulder each side of the gap, with tall grass at its foot
+    if (paintStorySprite('mossy-rock',x-78,y-4,1,2.3)) {
+      paintStorySprite('mossy-rock',x+80,y-6,-1,2.1);
+      for (const [dx,dy,f] of [[-122,8,1],[-38,10,-1],[40,8,1],[124,6,-1]]) paintStorySprite('tall-grass',x+dx,y+dy,f,0.8);
+      return;
+    }
     for (const [dx,dy] of NP_MOUNDS){ const s = dx<0 ? -1 : 1, mx=x+dx, my=y+dy;
       ell(mx, my+10, 70, 24, 'rgba(40,58,34,.22)');
       ell(mx, my-8, 64, 40, '#6f9e55'); ell(mx-s*10, my-20, 44, 26, '#86b664'); ell(mx-s*16, my-30, 20, 10, '#9cc874');
