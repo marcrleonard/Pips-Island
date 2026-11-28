@@ -10,6 +10,7 @@ function loadStoryAtlases(){
     image.onload = () => {
       poseCache.clear();
       spriteCache.clear();
+      if (typeof S !== 'undefined' && S) renderQuests();
     };
     image.src = asset.src;
   }
