@@ -96,11 +96,17 @@ function drawDeepStatic(){
   // the trench: a dark cleft dropping away on the lower right
   const tr = smoothPts([[TRENCH.x0,TRENCH.y0-40],[TRENCH.x0+180,TRENCH.y0+40],[TRENCH.x0+360,TRENCH.y0+160],[2240,TRENCH.y0+120],[2240,DH+40],[TRENCH.x0-40,DH+40],[TRENCH.x0-120,TRENCH.y0+200]]);
   polyPath(tr); const tg = ctx.createLinearGradient(0,TRENCH.y0,0,DH); tg.addColorStop(0,'rgba(10,26,42,.35)'); tg.addColorStop(1,'rgba(5,14,24,.92)'); ctx.fillStyle = tg; ctx.fill();
-  // rocks and coral on the bed
-  for (const [x,y,r] of D_ROCKS){ ell(x,y,r,r*0.6,'#6f6a5c'); ell(x-r*0.25,y-r*0.3,r*0.5,r*0.3,'#847d6c'); }
-  for (const [x,y,s,c] of D_CORAL) drawCoralStatic(x,y,s,c);
   // kelp holdfasts (roots) baked; the fronds sway live
   for (const [x,y,s] of D_KELP){ ell(x,y+6,14*s,6*s,'#4f6a3c'); }
+}
+function drawSeabedDetails(){
+  for (const [x,y,r] of D_ROCKS) {
+    if (paintStorySprite('seabed-rock',x,y,1,r/37)) continue;
+    ell(x,y,r,r*0.6,'#6f6a5c'); ell(x-r*0.25,y-r*0.3,r*0.5,r*0.3,'#847d6c');
+  }
+  for (const [x,y,s,c] of D_CORAL) {
+    if (!paintStorySprite('seabed-coral',x,y,1,s)) drawCoralStatic(x,y,s,c);
+  }
 }
 function drawCoralStatic(x,y,s,c){
   ctx.save(); ctx.translate(x,y); ctx.scale(s,s); ctx.strokeStyle=c; ctx.lineWidth=7; ctx.lineCap='round';
@@ -268,6 +274,7 @@ function drawDeep(t){
 
   S.dfish.forEach(f => drawDFish(f,t));
 
+  drawSeabedDetails();
   const ents = [];
   D_KELP.forEach(([x,y,s]) => ents.push({y, f:() => drawKelp(x,y,300*s+120,s,t)}));
   S.pearls.forEach(pl => ents.push({y:pl.y, f:() => drawPearl(pl,t)}));

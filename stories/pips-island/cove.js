@@ -199,7 +199,8 @@ function drawTideWater(t){
 
 // ---------- Cove drawing ----------
 function drawPuffin(x,y,s,face,t,captain){
-  if (paintStorySprite(captain ? 'captain-puff' : 'pebble',x,y+Math.sin(t*2.6+x*0.01)*1.2,face||1,captain ? s : s/0.62)) return;
+  const sprite = captain ? 'captain-puff' : s < 0.7 ? 'pebble' : 'adult-puffin';
+  if (paintStorySprite(sprite,x,y+Math.sin(t*2.6+x*0.01)*1.2,face||1,sprite === 'pebble' ? s/0.62 : s)) return;
   ctx.save(); ctx.translate(x,y); ctx.scale((face||1)*s, s);
   const bob = Math.sin(t*2.6 + x*0.01)*1.2;
   ell(-4,0,5,2.5,'#f08a3c'); ell(6,0,5,2.5,'#f08a3c');
@@ -328,6 +329,7 @@ function drawBoat(t){
 function drawFarIsle(t){
   const {x,y} = FAR_ISLE;
   cached('far-isle', x, y, [-230,-110,230,40], () => {
+    if (paintStorySprite('far-puffin-isle',x,y)) return;
     ctx.fillStyle = 'rgba(255,255,255,.55)'; polyPath(smoothPts([[x-210,y+14],[x-120,y-10],[x+40,y-16],[x+200,y+6],[x+150,y+26],[x-150,y+28]])); ctx.fill();
     ctx.fillStyle = '#86a98a'; polyPath(smoothPts([[x-190,y+8],[x-120,y-44],[x-40,y-70],[x+60,y-78],[x+150,y-40],[x+190,y+6]])); ctx.fill();
     ctx.fillStyle = '#9dbd8f'; polyPath(smoothPts([[x-150,y-20],[x-60,y-62],[x+60,y-72],[x+120,y-44],[x+20,y-30]])); ctx.fill();

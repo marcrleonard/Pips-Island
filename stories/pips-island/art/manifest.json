@@ -974,6 +974,276 @@
         59.407,
         66.893
       ]
+    },
+    "round-tree": {
+      "atlas": "island-extras",
+      "rect": [
+        5,
+        5,
+        395,
+        378
+      ],
+      "draw": [
+        -51.034,
+        -92.641,
+        102.067,
+        97.674
+      ]
+    },
+    "bird-nest": {
+      "atlas": "island-extras",
+      "rect": [
+        410,
+        5,
+        133,
+        114
+      ],
+      "draw": [
+        -16.211,
+        -13.925,
+        32.421,
+        27.85
+      ]
+    },
+    "butterfly": {
+      "atlas": "island-extras",
+      "rect": [
+        5,
+        393,
+        98,
+        67
+      ],
+      "draw": [
+        -11.955,
+        -8.198,
+        23.911,
+        16.396
+      ]
+    },
+    "coastal-gull": {
+      "atlas": "island-extras",
+      "rect": [
+        410,
+        393,
+        183,
+        69
+      ],
+      "draw": [
+        -22.339,
+        -8.478,
+        44.678,
+        16.956
+      ]
+    },
+    "adult-puffin": {
+      "atlas": "coast-extras",
+      "rect": [
+        5,
+        5,
+        181,
+        198
+      ],
+      "draw": [
+        -22.11,
+        -44.879,
+        44.22,
+        48.489
+      ]
+    },
+    "sea-thrift": {
+      "atlas": "coast-extras",
+      "rect": [
+        699,
+        5,
+        195,
+        157
+      ],
+      "draw": [
+        -23.774,
+        -34.63,
+        47.549,
+        38.26
+      ]
+    },
+    "far-puffin-isle": {
+      "atlas": "coast-extras",
+      "rect": [
+        5,
+        269,
+        684,
+        197
+      ],
+      "draw": [
+        -212.485,
+        -93.911,
+        424.97,
+        122.396
+      ]
+    },
+    "dock-deck": {
+      "atlas": "coast-extras",
+      "rect": [
+        699,
+        269,
+        481,
+        254
+      ],
+      "draw": [
+        -58.605,
+        -30.93,
+        117.209,
+        61.86
+      ]
+    },
+    "thistle-plant": {
+      "atlas": "highland-extras",
+      "rect": [
+        5,
+        5,
+        190,
+        203
+      ],
+      "draw": [
+        -23.238,
+        -45.873,
+        46.475,
+        49.611
+      ]
+    },
+    "highland-nook": {
+      "atlas": "highland-extras",
+      "rect": [
+        422,
+        5,
+        407,
+        189
+      ],
+      "draw": [
+        -49.657,
+        -36.471,
+        99.313,
+        46.127
+      ]
+    },
+    "lark-gliding": {
+      "atlas": "highland-extras",
+      "rect": [
+        5,
+        306,
+        177,
+        143
+      ],
+      "draw": [
+        -21.609,
+        -45.479,
+        43.218,
+        34.958
+      ]
+    },
+    "waterfall": {
+      "atlas": "highland-extras",
+      "rect": [
+        422,
+        306,
+        135,
+        291
+      ],
+      "draw": [
+        -43.583,
+        -93.945,
+        87.165,
+        187.89
+      ]
+    },
+    "cave-sprigs": {
+      "atlas": "cave-deep-extras",
+      "rect": [
+        5,
+        5,
+        159,
+        83
+      ],
+      "draw": [
+        -19.428,
+        -15.91,
+        38.856,
+        20.338
+      ]
+    },
+    "seabed-coral": {
+      "atlas": "cave-deep-extras",
+      "rect": [
+        536,
+        5,
+        293,
+        191
+      ],
+      "draw": [
+        -35.776,
+        -41.956,
+        71.551,
+        46.731
+      ]
+    },
+    "seabed-rock": {
+      "atlas": "cave-deep-extras",
+      "rect": [
+        5,
+        206,
+        309,
+        126
+      ],
+      "draw": [
+        -37.63,
+        -21.072,
+        75.26,
+        30.702
+      ]
+    },
+    "tide-pool-shelf": {
+      "atlas": "cave-deep-extras",
+      "rect": [
+        536,
+        206,
+        521,
+        191
+      ],
+      "draw": [
+        -182.807,
+        -67.018,
+        365.614,
+        134.035
+      ]
+    },
+    "pip-carrying": {
+      "atlas": "pip-extras",
+      "rect": [
+        5,
+        5,
+        209,
+        278
+      ],
+      "draw": [
+        -25.521,
+        -62.507,
+        51.042,
+        68.013
+      ]
+    },
+    "pip-talking": {
+      "atlas": "pip-extras",
+      "rect": [
+        236,
+        5,
+        221,
+        279
+      ],
+      "draw": [
+        -26.951,
+        -62.504,
+        53.902,
+        68.008
+      ]
     }
   },
   "atlases": {
@@ -1000,6 +1270,21 @@
     },
     "pip-poses": {
       "file": "pip-poses.webp"
+    },
+    "island-extras": {
+      "file": "island-extras.webp"
+    },
+    "coast-extras": {
+      "file": "coast-extras.webp"
+    },
+    "highland-extras": {
+      "file": "highland-extras.webp"
+    },
+    "cave-deep-extras": {
+      "file": "cave-deep-extras.webp"
+    },
+    "pip-extras": {
+      "file": "pip-extras.webp"
     }
   },
   "terrain": {
@@ -1011,22 +1296,22 @@
     "cave": {
       "file": "cave-terrain.webp",
       "scale": 1.5,
-      "edge": "rgb(33,25,22)"
+      "edge": "rgb(17,32,46)"
     },
     "cave-digging": {
       "file": "cave-digging-terrain.webp",
       "scale": 1.5,
-      "edge": "rgb(33,25,21)"
+      "edge": "rgb(17,32,46)"
     },
     "cave-open": {
       "file": "cave-open-terrain.webp",
       "scale": 1.5,
-      "edge": "rgb(33,25,22)"
+      "edge": "rgb(17,32,46)"
     },
     "cove-back": {
       "file": "cove-back-terrain.webp",
       "scale": 1.5,
-      "edge": "rgb(151,189,183)"
+      "edge": "rgb(99,154,147)"
     },
     "cove-top": {
       "file": "cove-top-terrain.webp",
@@ -1035,7 +1320,7 @@
     "isle-back": {
       "file": "isle-back-terrain.webp",
       "scale": 1.5,
-      "edge": "rgb(147,186,180)"
+      "edge": "rgb(106,159,149)"
     },
     "isle-top": {
       "file": "isle-top-terrain.webp",
@@ -1044,12 +1329,12 @@
     "highland": {
       "file": "highland-terrain.webp",
       "scale": 1.5,
-      "edge": "rgb(228,226,214)"
+      "edge": "rgb(230,229,212)"
     },
     "deep": {
       "file": "deep-terrain.webp",
       "scale": 1.5,
-      "edge": "rgb(85,164,178)"
+      "edge": "rgb(46,111,132)"
     }
   }
 }

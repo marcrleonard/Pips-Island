@@ -149,7 +149,7 @@ function drawBurrow(x,y){
   ctx.fillStyle = '#c9b48e'; ctx.beginPath(); ctx.ellipse(x, y+3, 20, 5, 0, 0, Math.PI*2); ctx.fill();
 }
 function drawThrift(x,y,s){
-  if (paintStorySprite('meadow-flowers',x,y,1,s)) return;
+  if (paintStorySprite('sea-thrift',x,y,1,s)) return;
   const R = rng(Math.round(x*7+y));
   ctx.fillStyle = '#6f9e55'; ctx.beginPath(); ctx.ellipse(x, y, 30*s, 12*s, 0, Math.PI, 0); ctx.fill();
   ctx.strokeStyle = '#5f8a4c'; ctx.lineWidth = 1.6;

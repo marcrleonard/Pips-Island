@@ -157,9 +157,11 @@ function drawHouse(t){
 }
 function drawNest(){
   const {x,y} = nest;
-  ell(x,y,30,13,'#9a7556'); ell(x,y-2,22,8,'#7d5c43');
-  ctx.strokeStyle='#b89170'; ctx.lineWidth=2;
-  for (let i=0;i<9;i++){ const a=i/9*Math.PI*2; ctx.beginPath(); ctx.moveTo(x+Math.cos(a)*18,y+Math.sin(a)*7); ctx.lineTo(x+Math.cos(a+0.6)*31,y+Math.sin(a+0.6)*13); ctx.stroke(); }
+  if (!paintStorySprite('bird-nest',x,y)) {
+    ell(x,y,30,13,'#9a7556'); ell(x,y-2,22,8,'#7d5c43');
+    ctx.strokeStyle='#b89170'; ctx.lineWidth=2;
+    for (let i=0;i<9;i++){ const a=i/9*Math.PI*2; ctx.beginPath(); ctx.moveTo(x+Math.cos(a)*18,y+Math.sin(a)*7); ctx.lineTo(x+Math.cos(a+0.6)*31,y+Math.sin(a+0.6)*13); ctx.stroke(); }
+  }
   if (S.quests.duck.state==='done') { circ(x-5,y-4,4,'#fdf7e8'); }
 }
 function drawSeal(t){
@@ -187,6 +189,7 @@ function drawGull(g,t){
   const flap = Math.sin(g.p*6)*7;
   const y = g.y + Math.sin(g.p*0.8)*20;
   ell(g.x+30,y+120,10,3,'rgba(52,67,58,.1)');
+  if (paintStorySprite('coastal-gull',g.x,y,1,0.86+Math.abs(flap)*0.02,Math.sin(g.p*3)*0.12)) return;
   ctx.strokeStyle='#fffaf0'; ctx.lineWidth=3.5; ctx.lineCap='round'; ctx.lineJoin='round';
   ctx.beginPath(); ctx.moveTo(g.x-16,y-flap); ctx.quadraticCurveTo(g.x-8,y-6-flap*0.4,g.x,y); ctx.quadraticCurveTo(g.x+8,y-6-flap*0.4,g.x+16,y-flap); ctx.stroke();
   ctx.strokeStyle='rgba(52,67,58,.35)'; ctx.lineWidth=1.2; ctx.stroke();
@@ -213,6 +216,7 @@ function drawTree(tr){
   const {x,y,s,hue,kind} = tr;
   if (kind==='pine') return drawPine(x,y,s);
   if (kind==='birch') return drawBirch(x,y,s,S.t);
+  if (paintStorySprite('round-tree',x,y,hue>0.5 ? 1 : -1,s)) return;
   shadow(x,y+4,34*s);
   ctx.fillStyle='#9a7556'; ctx.beginPath(); ctx.roundRect(x-6*s,y-36*s,12*s,40*s,4); ctx.fill();
   const g1 = hue>0.5 ? '#6f9e55' : '#7aa75c', g2 = hue>0.5 ? '#86b665' : '#93bf6c';
@@ -262,7 +266,8 @@ function drawOtter(P,t){
   const x=P.x, y=P.y;
   shadow(x,y+2,22);
   const pose = S.hasLantern && S.scene === 'cave' ? 'pip-with-lantern'
-    : P.moving ? (Math.sin(P.walk) >= 0 ? 'pip-walk-a' : 'pip-walk-b') : 'pip-idle-pose';
+    : P.moving ? (Math.sin(P.walk) >= 0 ? 'pip-walk-a' : 'pip-walk-b')
+    : S.dialog?.lines[S.dialog.i]?.speaker === 'pip' ? 'pip-talking' : 'pip-idle-pose';
   if (paintStorySprite(pose,x,y-bob,P.face||1)) return;
   const sq = P.moving ? Math.sin(P.walk*2)*0.05 : Math.sin(t*2.2)*0.018;
   ctx.save(); ctx.translate(x,y-bob); ctx.scale(P.face*(1-sq*0.6),1+sq);

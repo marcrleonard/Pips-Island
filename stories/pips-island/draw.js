@@ -3,7 +3,7 @@ function draw(){
   const t = S.t;
   LOOK = lookFor(S.scene);
   ctx.setTransform(1,0,0,1,0,0);
-  ctx.fillStyle = S.scene==='cave' ? '#241b18' : (GROUND_EDGE || C.sea); ctx.fillRect(0,0,cvs.width,cvs.height);
+  ctx.fillStyle = S.scene==='cave' ? '#11202e' : (GROUND_EDGE || C.sea); ctx.fillRect(0,0,cvs.width,cvs.height);
   ctx.setTransform(DPR*cam.z,0,0,DPR*cam.z,-cam.x*DPR*cam.z,-cam.y*DPR*cam.z);
   if (S.scene==='cave') drawCave(t); else if (S.scene==='cove') drawCove(t); else if (S.scene==='isle') drawIsle(t); else if (S.scene==='highland') drawHighland(t); else if (S.scene==='deep') drawDeep(t); else drawIsland(t);
   drawOverlays(t);
@@ -12,7 +12,6 @@ function drawIsland(t){
   drawStoryGround('island', W, H, drawGroundStatic);
   if (S.day >= 2) drawPicnic(t);
   drawGroundLive(t);
-  drawNorthPathGround();
 
   // tall grass where ducklings hide (the plain tufts are part of the ground image)
   const tuftSpots = S.ducklings.filter(d=>d.state==='hidden').map(d=>({x:d.x,y:d.y,duck:true}));
@@ -42,7 +41,7 @@ function drawIsland(t){
     ents.push({y:n.y, f:() => drawNpcStyled(n,t,false)});
   });
   ents.push({y:S.player.y, f:() => drawPipStyled(t)});
-  ents.push({y:NORTH_PATH.y-14, f:() => drawNorthMounds(t)});
+  ents.push({y:NORTH_PATH.y-14, f:() => drawNorthPassEffects(t)});
   ents.push({y:NORTH_PATH.y+NP_SIGN.dy, f:drawNorthSign});
   // swimming ducklings sit on pond, draw before entities sorted (pond is ground)
   S.ducklings.forEach(d => { if (d.state==='swim') styled(d.x, d.y, [-26,-24,26,8], () => drawSwimDuck(d.x,d.y,d.face||1,t, S.day>=2 ? 1.35 : 1), {key:'swim:'+S.ducklings.indexOf(d), fps:12}); });
@@ -56,6 +55,10 @@ function drawIsland(t){
   // butterflies
   for (const b of S.butterflies) {
     const fl = Math.abs(Math.sin(b.p*12));
+    ctx.save(); ctx.translate(b.x,b.y); ctx.rotate(Math.sin(b.p)*0.45); ctx.scale(0.34+fl*0.66,1);
+    const painted = paintStorySprite('butterfly',0,0);
+    ctx.restore();
+    if (painted) continue;
     ctx.fillStyle = b.c;
     ell(b.x-4*fl, b.y, 5*fl+1, 4, b.c); ell(b.x+4*fl, b.y, 5*fl+1, 4, b.c);
   }

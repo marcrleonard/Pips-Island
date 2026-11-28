@@ -311,6 +311,7 @@ function drawGlowcap(g,t){
 // Decorative glow-berry sprigs: thin curly stems with tiny warm bulbs. Deliberately unlike glowcaps
 // (no cap, no teal, small and low) so the things to collect stand out.
 function drawCaveShroom(m,t){
+  if (paintStorySprite('cave-sprigs',m.x,m.y,m.v>0.5 ? 1 : -1,0.75+m.v*0.22)) return;
   ctx.lineCap='round';
   for (let i=0;i<m.n;i++){
     const x = m.x + (i-m.n/2)*8, y = m.y + (i%2)*4, h = 10 + ((i*7+m.v*10)%6), bend = (i%2 ? 1 : -1)*4;
@@ -344,7 +345,7 @@ function drawFog(lights, dark){
   if (fogC.width !== fw || fogC.height !== fh) { fogC.width = fw; fogC.height = fh; }
   fctx.setTransform(1,0,0,1,0,0); fctx.globalCompositeOperation='source-over';
   fctx.clearRect(0,0,fogC.width,fogC.height);
-  fctx.fillStyle = `rgba(12,10,26,${dark})`; fctx.fillRect(0,0,fogC.width,fogC.height);
+  fctx.fillStyle = `rgba(9,17,28,${dark})`; fctx.fillRect(0,0,fogC.width,fogC.height);
   fctx.globalCompositeOperation='destination-out';
   const k = cam.z*DPR/2;
   for (const L of lights) {
@@ -367,7 +368,7 @@ function drawFog(lights, dark){
   ctx.restore();
 }
 
-// The rock, tunnels, pool basin, ladder, roots and glowing sprigs are baked once per tunnel stage.
+// The fallback bakes the rock, tunnels, pool basin, ladder, and roots once per tunnel stage.
 function drawCaveStatic(){
   ctx.fillStyle='#241b18'; ctx.fillRect(0,0,CW,CH);
   ctx.fillStyle='#2e2420'; for (const sp of caveSpecks) { ctx.beginPath(); ctx.arc(sp.x,sp.y,sp.r,0,Math.PI*2); ctx.fill(); }
@@ -390,13 +391,12 @@ function drawCaveStatic(){
   for (const r of caveRoots) { ctx.lineWidth = 4 + r.v*3;
     ctx.beginPath(); ctx.moveTo(r.x,r.y); ctx.quadraticCurveTo(r.x+r.bend, r.y+r.len*0.5, r.x+r.bend*0.5, r.y+r.len); ctx.stroke();
     ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(r.x+r.bend*0.4, r.y+r.len*0.5); ctx.lineTo(r.x+r.bend*0.4+10, r.y+r.len*0.65); ctx.stroke(); }
-  caveShrooms.forEach(m => drawCaveShroom(m,0));
 }
 function drawCave(t){
   const ground = ['cave', 'cave-digging', 'cave-open'][digStage()];
   drawStoryGround(ground, CW, CH, drawCaveStatic);
   drawNewTunnel(t);
-  ctx.strokeStyle='rgba(180,230,240,.35)'; ctx.lineWidth=1.5;
+  caveShrooms.forEach((m,i) => cached('cave-sprig:'+i,m.x,m.y,[-21,-24,21,8],() => drawCaveShroom(m,0)));  ctx.strokeStyle='rgba(180,230,240,.35)'; ctx.lineWidth=1.5;
   for (let i=0;i<2;i++){ const k=((t*0.25+i/2)%1); ctx.globalAlpha=1-k; ctx.beginPath(); ctx.ellipse(cpool.x+14,cpool.y+6,8+k*44,(8+k*44)*0.55,0,0,Math.PI*2); ctx.stroke(); }
   ctx.globalAlpha=1;
   drawPoolFish(t);
@@ -425,7 +425,7 @@ function drawCave(t){
     if (n.id==='mouse') lights.push({x:n.x-30, y:n.y-4, r:120, c:'255,200,110', g:0.3});
     if (n.id==='mole') lights.push(S.moleLantern ? {x:n.x-24, y:n.y-56, r:150, c:'255,224,138', g:0.3} : {x:n.x, y:n.y-20, r:60, a:0.5}); });
   drawGrain(0.45);
-  drawFog(lights, 0.9 - 0.45*lt);
+  drawFog(lights, 0.54 - 0.27*lt);
   ctx.setTransform(DPR*cam.z,0,0,DPR*cam.z,-cam.x*DPR*cam.z,-cam.y*DPR*cam.z);
   drawSparksAndMoths(t);
   drawMarkers(t);
