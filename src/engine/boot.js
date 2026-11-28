@@ -40,4 +40,5 @@ document.getElementById('again').addEventListener('click', () => {
   setTimeout(() => speak('pip.again'), 300);
 });
 
+loadStoryAtlases();
 resize(); init(); requestAnimationFrame(frame);

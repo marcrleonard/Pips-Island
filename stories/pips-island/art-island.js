@@ -40,7 +40,6 @@ function drawGroundStatic(){
   for (const f of flowers) circ(f.x,f.y,3.2,f.c);
   for (const d of tallDecos) drawCattail(d,0);
   for (const s of [{x:1000,y:700},{x:1500,y:1050},{x:420,y:1100},{x:1700,y:420}]) drawTuft(s.x,s.y,0,0);
-  if (S.day>=2) drawPicnic(0);
   drawMoundStones();
   // the pond sits in a hollow: a dark rim, water that reflects the sky, and the bank's shadow on the water
   ell(pond.x, pond.y+5, pond.r+22, (pond.r+22)*0.64, lit(C.grass, -0.9));
@@ -126,6 +125,13 @@ function drawHouseFx(t){
 function drawHouse(t){
   const {x,y} = house;
   shadow(x,y+4,58);
+  if (paintStorySprite('hazel-cottage',x,y)) {
+    if (S.quests.berry.state==='done') {
+      ell(x+24,y-29,9,4,'#d9a35c');
+      ell(x+24,y-31,7,3,'#5a6fb8');
+    }
+    return;
+  }
   // stump
   ctx.fillStyle='#9a7556'; ctx.beginPath(); ctx.roundRect(x-44,y-76,88,80,14); ctx.fill();
   ctx.strokeStyle='#86644a'; ctx.lineWidth=2;
@@ -186,6 +192,7 @@ function drawGull(g,t){
   ctx.strokeStyle='rgba(52,67,58,.35)'; ctx.lineWidth=1.2; ctx.stroke();
 }
 function drawPine(x,y,s){
+  if (paintStorySprite('pine-tree',x,y,1,s)) return;
   shadow(x,y+4,26*s);
   ctx.fillStyle='#8c6a4d'; ctx.fillRect(x-5*s,y-18*s,10*s,20*s);
   [['#4f8250',0,46,34],['#5d8f5a',-26,38,28],['#6c9c62',-50,28,22]].forEach(([c,dy,w,h]) => {
@@ -194,6 +201,7 @@ function drawPine(x,y,s){
   });
 }
 function drawBirch(x,y,s,t){
+  if (paintStorySprite('birch-tree',x,y,1,s)) return;
   shadow(x,y+4,28*s);
   ctx.fillStyle='#f3efe6'; ctx.beginPath(); ctx.roundRect(x-5*s,y-56*s,10*s,60*s,4); ctx.fill();
   ctx.fillStyle='#5e5a52'; [[-12,6],[-26,4],[-40,5],[-50,3]].forEach(([dy,w]) => ctx.fillRect(x-5*s,y+dy*s,w*s,2*s));
@@ -223,6 +231,7 @@ function leafCurls(x, y, s, spots, col){
 function drawBigTree(t){
   const {x,y} = bigTree;
   shadow(x,y+22,80);
+  if (paintStorySprite('brambles-tree',x,y)) return;
   ctx.fillStyle='#8c6a4d'; ctx.beginPath(); ctx.moveTo(x-30,y+24); ctx.quadraticCurveTo(x-18,y-40,x-22,y-80); ctx.lineTo(x+22,y-80); ctx.quadraticCurveTo(x+18,y-40,x+32,y+24); ctx.closePath(); ctx.fill();
   ell(x+4,y-52,9,12,'#5e4636');
   const sway = Math.sin(t*0.7)*2;
@@ -230,13 +239,18 @@ function drawBigTree(t){
   [[-34,-140,30],[30,-150,26],[0,-175,22]].forEach(([dx,dy,r]) => circ(x+dx+sway,y+dy,r,'#78aa5e'));
   leafCurls(x+sway, y, 1.6, [[-50,-82],[-30,-110],[0,-118],[26,-104],[50,-78],[-12,-92],[38,-90]], '#93c06e');
 }
-function drawRock(r){ shadow(r.x,r.y+4,r.s); ell(r.x,r.y-r.s*0.3,r.s,r.s*0.7,'#b8b6a8'); ell(r.x-r.s*0.25,r.y-r.s*0.5,r.s*0.45,r.s*0.25,'#cfcdc0'); }
+function drawRock(r){
+  shadow(r.x,r.y+4,r.s);
+  if (paintStorySprite('mossy-rock',r.x,r.y,1,r.s/25)) return;
+  ell(r.x,r.y-r.s*0.3,r.s,r.s*0.7,'#b8b6a8'); ell(r.x-r.s*0.25,r.y-r.s*0.5,r.s*0.45,r.s*0.25,'#cfcdc0'); }
 function drawBush(b,t){
   shadow(b.x,b.y+2,30);
+  if (paintStorySprite(b.berry ? 'berry-bush' : 'picked-berry-bush',b.x,b.y)) return;
   circ(b.x-14,b.y-14,18,'#6f9e55'); circ(b.x+14,b.y-14,18,'#6f9e55'); circ(b.x,b.y-26,20,'#7fae5f');
   if (b.berry) [[-14,-16],[10,-10],[2,-30],[16,-24],[-6,-6]].forEach(([dx,dy],i) => circ(b.x+dx,b.y+dy+Math.sin(t*2+i)*0.6,4.2,'#5a6fb8'));
 }
 function drawTuft(x,y,t,wig){
+  if (paintStorySprite('tall-grass',x,y,1,1,wig*Math.sin(t*14)*0.11)) return;
   ctx.strokeStyle='#5f9150'; ctx.lineWidth=4; ctx.lineCap='round';
   for (let i=-3;i<=3;i++){ const w = wig*Math.sin(t*14+i)*5; ctx.beginPath(); ctx.moveTo(x+i*7,y); ctx.quadraticCurveTo(x+i*8+w,y-22,x+i*10+w*1.6,y-38-Math.abs(i)*-2); ctx.stroke(); }
   ctx.strokeStyle='#86b665';
@@ -247,6 +261,9 @@ function drawOtter(P,t){
   const bob = P.moving ? Math.abs(Math.sin(P.walk))*3 : Math.sin(t*2)*1;
   const x=P.x, y=P.y;
   shadow(x,y+2,22);
+  const pose = S.hasLantern && S.scene === 'cave' ? 'pip-with-lantern'
+    : P.moving ? (Math.sin(P.walk) >= 0 ? 'pip-walk-a' : 'pip-walk-b') : 'pip-idle-pose';
+  if (paintStorySprite(pose,x,y-bob,P.face||1)) return;
   const sq = P.moving ? Math.sin(P.walk*2)*0.05 : Math.sin(t*2.2)*0.018;
   ctx.save(); ctx.translate(x,y-bob); ctx.scale(P.face*(1-sq*0.6),1+sq);
   // tail
@@ -285,6 +302,7 @@ function drawOtter(P,t){
   ctx.restore();
 }
 function drawDuck(x,y,s,face,t,mama){
+  if (paintStorySprite(mama ? 'mama-duck' : 'duckling',x,y+Math.sin(t*3+x)*1.2,face||1,mama ? s : s/0.55)) return;
   ctx.save(); ctx.translate(x,y); ctx.scale(face||1,1);
   if (!mama || true) shadow(0,2,16*s);
   const body = mama ? '#fffdf6' : '#f6d55c', dark = mama ? '#e8e3d4' : '#e9bf3f';
@@ -300,14 +318,17 @@ function drawDuck(x,y,s,face,t,mama){
 function drawSwimDuck(x,y,face,t,s=1){
   ctx.save(); ctx.translate(x,y); ctx.scale(face*s,s);
   ctx.strokeStyle='rgba(255,255,255,.5)'; ctx.lineWidth=1.5; ctx.beginPath(); ctx.ellipse(0,0,14,4,0,0,Math.PI*2); ctx.stroke();
-  ell(0,-4,10,6,'#f6d55c'); circ(6,-11,5,'#f6d55c');
-  ctx.fillStyle='#f09a3e'; ctx.beginPath(); ctx.moveTo(10,-12); ctx.lineTo(15,-10); ctx.lineTo(10,-9); ctx.fill();
-  circ(7,-12,1.2,C.ink);
+  if (!paintStorySprite('duckling',0,0.5,1,0.76)) {
+    ell(0,-4,10,6,'#f6d55c'); circ(6,-11,5,'#f6d55c');
+    ctx.fillStyle='#f09a3e'; ctx.beginPath(); ctx.moveTo(10,-12); ctx.lineTo(15,-10); ctx.lineTo(10,-9); ctx.fill();
+    circ(7,-12,1.2,C.ink);
+  }
   ctx.restore();
 }
 function drawMamaSwim(m, t){
   ctx.save(); ctx.translate(m.x, m.y); ctx.scale(m.face||1, 1);
   ctx.strokeStyle='rgba(255,255,255,.6)'; ctx.lineWidth=2; ctx.beginPath(); ctx.ellipse(0,0,26,7,0,0,Math.PI*2); ctx.stroke();
+  if (paintStorySprite('mama-duck',0,2)) { ctx.restore(); return; }
   ell(0,-8,20,11,'#fffdf6'); ell(-6,-9,10,6,'#e8e3d4'); circ(12,-22,10,'#fffdf6');
   ctx.fillStyle='#f09a3e'; ctx.beginPath(); ctx.moveTo(20,-24); ctx.lineTo(29,-21); ctx.lineTo(20,-18); ctx.fill();
   circ(14,-24,1.8,C.ink); circ(8,-30,3,'#f6c6d0');
@@ -316,6 +337,7 @@ function drawMamaSwim(m, t){
 function drawPicnic(t){
   // Hazel's breakfast picnic outside her house on Day 2
   const x = 830, y = 1100;
+  if (paintStorySprite('picnic',x,y-1,1,0.48)) return;
   ctx.save(); ctx.translate(x,y); ctx.rotate(-0.08);
   ctx.fillStyle='#fbf3e4'; ctx.fillRect(-48,-26,96,52);
   ctx.fillStyle='rgba(216,87,58,.75)';
@@ -331,6 +353,7 @@ function drawPicnic(t){
 function drawHog(n,t){
   const {x,y} = n; shadow(x,y+2,24);
   const bob = Math.sin(t*2.2)*1;
+  if (paintStorySprite('hazel',x,y+bob,n.face||1)) return;
   ctx.save(); ctx.translate(x,y+bob);
   ctx.fillStyle='#7a5a44';
   for (let i=0;i<9;i++){ const a = Math.PI*(0.95+i*0.11); ctx.beginPath(); ctx.moveTo(Math.cos(a)*16-2,-14+Math.sin(a)*14); ctx.lineTo(Math.cos(a)*30-2,-14+Math.sin(a)*26); ctx.lineTo(Math.cos(a+0.12)*16-2,-14+Math.sin(a+0.12)*14); ctx.fill(); }
@@ -347,6 +370,10 @@ function drawHog(n,t){
 function drawCrab(n,t){
   const {x,y} = n; shadow(x,y+2,26);
   const sn = Math.sin(t*3)*0.25;
+  if (paintStorySprite(S.scene === 'deep' ? 'grandpa-crab-deep' : 'grandpa-crab',x,y,n.face||1,1,sn*0.14)) {
+    if (S.quests.shell.state==='done') paintStorySprite('spiral-shell',x-11,y-17,1,0.53);
+    return;
+  }
   ctx.save(); ctx.translate(x,y);
   ctx.strokeStyle='#c4583e'; ctx.lineWidth=3; ctx.lineCap='round';
   for (const sd of [-1,1]) for (let i=0;i<3;i++){ ctx.beginPath(); ctx.moveTo(sd*12,-8+i*3); ctx.lineTo(sd*24,-2+i*4); ctx.lineTo(sd*26,4+i*2); ctx.stroke(); }
@@ -366,6 +393,7 @@ function drawCrab(n,t){
 function drawOwl(n,t){
   const {x,y} = n;
   const tilt = Math.sin(t*0.9)*0.08;
+  if (paintStorySprite('bramble',x,y,1,1,tilt)) return;
   ctx.save(); ctx.translate(x,y); ctx.rotate(tilt);
   ell(0,-18,17,21,'#a58467');
   ell(0,-12,11,13,'#e8d8bf');
@@ -382,6 +410,7 @@ function drawShell(sh,t){
   if (sh.taken) return;
   const {x,y} = sh;
   shadow(x,y+2,12);
+  if (paintStorySprite('spiral-shell',x,y)) { sparkle(x+10,y-22,t); return; }
   ctx.fillStyle='#f7cdb2'; ctx.strokeStyle='#c7835f'; ctx.lineWidth=2.5; ctx.lineCap='round';
   ctx.beginPath(); ctx.moveTo(x-12,y); ctx.bezierCurveTo(x-12,y-20,x+12,y-22,x+12,y-8); ctx.bezierCurveTo(x+12,y,x,y,x,y-8); ctx.bezierCurveTo(x,y-12,x+5,y-12,x+5,y-8); ctx.fill(); ctx.stroke();
   sparkle(x+10,y-22,t);

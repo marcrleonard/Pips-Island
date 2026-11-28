@@ -408,6 +408,12 @@ function drawBridgeHighland(t){
   for (let y=top+6; y<bot-2; y+=13){ const u=(y-top)/(bot-top), sag=Math.sin(u*Math.PI), inset=sag*4;
     ctx.fillStyle = mixHex('#c4a57c', '#9c7e58', sag*0.5); ctx.beginPath(); ctx.roundRect(x0+4+inset, y, x1-x0-8-inset*2, 10, 3); ctx.fill();
     ctx.fillStyle='rgba(90,66,44,.35)'; ctx.fillRect(x0+4+inset, y+8, x1-x0-8-inset*2, 2); }
+  // The painted deck sits inside the original walkable bridge and its railings.
+  ctx.save();
+  ctx.beginPath(); ctx.rect(x0+8,top,x1-x0-16,bot-top); ctx.clip();
+  ctx.globalAlpha = 0.76;
+  paintStorySprite('rope-bridge',mid,(top+bot)/2,1,0.8);
+  ctx.restore();
   // side ropes, bowing in a touch at the middle
   ctx.strokeStyle='#6e4630'; ctx.lineWidth=3.5; ctx.lineCap='round';
   for (const side of [-1,1]){ const ex = side<0 ? x0 : x1; ctx.beginPath();
@@ -417,10 +423,12 @@ function drawBridgeHighland(t){
 }
 function drawHLantern(L,t){
   const on = L.lit;
-  ctx.strokeStyle='#5e4636'; ctx.lineWidth=5; ctx.lineCap='round';
-  ctx.beginPath(); ctx.moveTo(L.x,L.y); ctx.lineTo(L.x,L.y-46); ctx.lineTo(L.x+11,L.y-46); ctx.stroke();
-  ctx.fillStyle = on ? '#ffe08a' : '#4a4038'; ctx.beginPath(); ctx.roundRect(L.x+4,L.y-42,15,18,3); ctx.fill();
-  ctx.strokeStyle='#3a2a22'; ctx.lineWidth=2; ctx.strokeRect(L.x+4,L.y-42,15,18);
+  if (!paintStorySprite(on ? 'trail-lantern' : 'trail-lantern-unlit',L.x,L.y)) {
+    ctx.strokeStyle='#5e4636'; ctx.lineWidth=5; ctx.lineCap='round';
+    ctx.beginPath(); ctx.moveTo(L.x,L.y); ctx.lineTo(L.x,L.y-46); ctx.lineTo(L.x+11,L.y-46); ctx.stroke();
+    ctx.fillStyle = on ? '#ffe08a' : '#4a4038'; ctx.beginPath(); ctx.roundRect(L.x+4,L.y-42,15,18,3); ctx.fill();
+    ctx.strokeStyle='#3a2a22'; ctx.lineWidth=2; ctx.strokeRect(L.x+4,L.y-42,15,18);
+  }
   if (on) { circ(L.x+11,L.y-33,3.4,'#7ff0dc'); sparkle(L.x+24, L.y-48, t*0.7+L.x); }
   else { // a pulsing ring says "relight me"
     const k = (t*0.8 + L.x*0.01) % 1; ctx.strokeStyle=`rgba(255,224,138,${0.6*(1-k)})`; ctx.lineWidth=2.4;
@@ -431,6 +439,11 @@ function drawPlank(pk,t){
   if (pk.taken) return;
   ctx.save(); ctx.translate(pk.x, pk.y); ctx.rotate(pk.a);
   ell(2,5,26,5,'rgba(52,67,58,.2)');
+  if (paintStorySprite('bridge-plank',0,0)) {
+    ctx.restore();
+    sparkle(pk.x+22,pk.y-16,t*0.8+pk.x);
+    return;
+  }
   ctx.fillStyle='#b89a72'; ctx.beginPath(); ctx.roundRect(-26,-6,52,12,5); ctx.fill();
   ctx.strokeStyle='#9a7c56'; ctx.lineWidth=1.4; ctx.beginPath(); ctx.moveTo(-18,-2); ctx.lineTo(14,-2); ctx.moveTo(-10,3); ctx.lineTo(20,3); ctx.stroke();
   circ(8,-2,1.8,'#8a6c48');
@@ -449,12 +462,14 @@ function drawThrift(x,y,s){
 function drawSeed(sd,t){
   if (sd.caught) return;
   const x = sd.px, y = sd.py;
+  if (paintStorySprite('thistle-seed',x,y,1,1,Math.sin(t*1.1+sd.i)*0.25)) return;
   ctx.strokeStyle='rgba(255,255,255,.85)'; ctx.lineWidth=1.4; ctx.lineCap='round';
   for (let i=0;i<9;i++){ const a=i/9*Math.PI*2 + t*0.5; ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x+Math.cos(a)*8, y+Math.sin(a)*8); ctx.stroke(); }
   circ(x,y,2.4,'#efe3cf');
 }
 function drawCairn(){
   cached('h-cairn', CAIRN.x, CAIRN.y, [-30,-64,30,20], () => {
+    if (paintStorySprite('cairn',CAIRN.x,CAIRN.y)) return;
     ell(CAIRN.x,CAIRN.y-6,26,16,'#a39a8a'); ell(CAIRN.x-2,CAIRN.y-22,20,13,'#b1a898'); ell(CAIRN.x,CAIRN.y-36,14,10,'#968d7f'); ell(CAIRN.x+1,CAIRN.y-48,9,7,'#a39a8a');
     circ(CAIRN.x-6,CAIRN.y-50,2,'#e2e0d6');
   }, { shadow:30, h:48, shy:12 });
@@ -464,6 +479,7 @@ function drawHPine(x,y,s,i){
 }
 function drawHRock(x,y,r,i){
   cached('h-rock'+i, x, y, [-r-2,-r*1.1,r+2,r*0.5+2], () => {
+    if (paintStorySprite('mossy-rock',x,y,1,r/25)) return;
     const pts = slabPts(rng(400+i), x, y-r*0.3, r, r*0.7, 6);
     ctx.fillStyle='#857c70'; polyPath(pts,0,8); ctx.fill();
     ctx.fillStyle='#a39a8a'; polyPath(pts); ctx.fill();
@@ -474,6 +490,7 @@ function drawHRock(x,y,r,i){
 // ---------- the new friends ----------
 function drawStag(n,t){
   const {x,y} = n; const bob = Math.sin(t*1.6)*1;
+  if (paintStorySprite('willow',x,y+bob,n.face||1)) return;
   ctx.save(); ctx.translate(x, y + bob); ctx.scale(n.face||1, 1);
   // legs
   ctx.strokeStyle='#a67f4f'; ctx.lineWidth=7; ctx.lineCap='round';
@@ -496,6 +513,7 @@ function drawStag(n,t){
   ctx.restore();
 }
 function drawFawn(n,t){
+  if (paintStorySprite('juniper',n.x,n.y+Math.sin(t*2.2),n.face||1)) return;
   const {x,y} = n; const bob = Math.sin(t*2)*1;
   ctx.save(); ctx.translate(x, y + bob); ctx.scale(n.face||1, 1);
   ctx.strokeStyle='#cb9f67'; ctx.lineWidth=5; ctx.lineCap='round';
@@ -514,6 +532,7 @@ function drawFawn(n,t){
   ctx.restore();
 }
 function drawSquirrel(n,t){
+  if (paintStorySprite('pine-squirrel',n.x,n.y+Math.sin(t*3)*1.4,n.face||1)) return;
   const {x,y} = n; const bob = Math.sin(t*3)*1.2;
   ctx.save(); ctx.translate(x, y + bob); ctx.scale(n.face||1, 1);
   // big curled tail
@@ -535,6 +554,7 @@ function drawSquirrel(n,t){
   ctx.restore();
 }
 function drawSkylark(n,t){
+  if (paintStorySprite('lark',n.x,n.y+Math.sin(t*4)*2,n.face||1)) return;
   const {x,y} = n; const hop = n.gliding ? Math.sin(t*3)*6 : Math.sin(t*2.4)*1;
   ctx.save(); ctx.translate(x, y - (n.gliding?16:0) + hop); ctx.scale(n.face||1, 1);
   if (!n.gliding) { ell(-4,2,5,2.5,'#8a6c48'); ell(6,2,5,2.5,'#8a6c48'); }   // little legs when perched
@@ -560,13 +580,14 @@ function drawHNpc(n,t){
 }
 
 function drawHighland(t){
-  blitGround(bakedGround('highland', HW, HH, drawHighlandStatic), HW, HH);
+  drawStoryGround('highland', HW, HH, drawHighlandStatic);
   // drifting sea of clouds at the base, over the baked static clouds
   ctx.save();
   for (let i=0;i<22;i++){ const bx=(i*331 + t*12)%(HW+400)-200, by=2240+(i*137)%360, w=120+(i%4)*60;
     ctx.fillStyle=`rgba(250,251,250,${0.5+(i%3)*0.15})`; ctx.beginPath(); ctx.ellipse(bx,by,w,w*0.34,0,0,Math.PI*2); ctx.fill(); }
   ctx.restore();
   drawWaterfallLive(t);
+  drawBridgeHighland(t);
 
   const ents = [];
   H_PINES.forEach(([x,y,s],i) => ents.push({y, f:() => faded(x,y,[-50*s,-104*s,50*s,6], () => drawHPine(x,y,s,i))}));
@@ -578,8 +599,6 @@ function drawHighland(t){
   ents.push({y:S.player.y, f:() => drawPipStyled(t)});
   ents.sort((a,b) => a.y-b.y).forEach(e => e.f());
 
-  // the rope bridge spans the gorge (drawn after entities so it reads on top of the chasm)
-  drawBridgeHighland(t);
   // thistle seeds drifting on the wind
   S.seeds.forEach(sd => drawSeed(sd,t));
   // sparkles for caught things

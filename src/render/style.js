@@ -248,6 +248,7 @@ function drawPipSwim(t, k){
       ctx.beginPath(); ctx.moveTo(P.x + back*0.6, line - 1); ctx.lineTo(P.x + back, line - spread*0.45); ctx.moveTo(P.x + back*0.6, line + 3); ctx.lineTo(P.x + back, line + spread*0.6); ctx.stroke(); }
   }
   styled(P.x, P.y, [-44,-70,44,8], () => {
+    if (k > 0.6 && paintStorySprite('pip-surface-swim',P.x,line+8+bob,P.face||1)) return;
     ctx.save(); ctx.translate(0, sink + bob); ctx.globalAlpha = 0.28; drawOtter(P, t); ctx.restore();
     ctx.save(); ctx.beginPath(); ctx.rect(P.x-60, P.y-130, 120, line - (P.y-130)); ctx.clip();
     ctx.translate(0, sink + bob); drawOtter(P, t); ctx.restore();

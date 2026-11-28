@@ -143,11 +143,13 @@ function drawIsleSea(){
   ctx.fillStyle = 'rgba(232,214,170,.35)'; polyPath(SHALLOWS, 0, -20); ctx.fill();
 }
 function drawBurrow(x,y){
+  if (paintStorySprite('burrow-opening',x,y)) return;
   ctx.fillStyle = '#7fa760'; ctx.beginPath(); ctx.ellipse(x, y-6, 30, 20, 0, Math.PI, 0); ctx.fill();
   ctx.fillStyle = '#3a2e28'; ctx.beginPath(); ctx.moveTo(x-16, y); ctx.quadraticCurveTo(x-16, y-24, x, y-24); ctx.quadraticCurveTo(x+16, y-24, x+16, y); ctx.closePath(); ctx.fill();
   ctx.fillStyle = '#c9b48e'; ctx.beginPath(); ctx.ellipse(x, y+3, 20, 5, 0, 0, Math.PI*2); ctx.fill();
 }
 function drawThrift(x,y,s){
+  if (paintStorySprite('meadow-flowers',x,y,1,s)) return;
   const R = rng(Math.round(x*7+y));
   ctx.fillStyle = '#6f9e55'; ctx.beginPath(); ctx.ellipse(x, y, 30*s, 12*s, 0, Math.PI, 0); ctx.fill();
   ctx.strokeStyle = '#5f8a4c'; ctx.lineWidth = 1.6;
@@ -172,15 +174,6 @@ function drawIsleTop(){
   // a sandy path from the jetty up to Nana Puff's door
   ctx.strokeStyle = 'rgba(226,207,160,.9)'; ctx.lineWidth = 30;
   ctx.beginPath(); ctx.moveTo(590, 980); ctx.bezierCurveTo(700, 820, 1000, 720, 1160, 470); ctx.stroke();
-  BURROWS.forEach(([x,y]) => drawBurrow(x,y));
-  // Nana Puff's home: a grassy mound with a round red door and a flower pot
-  const {x,y} = NANA_DOOR;
-  ctx.fillStyle = '#8fbf68'; ctx.beginPath(); ctx.ellipse(x, y+4, 70, 52, 0, Math.PI, 0); ctx.fill();
-  ctx.fillStyle = '#c95b45'; ctx.beginPath(); ctx.arc(x, y, 24, Math.PI, 0); ctx.lineTo(x+24, y+4); ctx.lineTo(x-24, y+4); ctx.closePath(); ctx.fill();
-  ctx.strokeStyle = '#a7463a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x, y-24); ctx.lineTo(x, y+4); ctx.stroke();
-  circ(x+9, y-8, 2.4, '#f4b85a');
-  ctx.fillStyle = '#c7835f'; ctx.beginPath(); ctx.moveTo(x+40, y+4); ctx.lineTo(x+54, y+4); ctx.lineTo(x+51, y-10); ctx.lineTo(x+43, y-10); ctx.closePath(); ctx.fill();
-  circ(x+44, y-15, 4, '#f2a3c4'); circ(x+50, y-17, 4, '#f6d55c');
   // rocks: angular, cut-paper
   ISLE_ROCKS.forEach(([rx,ry,r], i) => {
     const pts = slabPts(rng(300+i), rx, ry-r*0.3, r, r*0.7, 6);
@@ -188,13 +181,22 @@ function drawIsleTop(){
     ctx.fillStyle = '#a39a8a'; polyPath(pts); ctx.fill();
     ctx.fillStyle = 'rgba(255,248,230,.18)'; ctx.beginPath(); ctx.moveTo(rx - r*0.6, ry - r*0.3); ctx.lineTo(rx - r*0.1, ry - r*0.9); ctx.lineTo(rx + r*0.2, ry - r*0.4); ctx.closePath(); ctx.fill();
   });
-  drawLighthouse(null);
   // the jetty
   ctx.fillStyle = '#6e533c'; ctx.fillRect(JETTY.x0, JETTY.y0+8, JETTY.x1-JETTY.x0, JETTY.y1-JETTY.y0);
   ctx.fillStyle = '#8a6a4d'; ctx.fillRect(JETTY.x0, JETTY.y0, JETTY.x1-JETTY.x0, JETTY.y1-JETTY.y0);
   ctx.strokeStyle = '#6e533c'; ctx.lineWidth = 2;
   for (let yy=JETTY.y0+12; yy<JETTY.y1; yy+=14){ ctx.beginPath(); ctx.moveTo(JETTY.x0, yy); ctx.lineTo(JETTY.x1, yy); ctx.stroke(); }
   for (const yy of [JETTY.y0+60, JETTY.y1-8]) for (const xx of [JETTY.x0+4, JETTY.x1-4]) { ctx.fillStyle = '#5e4636'; ctx.fillRect(xx-3, yy-4, 6, 14); }
+}
+function drawNanaHome(){
+  const {x,y} = NANA_DOOR;
+  if (paintStorySprite('nana-cottage',x,y,1,1.1)) return;
+  ctx.fillStyle = '#8fbf68'; ctx.beginPath(); ctx.ellipse(x, y+4, 70, 52, 0, Math.PI, 0); ctx.fill();
+  ctx.fillStyle = '#c95b45'; ctx.beginPath(); ctx.arc(x, y, 24, Math.PI, 0); ctx.lineTo(x+24, y+4); ctx.lineTo(x-24, y+4); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = '#a7463a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x, y-24); ctx.lineTo(x, y+4); ctx.stroke();
+  circ(x+9, y-8, 2.4, '#f4b85a');
+  ctx.fillStyle = '#c7835f'; ctx.beginPath(); ctx.moveTo(x+40, y+4); ctx.lineTo(x+54, y+4); ctx.lineTo(x+51, y-10); ctx.lineTo(x+43, y-10); ctx.closePath(); ctx.fill();
+  circ(x+44, y-15, 4, '#f2a3c4'); circ(x+50, y-17, 4, '#f6d55c');
 }
 // thrift and the near side of a rock are drawn over Pebble when he hides there
 function drawThriftLive(x,y,s){ cached('thrift'+x+','+y, x, y, [-40*s,-40*s,40*s,8], () => drawThrift(x,y,s)); }
@@ -208,12 +210,14 @@ function drawPebble(n, t){
   else { circ(n.x-5, n.y-10, 3, '#fbf8ef'); circ(n.x+5, n.y-10, 3, '#fbf8ef'); circ(n.x-5+wig*0.4, n.y-10, 1.4, '#2e3138'); circ(n.x+5+wig*0.4, n.y-10, 1.4, '#2e3138'); }
 }
 function drawNana(n, t){
-  drawPuffin(n.x, n.y, 1.05, -1, t*0.6, false);
-  // a knitted shawl and little glasses
-  ctx.save(); ctx.translate(n.x, n.y); ctx.scale(-1.05, 1.05);
-  ctx.fillStyle = '#9b7fc4'; ctx.beginPath(); ctx.moveTo(-12,-26); ctx.quadraticCurveTo(2,-14,14,-26); ctx.lineTo(10,-14); ctx.quadraticCurveTo(0,-6,-10,-14); ctx.closePath(); ctx.fill();
-  ctx.strokeStyle = '#6d6474'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(8,-35,3.4,0,Math.PI*2); ctx.stroke();
-  ctx.restore();
+  if (!paintStorySprite('nana-puff',n.x,n.y+Math.sin(t*1.6)*1.2,n.face||-1)) {
+    drawPuffin(n.x, n.y, 1.05, -1, t*0.6, false);
+    // a knitted shawl and little glasses
+    ctx.save(); ctx.translate(n.x, n.y); ctx.scale(-1.05, 1.05);
+    ctx.fillStyle = '#9b7fc4'; ctx.beginPath(); ctx.moveTo(-12,-26); ctx.quadraticCurveTo(2,-14,14,-26); ctx.lineTo(10,-14); ctx.quadraticCurveTo(0,-6,-10,-14); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#6d6474'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(8,-35,3.4,0,Math.PI*2); ctx.stroke();
+    ctx.restore();
+  }
   if (S.fed) for (let i=0;i<2;i++){ const px = NANA_DOOR.x - 10 + i*20, py = NANA_DOOR.y + 2, b = Math.abs(Math.sin(t*4 + i))*3;
     ell(px, py-8-b, 8, 9, '#9a958c'); circ(px+2, py-16-b, 6, '#a8a39a'); circ(px+4, py-17-b, 1.2, '#2e3138'); }
 }
@@ -222,6 +226,7 @@ const eelPhase = (e, t) => (t*0.9 + e.ph) % 3.4;
 function eelAir(e, t){ const ph = eelPhase(e, t); if (ph >= 0.9) return null; const k = ph/0.9;
   return { k, x: e.x - 22 + k*44, y: e.y - Math.sin(k*Math.PI)*34, ang: Math.cos(k*Math.PI)*-0.9 }; }
 function drawEelBody(x, y, ang, s = 1){
+  if (paintStorySprite('sand-eel',x,y,1,s,ang)) return;
   ctx.save(); ctx.translate(x, y); ctx.rotate(ang); ctx.scale(s, s);
   ctx.fillStyle = '#cfd8dc'; ctx.beginPath(); ctx.ellipse(0, 0, 14, 3.4, 0, 0, Math.PI*2); ctx.fill();
   ctx.fillStyle = '#9fb0b8'; ctx.beginPath(); ctx.moveTo(-12,0); ctx.lineTo(-19,-4); ctx.lineTo(-19,4); ctx.closePath(); ctx.fill();
@@ -241,11 +246,14 @@ function drawEel(e, t){
   else sparkle(e.x + 10, e.y - 12, t + e.ph);
 }
 function drawIsle(t){
-  blitGround(bakedGround('isle-sea', IW, IH, drawIsleSea), IW, IH);
+  drawStoryGround('isle-back', IW, IH, drawIsleSea);
   ctx.strokeStyle = 'rgba(255,255,255,.25)'; ctx.lineWidth = 3; ctx.lineCap='round';
   for (let i=0;i<50;i++){ const x=(i*397)%IW, y=(i*233)%IH, o=Math.sin(t*0.8+i)*10; if (insidePoly(ISLE_LAND, x, y)) continue; ctx.beginPath(); ctx.moveTo(x+o,y); ctx.quadraticCurveTo(x+o+14,y-6,x+o+28,y); ctx.stroke(); }
   ctx.lineJoin = 'round'; ctx.strokeStyle = C.foam; ctx.lineWidth = 34 + Math.sin(t*1.2)*6; polyPath(ISLE_LAND); ctx.stroke();
-  blitGround(bakedGround('isle-top', IW, IH, drawIsleTop, {transparent:true}), IW, IH);
+  drawStoryGround('isle-top', IW, IH, drawIsleTop, {transparent:true});
+  BURROWS.forEach(([x,y],i) => cached('isle-burrow:'+i,x,y,[-34,-29,34,10],() => drawBurrow(x,y)));
+  cached('nana-cottage',NANA_DOOR.x,NANA_DOOR.y,[-74,-70,74,14],drawNanaHome);
+  cached('isle-lighthouse',LIGHTHOUSE.x,LIGHTHOUSE.y,[-40,-145,40,21],() => drawLighthouse(null));
   S.eels.forEach(e => drawEel(e, t));
   if (S.boatAt==='isle') drawBoatAt(BOAT_ISLE.bx, BOAT_ISLE.by, t);
 

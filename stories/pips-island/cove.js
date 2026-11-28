@@ -199,6 +199,7 @@ function drawTideWater(t){
 
 // ---------- Cove drawing ----------
 function drawPuffin(x,y,s,face,t,captain){
+  if (paintStorySprite(captain ? 'captain-puff' : 'pebble',x,y+Math.sin(t*2.6+x*0.01)*1.2,face||1,captain ? s : s/0.62)) return;
   ctx.save(); ctx.translate(x,y); ctx.scale((face||1)*s, s);
   const bob = Math.sin(t*2.6 + x*0.01)*1.2;
   ell(-4,0,5,2.5,'#f08a3c'); ell(6,0,5,2.5,'#f08a3c');
@@ -220,6 +221,7 @@ function drawPuffin(x,y,s,face,t,captain){
 // Pearl lies on the sand: she breathes and flicks her tail, but never leaves the ground.
 function drawSealPup(n,t){
   const {x,y} = n, br = Math.sin(t*1.8)*0.025, flick = Math.sin(t*2.4)*0.18;
+  if (paintStorySprite('pearl-seal',x,y,n.face||-1,1+br)) return;
   ctx.save(); ctx.translate(x,y); ctx.scale(-1,1);
   ell(-4,-1,30,5,'rgba(52,67,58,.16)');
   ctx.save(); ctx.translate(-26,-6); ctx.rotate(flick);
@@ -239,13 +241,13 @@ function drawSealPup(n,t){
 }
 function drawLighthouse(t, beamOnly){
   const {x,y} = LIGHTHOUSE;
-  if (!beamOnly) {
-  ell(x+6,y+4,30,8,'rgba(52,67,58,.2)');
-  ctx.fillStyle='#fbf8ef'; ctx.beginPath(); ctx.moveTo(x-20,y); ctx.lineTo(x-13,y-96); ctx.lineTo(x+13,y-96); ctx.lineTo(x+20,y); ctx.closePath(); ctx.fill();
-  ctx.fillStyle='#d8573a'; for (const yy of [-24,-64]) { ctx.beginPath(); ctx.moveTo(x-19+(-yy)*0.075,y+yy); ctx.lineTo(x-17+(-yy-14)*0.075,y+yy-14); ctx.lineTo(x+17-(-yy-14)*0.075,y+yy-14); ctx.lineTo(x+19-(-yy)*0.075,y+yy); ctx.fill(); }
-  ctx.fillStyle='#3f4250'; ctx.fillRect(x-16,y-100,32,5);
-  ctx.fillStyle='#ffe08a'; ctx.fillRect(x-10,y-116,20,16);
-  ctx.fillStyle='#d8573a'; ctx.beginPath(); ctx.moveTo(x-14,y-116); ctx.lineTo(x,y-130); ctx.lineTo(x+14,y-116); ctx.fill();
+  if (!beamOnly && !paintStorySprite('lighthouse',x,y-4)) {
+    ell(x+6,y+4,30,8,'rgba(52,67,58,.2)');
+    ctx.fillStyle='#fbf8ef'; ctx.beginPath(); ctx.moveTo(x-20,y); ctx.lineTo(x-13,y-96); ctx.lineTo(x+13,y-96); ctx.lineTo(x+20,y); ctx.closePath(); ctx.fill();
+    ctx.fillStyle='#d8573a'; for (const yy of [-24,-64]) { ctx.beginPath(); ctx.moveTo(x-19+(-yy)*0.075,y+yy); ctx.lineTo(x-17+(-yy-14)*0.075,y+yy-14); ctx.lineTo(x+17-(-yy-14)*0.075,y+yy-14); ctx.lineTo(x+19-(-yy)*0.075,y+yy); ctx.fill(); }
+    ctx.fillStyle='#3f4250'; ctx.fillRect(x-16,y-100,32,5);
+    ctx.fillStyle='#ffe08a'; ctx.fillRect(x-10,y-116,20,16);
+    ctx.fillStyle='#d8573a'; ctx.beginPath(); ctx.moveTo(x-14,y-116); ctx.lineTo(x,y-130); ctx.lineTo(x+14,y-116); ctx.fill();
   }
   if (t === null) return;
   // slow sweeping beam
@@ -258,6 +260,11 @@ function drawWood(w,t){
   const yy = w.y + (float ? 24 + Math.sin(t*2 + w.x)*3 : 0);
   ctx.save(); ctx.translate(w.x, yy); ctx.rotate(w.a);
   if (!float) ell(2,4,26,5,'rgba(52,67,58,.18)');
+  if (paintStorySprite('driftwood',0,0)) {
+    ctx.restore();
+    if (!float) sparkle(w.x+20,yy-14,t*0.8+w.x);
+    return;
+  }
   ctx.fillStyle='#b89a72'; ctx.beginPath(); ctx.roundRect(-24,-5,48,10,5); ctx.fill();
   ctx.strokeStyle='#9a7c56'; ctx.lineWidth=1.3; ctx.beginPath(); ctx.moveTo(-16,-1); ctx.lineTo(12,-1); ctx.moveTo(-8,2.5); ctx.lineTo(18,2.5); ctx.stroke();
   circ(6,-1,1.6,'#8a6c48');
@@ -267,6 +274,11 @@ function drawWood(w,t){
 function drawPoolCreature(p, a, t){
   if (a <= 0.02) return;
   ctx.save(); ctx.globalAlpha = a; ctx.translate(p.x, p.y);
+  const art = { star:'sea-star', anemone:'tide-pool-anemone', hermit:'hermit-crab', fishy:'tide-pool-fish' };
+  let x = 0, y = 0, angle = 0;
+  if (p.k==='hermit') x = Math.sin(t*0.8)*6;
+  if (p.k==='fishy') { angle = t*1.4; x = Math.cos(angle)*12; y = Math.sin(angle)*5; angle += Math.PI/2; }
+  if (paintStorySprite(art[p.k],x,y,1,0.8,angle)) { ctx.restore(); return; }
   if (p.k==='star') { ctx.rotate(0.3); ctx.fillStyle='#f08a5c'; ctx.beginPath(); for (let i=0;i<10;i++){ const r = i%2 ? 4.5 : 11, an = i/10*Math.PI*2; ctx.lineTo(Math.cos(an)*r, Math.sin(an)*r); } ctx.closePath(); ctx.fill(); circ(0,0,2,'#ffd0b0'); }
   else if (p.k==='anemone') { ctx.strokeStyle='#f39ab6'; ctx.lineWidth=2.6; ctx.lineCap='round'; for (let i=0;i<10;i++){ const an = i/10*Math.PI*2, w = Math.sin(t*2+i)*2; ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(Math.cos(an)*(10+w), Math.sin(an)*(7+w)); ctx.stroke(); } circ(0,0,4.5,'#d8708f'); }
   else if (p.k==='hermit') { const sx = Math.sin(t*0.8)*6; ctx.translate(sx,0); ctx.strokeStyle='#d8573a'; ctx.lineWidth=1.6; for (let i=-1;i<=1;i++){ ctx.beginPath(); ctx.moveTo(-4,2+i*2); ctx.lineTo(-10,4+i*3); ctx.stroke(); } ell(2,0,8,6,'#e2c9a6'); ctx.strokeStyle='#b8946a'; ctx.lineWidth=1.4; ctx.beginPath(); ctx.arc(3,0,4,0,Math.PI*1.6); ctx.stroke(); circ(-7,-3,1.4,'#2e3138'); }
@@ -278,6 +290,7 @@ function drawBoatAt(x, y, t, k = 1){
   const ready = S.day >= 3;
   ctx.save(); ctx.translate(x, y + Math.sin(t*1.6)*2.5); ctx.scale(k,k);
   ctx.strokeStyle='rgba(255,255,255,.55)'; ctx.lineWidth=2; ctx.beginPath(); ctx.ellipse(0,6,44,8,0,0,Math.PI*2); ctx.stroke();
+  if (ready && paintStorySprite('sailboat',0,0)) { ctx.restore(); return; }
   ctx.fillStyle = ready ? '#4f86b8' : '#a8774f'; ctx.beginPath(); ctx.moveTo(-40,-6); ctx.quadraticCurveTo(0,22,40,-6); ctx.lineTo(34,-12); ctx.lineTo(-34,-12); ctx.closePath(); ctx.fill();
   ctx.strokeStyle = ready ? '#fbf8ef' : '#8a5f3e'; ctx.lineWidth = ready ? 2.5 : 1.5; ctx.beginPath(); ctx.moveTo(-32,-6); ctx.quadraticCurveTo(0,10,32,-6); ctx.stroke();
   ctx.strokeStyle='#6e4630'; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(0,-10); ctx.lineTo(0,-66); ctx.stroke();
@@ -385,7 +398,7 @@ function drawCoveTop(){
 }
 function drawCove(t){
   const h = tideH();
-  blitGround(bakedGround('cove-back', VW, VH, drawCoveBack), VW, VH);
+  drawStoryGround('cove-back', VW, VH, drawCoveBack);
   ctx.strokeStyle = 'rgba(255,255,255,.25)'; ctx.lineWidth = 3; ctx.lineCap='round';
   for (let i=0;i<46;i++){ const x=(i*397)%VW, y=500+(i*233)%700, o=Math.sin(t*0.8+i)*10; ctx.beginPath(); ctx.moveTo(x+o,y); ctx.quadraticCurveTo(x+o+14,y-6,x+o+28,y); ctx.stroke(); }
   // foam and wet sand hug the beach's outline and breathe with the tide
@@ -393,7 +406,7 @@ function drawCove(t){
   ctx.lineJoin = 'round';
   ctx.strokeStyle = C.foam; ctx.lineWidth = (wet + 12 + Math.sin(t*1.2)*4)*2; polyPath(BEACH); ctx.stroke();
   ctx.strokeStyle = '#d2bb8a'; ctx.lineWidth = wet*2; polyPath(BEACH); ctx.stroke();
-  blitGround(bakedGround('cove-top:' + S.day, VW, VH, drawCoveTop, {transparent:true}), VW, VH);
+  drawStoryGround('cove-top', VW, VH, drawCoveTop, {transparent:true});
   POOLS.forEach(p => drawPool(p, t));
   // the tide: a wavy waterline that creeps up the rocks and back down
   drawTideWater(t);

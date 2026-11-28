@@ -7,14 +7,23 @@ folder are embedded as constants (STORY, SCRIPT, CAST, AUDIO_MANIFEST).
 
 Usage:  python3 tools/build.py [output.html]
 """
-import json, os, sys
+import base64, json, os, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 def read(p): return open(os.path.join(ROOT, p), encoding='utf-8').read()
 def jsonc(p, default):
     full = os.path.join(ROOT, p)
     return json.dumps(json.load(open(full, encoding='utf-8')) if os.path.exists(full) else default, ensure_ascii=False)
+def story_art(folder):
+    art = json.loads(read(folder + '/manifest.json'))
+    for group in ('atlases', 'terrain'):
+        for entry in art[group].values():
+            with open(os.path.join(ROOT, folder, entry.pop('file')), 'rb') as source:
+                entry['src'] = 'data:image/webp;base64,' + base64.b64encode(source.read()).decode('ascii')
+    return json.dumps(art, separators=(',', ':'))
+
 story_dir = 'stories/pips-island'
 data = '\n'.join([
+    f"const STORY_ART = {story_art(story_dir + '/art')};",
     f"const STORY = {jsonc(story_dir + '/story.json', {})};",
     f"const SCRIPT = {jsonc(story_dir + '/script.json', {})};",
     f"const CAST = {jsonc(story_dir + '/cast.json', {})};",

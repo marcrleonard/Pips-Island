@@ -9,7 +9,8 @@ function draw(){
   drawOverlays(t);
 }
 function drawIsland(t){
-  blitGround(bakedGround('island:' + S.day, W, H, drawGroundStatic), W, H);
+  drawStoryGround('island', W, H, drawGroundStatic);
+  if (S.day >= 2) drawPicnic(t);
   drawGroundLive(t);
   drawNorthPathGround();
 

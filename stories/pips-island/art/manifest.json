@@ -1,0 +1,1055 @@
+{
+  "sprites": {
+    "anemone-lantern": {
+      "atlas": "quest-items",
+      "rect": [
+        4,
+        4,
+        119,
+        107
+      ],
+      "draw": [
+        -18.466,
+        -16.632,
+        36.933,
+        33.265
+      ]
+    },
+    "anemone-lantern-unlit": {
+      "atlas": "quest-items",
+      "rect": [
+        131,
+        4,
+        119,
+        107
+      ],
+      "draw": [
+        -18.466,
+        -16.632,
+        36.933,
+        33.265
+      ]
+    },
+    "bridge-plank": {
+      "atlas": "quest-items",
+      "rect": [
+        258,
+        4,
+        149,
+        103
+      ],
+      "draw": [
+        -23.252,
+        -20.022,
+        46.504,
+        32.043
+      ]
+    },
+    "driftwood": {
+      "atlas": "quest-items",
+      "rect": [
+        415,
+        4,
+        84,
+        61
+      ],
+      "draw": [
+        -13.096,
+        -13.506,
+        26.191,
+        19.011
+      ]
+    },
+    "glow-jelly": {
+      "atlas": "quest-items",
+      "rect": [
+        507,
+        4,
+        107,
+        127
+      ],
+      "draw": [
+        -16.708,
+        -3.938,
+        33.416,
+        39.646
+      ]
+    },
+    "glowcap": {
+      "atlas": "quest-items",
+      "rect": [
+        622,
+        4,
+        124,
+        117
+      ],
+      "draw": [
+        -19.342,
+        -34.709,
+        38.684,
+        36.417
+      ]
+    },
+    "hermit-crab": {
+      "atlas": "quest-items",
+      "rect": [
+        754,
+        4,
+        107,
+        85
+      ],
+      "draw": [
+        -16.613,
+        -12.747,
+        33.226,
+        26.36
+      ]
+    },
+    "sand-eel": {
+      "atlas": "quest-items",
+      "rect": [
+        4,
+        139,
+        116,
+        74
+      ],
+      "draw": [
+        -18,
+        -11.435294117647059,
+        36,
+        22.870588235294118
+      ]
+    },
+    "sea-star": {
+      "atlas": "quest-items",
+      "rect": [
+        128,
+        139,
+        107,
+        102
+      ],
+      "draw": [
+        -16.618,
+        -15.135,
+        33.236,
+        31.753
+      ]
+    },
+    "song-crystal-0": {
+      "atlas": "quest-items",
+      "rect": [
+        243,
+        139,
+        154,
+        170
+      ],
+      "draw": [
+        -24.825,
+        -48.985,
+        48.049,
+        53.169
+      ]
+    },
+    "song-crystal-1": {
+      "atlas": "quest-items",
+      "rect": [
+        405,
+        139,
+        154,
+        170
+      ],
+      "draw": [
+        -24.825,
+        -48.985,
+        48.049,
+        53.169
+      ]
+    },
+    "song-crystal-2": {
+      "atlas": "quest-items",
+      "rect": [
+        567,
+        139,
+        154,
+        170
+      ],
+      "draw": [
+        -24.825,
+        -48.985,
+        48.049,
+        53.169
+      ]
+    },
+    "song-crystal-3": {
+      "atlas": "quest-items",
+      "rect": [
+        729,
+        139,
+        154,
+        170
+      ],
+      "draw": [
+        -24.825,
+        -48.985,
+        48.049,
+        53.169
+      ]
+    },
+    "song-crystal-4": {
+      "atlas": "quest-items",
+      "rect": [
+        4,
+        317,
+        154,
+        170
+      ],
+      "draw": [
+        -24.825,
+        -48.985,
+        48.049,
+        53.169
+      ]
+    },
+    "spiral-shell": {
+      "atlas": "quest-items",
+      "rect": [
+        166,
+        317,
+        101,
+        86
+      ],
+      "draw": [
+        -14.266,
+        -24.938,
+        31.432,
+        26.904
+      ]
+    },
+    "thistle-seed": {
+      "atlas": "quest-items",
+      "rect": [
+        275,
+        317,
+        56,
+        67
+      ],
+      "draw": [
+        -8.807,
+        -10.459,
+        17.615,
+        20.917
+      ]
+    },
+    "tide-pool-anemone": {
+      "atlas": "quest-items",
+      "rect": [
+        339,
+        317,
+        107,
+        92
+      ],
+      "draw": [
+        -16.595,
+        -14.074,
+        33.19,
+        28.669
+      ]
+    },
+    "tide-pool-fish": {
+      "atlas": "quest-items",
+      "rect": [
+        454,
+        317,
+        107,
+        67
+      ],
+      "draw": [
+        -16.613,
+        -9.23,
+        33.226,
+        20.843
+      ]
+    },
+    "berry-bush": {
+      "atlas": "island-props",
+      "rect": [
+        4,
+        4,
+        214,
+        161
+      ],
+      "draw": [
+        -33.3,
+        -44.74,
+        66.6,
+        50.04
+      ]
+    },
+    "birch-tree": {
+      "atlas": "island-props",
+      "rect": [
+        226,
+        4,
+        252,
+        321
+      ],
+      "draw": [
+        -39.324,
+        -93.774,
+        78.648,
+        100.098
+      ]
+    },
+    "brambles-tree": {
+      "atlas": "island-props",
+      "rect": [
+        486,
+        4,
+        415,
+        369
+      ],
+      "draw": [
+        -115.175,
+        -177.642,
+        230.351,
+        204.818
+      ]
+    },
+    "burrow-opening": {
+      "atlas": "island-props",
+      "rect": [
+        4,
+        381,
+        304,
+        178
+      ],
+      "draw": [
+        -30.425,
+        -26.794,
+        60.85,
+        35.589
+      ]
+    },
+    "hazel-cottage": {
+      "atlas": "island-props",
+      "rect": [
+        316,
+        381,
+        357,
+        312
+      ],
+      "draw": [
+        -59.723,
+        -101.813,
+        123.047,
+        107.537
+      ]
+    },
+    "meadow-flowers": {
+      "atlas": "island-props",
+      "rect": [
+        681,
+        381,
+        212,
+        218
+      ],
+      "draw": [
+        -21.149,
+        -38.747,
+        42.299,
+        43.495
+      ]
+    },
+    "mossy-rock": {
+      "atlas": "island-props",
+      "rect": [
+        4,
+        701,
+        260,
+        167
+      ],
+      "draw": [
+        -25.906,
+        -24.428,
+        51.812,
+        33.333
+      ]
+    },
+    "pine-tree": {
+      "atlas": "island-props",
+      "rect": [
+        272,
+        701,
+        280,
+        362
+      ],
+      "draw": [
+        -44.943,
+        -109.605,
+        89.886,
+        116.21
+      ]
+    },
+    "tall-grass": {
+      "atlas": "island-props",
+      "rect": [
+        560,
+        701,
+        167,
+        169
+      ],
+      "draw": [
+        -26.005,
+        -48.842,
+        52.01,
+        52.683
+      ]
+    },
+    "bramble": {
+      "atlas": "island-friends",
+      "rect": [
+        4,
+        4,
+        117,
+        153
+      ],
+      "draw": [
+        -18.207,
+        -43.895,
+        36.414,
+        47.702
+      ]
+    },
+    "digby": {
+      "atlas": "island-friends",
+      "rect": [
+        129,
+        4,
+        157,
+        156
+      ],
+      "draw": [
+        -26.57,
+        -46.311,
+        48.827,
+        48.548
+      ]
+    },
+    "duckling": {
+      "atlas": "island-friends",
+      "rect": [
+        294,
+        4,
+        74,
+        81
+      ],
+      "draw": [
+        -11.574,
+        -22.609,
+        23.147,
+        25.218
+      ]
+    },
+    "fern": {
+      "atlas": "island-friends",
+      "rect": [
+        376,
+        4,
+        150,
+        162
+      ],
+      "draw": [
+        -23.406,
+        -46.729,
+        46.812,
+        50.458
+      ]
+    },
+    "grandpa-crab": {
+      "atlas": "island-friends",
+      "rect": [
+        534,
+        4,
+        184,
+        131
+      ],
+      "draw": [
+        -28.714,
+        -30.686,
+        57.429,
+        41.0
+      ]
+    },
+    "hazel": {
+      "atlas": "island-friends",
+      "rect": [
+        726,
+        4,
+        138,
+        138
+      ],
+      "draw": [
+        -23.069,
+        -39.869,
+        42.938,
+        42.938
+      ]
+    },
+    "mama-duck": {
+      "atlas": "island-friends",
+      "rect": [
+        4,
+        174,
+        120,
+        124
+      ],
+      "draw": [
+        -22.346,
+        -38.943,
+        37.491,
+        38.687
+      ]
+    },
+    "pearl-seal": {
+      "atlas": "island-friends",
+      "rect": [
+        132,
+        174,
+        140,
+        113
+      ],
+      "draw": [
+        -16.823,
+        -33.431,
+        43.547,
+        35.262
+      ]
+    },
+    "cairn": {
+      "atlas": "regional-props",
+      "rect": [
+        4,
+        4,
+        173,
+        190
+      ],
+      "draw": [
+        -26.977,
+        -47.856,
+        53.955,
+        59.233
+      ]
+    },
+    "kelp": {
+      "atlas": "regional-props",
+      "rect": [
+        185,
+        4,
+        237,
+        374
+      ],
+      "draw": [
+        -35.498,
+        -103.537,
+        70.996,
+        112.035
+      ]
+    },
+    "lighthouse": {
+      "atlas": "regional-props",
+      "rect": [
+        430,
+        4,
+        219,
+        331
+      ],
+      "draw": [
+        -34.086,
+        -84.914,
+        68.172,
+        103.179
+      ]
+    },
+    "nana-cottage": {
+      "atlas": "regional-props",
+      "rect": [
+        657,
+        4,
+        255,
+        225
+      ],
+      "draw": [
+        -39.755,
+        -60.066,
+        79.511,
+        70.132
+      ]
+    },
+    "rope-bridge": {
+      "atlas": "regional-props",
+      "rect": [
+        4,
+        386,
+        153,
+        399
+      ],
+      "draw": [
+        -46.007,
+        -116.951,
+        92.014,
+        239.958
+      ]
+    },
+    "sailboat": {
+      "atlas": "regional-props",
+      "rect": [
+        165,
+        386,
+        241,
+        295
+      ],
+      "draw": [
+        -37.565,
+        -73.332,
+        75.13,
+        91.914
+      ]
+    },
+    "stalagmite": {
+      "atlas": "regional-props",
+      "rect": [
+        414,
+        386,
+        133,
+        155
+      ],
+      "draw": [
+        -20.73,
+        -43.737,
+        41.46,
+        48.467
+      ]
+    },
+    "captain-puff": {
+      "atlas": "travel-friends",
+      "rect": [
+        4,
+        4,
+        106,
+        142
+      ],
+      "draw": [
+        -18.582,
+        -40.953,
+        33.164,
+        44.335
+      ]
+    },
+    "juniper": {
+      "atlas": "travel-friends",
+      "rect": [
+        118,
+        4,
+        156,
+        219
+      ],
+      "draw": [
+        -18.97,
+        -64.609,
+        48.64,
+        68.418
+      ]
+    },
+    "lark": {
+      "atlas": "travel-friends",
+      "rect": [
+        282,
+        4,
+        106,
+        101
+      ],
+      "draw": [
+        -18.158,
+        -44.647,
+        33.117,
+        31.694
+      ]
+    },
+    "marina": {
+      "atlas": "travel-friends",
+      "rect": [
+        396,
+        4,
+        245,
+        194
+      ],
+      "draw": [
+        -39.097,
+        -36.287,
+        76.595,
+        60.573
+      ]
+    },
+    "nana-puff": {
+      "atlas": "travel-friends",
+      "rect": [
+        649,
+        4,
+        115,
+        152
+      ],
+      "draw": [
+        -20.262,
+        -44.305,
+        35.723,
+        47.366
+      ]
+    },
+    "pebble": {
+      "atlas": "travel-friends",
+      "rect": [
+        772,
+        4,
+        106,
+        136
+      ],
+      "draw": [
+        -12.159,
+        -24.992,
+        21.117,
+        27.151
+      ]
+    },
+    "pine-squirrel": {
+      "atlas": "travel-friends",
+      "rect": [
+        4,
+        231,
+        168,
+        171
+      ],
+      "draw": [
+        -34.958,
+        -48.716,
+        52.316,
+        53.275
+      ]
+    },
+    "pip-dive": {
+      "atlas": "travel-friends",
+      "rect": [
+        180,
+        231,
+        278,
+        158
+      ],
+      "draw": [
+        -40.489,
+        -29.224,
+        86.579,
+        49.249
+      ]
+    },
+    "willow": {
+      "atlas": "travel-friends",
+      "rect": [
+        466,
+        231,
+        272,
+        370
+      ],
+      "draw": [
+        -33.54,
+        -110.076,
+        84.981,
+        115.516
+      ]
+    },
+    "captain-puff-dive": {
+      "atlas": "swim-friends",
+      "rect": [
+        4,
+        4,
+        165,
+        86
+      ],
+      "draw": [
+        -24.887,
+        -18.556,
+        51.375,
+        26.711
+      ]
+    },
+    "grandpa-crab-deep": {
+      "atlas": "swim-friends",
+      "rect": [
+        177,
+        4,
+        183,
+        104
+      ],
+      "draw": [
+        -28.541,
+        -31.612,
+        57.081,
+        32.324
+      ]
+    },
+    "pearl-seal-swim": {
+      "atlas": "swim-friends",
+      "rect": [
+        368,
+        4,
+        237,
+        110
+      ],
+      "draw": [
+        -43.896,
+        -26.856,
+        73.792,
+        34.112
+      ]
+    },
+    "school-fish": {
+      "atlas": "swim-friends",
+      "rect": [
+        613,
+        4,
+        73,
+        30
+      ],
+      "draw": [
+        -13.261,
+        -4.625,
+        22.523,
+        9.249
+      ]
+    },
+    "loose-pearl": {
+      "atlas": "detail-props",
+      "rect": [
+        4,
+        4,
+        54,
+        54
+      ],
+      "draw": [
+        -8.4,
+        -8.36,
+        16.8,
+        16.72
+      ]
+    },
+    "picked-berry-bush": {
+      "atlas": "detail-props",
+      "rect": [
+        66,
+        4,
+        178,
+        167
+      ],
+      "draw": [
+        -27.735,
+        -46.746,
+        55.47,
+        51.891
+      ]
+    },
+    "picnic": {
+      "atlas": "detail-props",
+      "rect": [
+        252,
+        4,
+        380,
+        378
+      ],
+      "draw": [
+        -59.365,
+        -61.554,
+        118.73,
+        118.108
+      ]
+    },
+    "trail-lantern": {
+      "atlas": "detail-props",
+      "rect": [
+        640,
+        4,
+        86,
+        171
+      ],
+      "draw": [
+        -3.472,
+        -49.674,
+        26.943,
+        53.347
+      ]
+    },
+    "trail-lantern-unlit": {
+      "atlas": "detail-props",
+      "rect": [
+        734,
+        4,
+        86,
+        171
+      ],
+      "draw": [
+        -3.472,
+        -49.674,
+        26.943,
+        53.347
+      ]
+    },
+    "pip-idle-pose": {
+      "atlas": "pip-poses",
+      "rect": [
+        4,
+        4,
+        175,
+        214
+      ],
+      "draw": [
+        -30.539,
+        -60.481,
+        54.677,
+        66.862
+      ]
+    },
+    "pip-surface-swim": {
+      "atlas": "pip-poses",
+      "rect": [
+        187,
+        4,
+        209,
+        113
+      ],
+      "draw": [
+        -32.644,
+        -31.64,
+        65.288,
+        35.284
+      ]
+    },
+    "pip-walk-a": {
+      "atlas": "pip-poses",
+      "rect": [
+        404,
+        4,
+        177,
+        215
+      ],
+      "draw": [
+        -30.79,
+        -60.491,
+        55.181,
+        66.881
+      ]
+    },
+    "pip-walk-b": {
+      "atlas": "pip-poses",
+      "rect": [
+        589,
+        4,
+        172,
+        214
+      ],
+      "draw": [
+        -30.134,
+        -60.483,
+        53.869,
+        66.866
+      ]
+    },
+    "pip-with-lantern": {
+      "atlas": "pip-poses",
+      "rect": [
+        4,
+        227,
+        191,
+        215
+      ],
+      "draw": [
+        -32.504,
+        -60.496,
+        59.407,
+        66.893
+      ]
+    }
+  },
+  "atlases": {
+    "quest-items": {
+      "file": "quest-items.webp"
+    },
+    "island-props": {
+      "file": "island-props.webp"
+    },
+    "island-friends": {
+      "file": "island-friends.webp"
+    },
+    "regional-props": {
+      "file": "regional-props.webp"
+    },
+    "travel-friends": {
+      "file": "travel-friends.webp"
+    },
+    "swim-friends": {
+      "file": "swim-friends.webp"
+    },
+    "detail-props": {
+      "file": "detail-props.webp"
+    },
+    "pip-poses": {
+      "file": "pip-poses.webp"
+    }
+  },
+  "terrain": {
+    "island": {
+      "file": "island-terrain.webp",
+      "scale": 1.5,
+      "edge": "rgb(149,187,181)"
+    },
+    "cave": {
+      "file": "cave-terrain.webp",
+      "scale": 1.5,
+      "edge": "rgb(33,25,22)"
+    },
+    "cave-digging": {
+      "file": "cave-digging-terrain.webp",
+      "scale": 1.5,
+      "edge": "rgb(33,25,21)"
+    },
+    "cave-open": {
+      "file": "cave-open-terrain.webp",
+      "scale": 1.5,
+      "edge": "rgb(33,25,22)"
+    },
+    "cove-back": {
+      "file": "cove-back-terrain.webp",
+      "scale": 1.5,
+      "edge": "rgb(151,189,183)"
+    },
+    "cove-top": {
+      "file": "cove-top-terrain.webp",
+      "scale": 1.5
+    },
+    "isle-back": {
+      "file": "isle-back-terrain.webp",
+      "scale": 1.5,
+      "edge": "rgb(147,186,180)"
+    },
+    "isle-top": {
+      "file": "isle-top-terrain.webp",
+      "scale": 1.5
+    },
+    "highland": {
+      "file": "highland-terrain.webp",
+      "scale": 1.5,
+      "edge": "rgb(228,226,214)"
+    },
+    "deep": {
+      "file": "deep-terrain.webp",
+      "scale": 1.5,
+      "edge": "rgb(85,164,178)"
+    }
+  }
+}
