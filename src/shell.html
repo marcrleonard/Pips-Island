@@ -123,6 +123,9 @@ body {
 .btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #c98e36; }
 @media (prefers-reduced-motion: reduce) { .dialog { animation: none; } }
 
+.dialog .item img { width: 70px; height: 70px; object-fit: contain; filter: drop-shadow(0 2px 1px rgba(60,44,22,.25)); }
+.quest .dot img { width: 24px; height: 24px; object-fit: contain; }
+@media (max-width: 420px) { .dialog .item img { width: 52px; height: 52px; } }
 /* ---- Storybook skin: the UI is paper and ink, like the painted world ----
    Warm parchment with a faint fibre texture, a soft brown deckle edge with a stitched inner line, brown ink text,
    and a name tag like a little label tucked onto the card. Layout above is unchanged. */
