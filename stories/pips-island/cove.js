@@ -173,14 +173,21 @@ function drawPoolBasin(i){
 function waterline(x){ return 1030 - tideH()*240 + Math.sin(x*0.012 + S.tideT*0.9)*7; }
 const poolVisible = p => Math.max(0, Math.min(1, (waterline(p.x) - p.y - 8) / 28));
 function drawPool(p, t){
-  const i = POOLS.indexOf(p);
-  drawPoolCreature(p, poolVisible(p), t);
-  ctx.save(); ctx.translate(p.x, p.y);
-  ctx.strokeStyle='rgba(255,255,255,.4)'; ctx.lineWidth=1.6; ctx.lineCap='round';
-  const o = Math.sin(t*1.3 + i)*3; ctx.beginPath(); ctx.moveTo(-24, -10+o*0.3); ctx.quadraticCurveTo(-8, -14+o, 8, -10); ctx.stroke();
-  ctx.strokeStyle='#5f8a5a'; ctx.lineWidth=2.4;
-  for (let k=0;k<3;k++){ const sw = Math.sin(t*1.6+k)*3; ctx.beginPath(); ctx.moveTo(30+k*4, 10); ctx.quadraticCurveTo(34+k*4+sw, 0, 30+k*5+sw, -10); ctx.stroke(); }
+  const i = POOLS.indexOf(p), visible = poolVisible(p);
+  if (!visible) return;
+  ctx.save();
+  polyPath(poolOutline(i, 41, 24)); ctx.clip();
+  ctx.strokeStyle='#d6f2e5'; ctx.lineWidth=1.1; ctx.lineCap='round';
+  for (let j=0; j<2; j++){
+    const phase=(t*0.48+i*0.37+j*0.5)%1;
+    const x=p.x-7+j*12, y=p.y-3+j*7;
+    ctx.globalAlpha=visible*0.24*Math.sin(phase*Math.PI);
+    ctx.beginPath();
+    ctx.ellipse(x,y,7+phase*18,3+phase*6,-0.1,3.55,5.48);
+    ctx.stroke();
+  }
   ctx.restore();
+  drawPoolCreature(p, visible, t);
 }
 function drawTideWater(t){
   const base = 1030 - tideH()*240;

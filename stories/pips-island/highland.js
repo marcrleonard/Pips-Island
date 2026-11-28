@@ -363,35 +363,37 @@ function drawHighlandStatic(){
 }
 function drawHThrift(){}   // (thrift baked into ground; kept for clarity)
 function drawWaterfallLive(t){
-  const w = FALL.w, lip = FALL.lip, y1 = FALL.y1;
+  const {lip,y1} = FALL;
+  const span = y1-lip;
   ctx.save();
-  // the falling column of water
-  ctx.beginPath(); ctx.moveTo(fallX(lip)-w/2, lip);
-  for (let y=lip; y<=y1; y+=16) ctx.lineTo(fallX(y)-w/2, y);
-  for (let y=y1; y>=lip; y-=16) ctx.lineTo(fallX(y)+w/2, y);
-  ctx.closePath();
-  const wg = ctx.createLinearGradient(0,lip,0,y1); wg.addColorStop(0,'rgba(232,248,251,.92)'); wg.addColorStop(0.5,'rgba(188,224,234,.82)'); wg.addColorStop(1,'rgba(214,238,244,.86)');
-  ctx.fillStyle = wg; ctx.fill();
-  ctx.save(); ctx.clip();
-  ctx.translate(FALL.x,(lip+y1)/2); ctx.scale(w/82,(y1-lip)/305);
-  paintStorySprite('waterfall',0,0);
-  ctx.restore();
-  // the lip curl where water tips over
-  ctx.fillStyle='rgba(255,255,255,.9)'; ctx.beginPath(); ctx.ellipse(FALL.x, lip, w/2+3, 9, 0, 0, Math.PI*2); ctx.fill();
-  // falling streaks that stream downward
-  ctx.save(); ctx.beginPath(); ctx.moveTo(fallX(lip)-w/2, lip);
-  for (let y=lip; y<=y1; y+=16) ctx.lineTo(fallX(y)-w/2, y);
-  for (let y=y1; y>=lip; y-=16) ctx.lineTo(fallX(y)+w/2, y); ctx.closePath(); ctx.clip();
-  ctx.lineCap='round'; ctx.lineWidth=2.6;
-  for (let s=-3;s<=3;s++){ ctx.beginPath(); for (let y=lip;y<y1;y+=12){ const x=fallX(y)+s*(w/8)+Math.sin(y*0.05+s)*2; y===lip?ctx.moveTo(x,y):ctx.lineTo(x,y); }
-    const o=((s*40 + t*620)%80+80)%80; ctx.strokeStyle=`rgba(255,255,255,${o<46?0.7:0.22})`; ctx.stroke(); }
-  ctx.restore();
-  // foam + mist where it crashes through the gorge and where it dissolves into the clouds
-  for (const sy of [GORGE.y1+8, y1]){ const cx = fallX(sy);
-    ctx.save(); ctx.globalCompositeOperation='lighter';
-    const g = ctx.createRadialGradient(cx,sy,4,cx,sy,96); g.addColorStop(0,'rgba(255,255,255,.9)'); g.addColorStop(1,'rgba(255,255,255,0)');
-    ctx.fillStyle=g; ctx.beginPath(); ctx.ellipse(cx,sy,96,40,0,0,Math.PI*2); ctx.fill(); ctx.restore();
-    for (let i=0;i<6;i++){ const k=(t*0.8+i/6)%1; circ(cx-34+i*14+Math.sin(t*2+i)*4, sy-k*30, 4+k*7, `rgba(255,255,255,${0.55*(1-k)})`); }
+  ctx.lineCap='round';
+  ctx.strokeStyle='#f7fcf0';
+  // Short moving glints follow the painted cascade. Offset the strands so
+  // there is always room for the rock and water underneath to show through.
+  for (let i=0; i<13; i++){
+    const phase=(t*(0.48+i%3*0.05)+i*0.167)%1;
+    const y=lip+span*phase;
+    const x=fallX(y)+[1,-10,13,-4][i%4]+Math.sin(y*0.014+i)*4;
+    const length=Math.min(18+i%5*9,y1-y);
+    ctx.globalAlpha=0.22*Math.sin(phase*Math.PI);
+    ctx.lineWidth=1.5+i%3*0.6;
+    ctx.beginPath(); ctx.moveTo(x,y); ctx.quadraticCurveTo(x-3,y+length*0.5,x+1,y+length); ctx.stroke();
+  }
+  // A few translucent wisps disperse where the cascade crosses the gorge
+  // and reaches the bottom of the slope.
+  ctx.globalAlpha=1;
+  for (const impact of [GORGE.y1+5,y1-20]){
+    for (let i=0; i<3; i++){
+      const phase=(t*0.38+i/3)%1;
+      const x=fallX(impact)+(i-1)*24+Math.sin(t+i)*phase*12, y=impact-phase*16;
+      const radius=18+phase*28;
+      ctx.save(); ctx.translate(x,y); ctx.scale(1,0.48);
+      const mist=ctx.createRadialGradient(0,0,2,0,0,radius);
+      mist.addColorStop(0,`rgba(226,243,230,${0.15*Math.sin(phase*Math.PI)})`);
+      mist.addColorStop(1,'rgba(226,243,230,0)');
+      ctx.fillStyle=mist; ctx.fillRect(-radius,-radius,radius*2,radius*2);
+      ctx.restore();
+    }
   }
   ctx.restore();
 }
