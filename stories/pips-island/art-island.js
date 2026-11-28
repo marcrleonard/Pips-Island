@@ -232,9 +232,20 @@ function leafCurls(x, y, s, spots, col){
   ctx.strokeStyle = 'rgba(52,80,46,.35)';
   for (const [dx,dy] of spots){ ctx.beginPath(); ctx.arc(x+(dx+6)*s, y+(dy+12)*s, 4*s, Math.PI*0.15, Math.PI*0.8); ctx.stroke(); }
 }
+function drawBigTreeShadow(){
+  const {x,y} = bigTree;
+  ctx.save();
+  // Paint these into the ground pass so the tree's sprite box cannot cut the shadow short.
+  ctx.globalAlpha = 0.27;
+  ctx.drawImage(AO_BLOB,x-62,y-1,130,50);
+  ctx.globalAlpha = 0.17;
+  ctx.drawImage(AO_BLOB,x-32,y+9,219,87);
+  ctx.globalAlpha = 0.12;
+  ctx.drawImage(AO_BLOB,x+14,y+29,175,67);
+  ctx.restore();
+}
 function drawBigTree(t){
   const {x,y} = bigTree;
-  shadow(x,y+22,80);
   if (paintStorySprite('brambles-tree',x,y)) return;
   ctx.fillStyle='#8c6a4d'; ctx.beginPath(); ctx.moveTo(x-30,y+24); ctx.quadraticCurveTo(x-18,y-40,x-22,y-80); ctx.lineTo(x+22,y-80); ctx.quadraticCurveTo(x+18,y-40,x+32,y+24); ctx.closePath(); ctx.fill();
   ell(x+4,y-52,9,12,'#5e4636');

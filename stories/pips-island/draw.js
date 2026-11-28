@@ -10,6 +10,7 @@ function draw(){
 }
 function drawIsland(t){
   drawStoryGround('island', W, H, drawGroundStatic);
+  drawBigTreeShadow();
   if (S.day >= 2) drawPicnic(t);
   drawGroundLive(t);
 
@@ -26,7 +27,7 @@ function drawIsland(t){
     drawTuft(s.x,s.y,t,wig);
     if (wig===1) circ(s.x+4, s.y-36 - Math.sin(t*14)*2, 5, '#f6d55c');
   }, {shadow:20, h:30, key:'tuft:'+s.x, fps:12})}));
-  ents.push({y:bigTree.y+20, f:() => faded(bigTree.x, bigTree.y+20, [-122,-222,122,30], () => cached('bigtree', bigTree.x, bigTree.y, [-122,-222,122,30], () => drawBigTree(0), {shadow:70, shy:22, h:260}))});
+  ents.push({y:bigTree.y+20, f:() => faded(bigTree.x, bigTree.y+20, [-122,-222,122,30], () => cached('bigtree', bigTree.x, bigTree.y, [-122,-222,122,30], () => drawBigTree(0)))});
   ents.push({y:house.y, f:() => { cached('house'+S.quests.berry.state, house.x, house.y, [-62,-114,64,8], () => drawHouse(0), {shadow:56, shy:4, h:110}); drawHouseFx(t); }});
   ents.push({y:burrow.y+50, f:() => { cached('mound', burrow.x, burrow.y, [-92,-60,92,58], () => drawMound(0), {shadow:80, shy:40, h:60}); drawMoundFx(t); }});
   if (!S.ending) drawNest();
