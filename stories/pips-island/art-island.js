@@ -438,13 +438,26 @@ function sparkle(x,y,t){
   ctx.fillStyle = `rgba(255,255,255,${0.5+k*0.5})`;
   ctx.beginPath(); ctx.moveTo(x,y-s); ctx.lineTo(x+s*0.25,y-s*0.25); ctx.lineTo(x+s,y); ctx.lineTo(x+s*0.25,y+s*0.25); ctx.lineTo(x,y+s); ctx.lineTo(x-s*0.25,y+s*0.25); ctx.lineTo(x-s,y); ctx.lineTo(x-s*0.25,y-s*0.25); ctx.closePath(); ctx.fill();
 }
+// A little parchment speech bubble over a friend: "!" when they have something new, a painted star when a job is
+// ready to hand in. Paper, brown edge and ink to match the dialog card; it sways gently instead of bouncing.
 function marker(x,y,t,kind){
-  const by = y + Math.sin(t*3)*4;
-  ctx.fillStyle = '#fffaf0'; ctx.beginPath(); ctx.roundRect(x-14,by-30,28,26,10); ctx.fill();
-  ctx.beginPath(); ctx.moveTo(x-5,by-5); ctx.lineTo(x,by+3); ctx.lineTo(x+5,by-5); ctx.fill();
-  ctx.fillStyle = kind==='ready' ? '#6f9e55' : '#e0904a';
-  ctx.font = '800 20px Grandstander, system-ui, sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
-  ctx.fillText(kind==='ready' ? '★' : '!', x, by-16);
+  const by = y - 2 + Math.sin(t*2.2)*1.5, tilt = Math.sin(t*1.6 + x)*0.04;
+  ctx.save(); ctx.translate(x, by); ctx.rotate(tilt); ctx.scale(1.3, 1.3);
+  const bubble = () => { ctx.beginPath(); ctx.moveTo(-6,-6); ctx.quadraticCurveTo(-15,-6,-15,-17); ctx.quadraticCurveTo(-15,-31,0,-31);
+    ctx.quadraticCurveTo(15,-31,15,-17); ctx.quadraticCurveTo(15,-6,5,-6); ctx.lineTo(1,1); ctx.lineTo(-2,-6); ctx.closePath(); };
+  ctx.fillStyle = 'rgba(60,44,22,.22)'; ctx.save(); ctx.translate(1.5,2.5); bubble(); ctx.fill(); ctx.restore();   // soft drop
+  const g = ctx.createLinearGradient(0,-31,0,-4); g.addColorStop(0,'#fbf3df'); g.addColorStop(1,'#ecdcb5');
+  ctx.fillStyle = g; bubble(); ctx.fill();
+  ctx.strokeStyle = '#b08a55'; ctx.lineWidth = 1.6; ctx.lineJoin = 'round'; bubble(); ctx.stroke();
+  if (kind === 'ready') {   // a five-point star, moss green with a darker rim and a warm highlight
+    ctx.beginPath(); for (let i=0;i<10;i++){ const a = -Math.PI/2 + i*Math.PI/5, r = i%2 ? 4.2 : 9.5; ctx.lineTo(Math.cos(a)*r, -18 + Math.sin(a)*r); } ctx.closePath();
+    ctx.fillStyle = '#7f9a4a'; ctx.fill(); ctx.strokeStyle = '#4f6a2c'; ctx.lineWidth = 1.3; ctx.stroke();
+    ctx.fillStyle = 'rgba(255,246,200,.55)'; ctx.beginPath(); ctx.ellipse(-2.5,-21,2.6,1.6,-0.5,0,Math.PI*2); ctx.fill();
+  } else {
+    ctx.fillStyle = '#c9772e'; ctx.font = '800 19px Grandstander, system-ui, sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,248,230,.9)'; ctx.strokeText('!', 0, -17); ctx.fillText('!', 0, -17);
+  }
+  ctx.restore();
 }
 function npcMarker(n){
   const q = S.quests;
