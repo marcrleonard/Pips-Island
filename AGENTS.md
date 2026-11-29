@@ -77,9 +77,13 @@ scene, day, dialog and effects. `startDay2(quiet)` in `cove.js` rewrites it for 
   `mistLevel()`). Host is **Marina the sea turtle** (`marina.hint.<quest>`, closing). The dark trench is cosmetic, not a
   gate — all three quests are reachable from the start. The Day-5 ending gathers everyone over a sunlit patch of seabed
   (`startEnding` branches on `S.day===5`). Marina's voice is a **placeholder** (reuses Dorothy) — recast.
-- Way-finding: on Days 4 and 5, until Pip reaches the new place, `guideTarget()`/`drawGuide()` (in `deep.js`) float a
-  beacon over the next doorway on the route (North Path; burrow door → tunnel → dive spot), or an edge arrow when it is
-  off screen. Marc found Day 5's route unclear without it.
+- Way-finding: `guideTarget()`/`drawGuide()` (in `deep.js`) float a beacon (or an edge arrow when off screen) over the
+  North Path on Day 4 and over the cove's dive spot on Day 5, until Pip reaches the new place. Marc asked for only the
+  dive-spot beacon on Day 5, not arrows along the whole route.
+- North Path, Days 1-3: a painted cloud bank (`drawNorthCloudBank`) covers about half the top of the island over the
+  High Path; the painted gate's steps show beneath it. Pip can't walk into the cloud (`walkable` in `island-world.js`).
+- Arriving in a scene or loading a save calls `unstickPlayer()` (in `burrow.js`), which moves Pip off any spot he
+  can't walk from.
 - Shapes: coasts, beaches and rock shelves are smooth outlines (`smoothPts`, `polyPath`, `insidePoly`, `offsetPoly`
   in `style.js`). The same outline is drawn and used for walking. The main island's outline is traced once from the
   old layout circles in `island-world.js` (`ISLAND`, `edgeD`).
@@ -115,7 +119,22 @@ into waypoints, with steering around obstacles. Grids are cached per scene (the 
 **Camera.** `update()` in `update.js` frames Pip between the HUD and the dialog card while someone is talking, and
 eases smoothly. It can lean past world edges so the text box never covers Pip.
 
-## The art style and its performance rules
+## Storybook art (current look)
+
+The game is drawn with painted storybook art (from the `art/storybook-in-game` work), not the procedural shapes below,
+which remain only as loading fallbacks.
+- `stories/pips-island/art/`: painted terrain plates (1.5 px per world unit, registered to the game's geometry) and
+  sprite atlases, described by `manifest.json` (atlas rect + draw rect relative to the gameplay anchor). The build
+  embeds them as `STORY_ART`. Code: `storybook-art.js` (`paintStorySprite`, `drawStoryGround`, `artReady`,
+  `paintStoryProcessed`, `drawCloud` with the painted mist puffs).
+- Painted sprites keep their own colours (no sprite grade) and draw with high-quality smoothing.
+- `tools/defringe_atlases.py` strips pale cut-out rims from atlases; run it after new atlases land.
+- Characters stand still (no idle bob or walking hop); walking friends waddle by pivoting on their feet.
+- UI is a parchment/brown-ink skin (`src/shell.html`); dialog pictures and quest icons use painted sprites
+  (`items.js`); minimaps show each scene's painting (`paintedMap` in `minimap.js`).
+- The built HTML is ~14 MB because images are embedded; moving them to separate files is the next step.
+
+## The original procedural art style and its performance rules
 
 Look: soft 2.5D. Rounded volumes lit from the upper left, long soft shadows to the lower right, a warm golden-hour
 grade, faint paper grain, no outlines. Reference renders and the tuning lab are in `tools/art-lab/`
@@ -221,7 +240,10 @@ move NPCs away or pre-set `near`.
 
 ## What's next (rough priority)
 
-1. **Publish the voices:** every line is recorded (`tools/fish_tts.py`, levelled to -19 LUFS). Publish the audio
+1. **Voices for Days 4 and 5:** Days 1-3 are recorded (224 lines, published with Pages). Recast the placeholder voices
+   in `cast.json` (Willow, Juniper, Pine, Lark, Marina) and record the new lines with `tools/fish_tts.py`.
+   Also: serve the art as separate files instead of embedding it (the HTML is ~14 MB).
+   Older note — **Publish the voices:** every line is recorded (`tools/fish_tts.py`, levelled to -19 LUFS). Publish the audio
    alongside the game, or switch to serving the `dist/` folder.
 2. **Days 4 and 5 are built** (the Cloudtop Highlands and The Deep, above). Polish worth considering: recast the five
    new voices in `cast.json` (Willow, Juniper, Pine, Lark, Marina — all placeholders reusing existing Fish voices) and
