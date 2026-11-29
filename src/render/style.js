@@ -101,9 +101,9 @@ function bake(c2, x, y, box, fn, scale){
   const pw = Math.min(1024, Math.ceil(w*scale)), ph = Math.min(1024, Math.ceil(h*scale));
   c2.setTransform(1,0,0,1,0,0); c2.globalCompositeOperation='source-over'; c2.globalAlpha = 1; c2.clearRect(0,0,pw+2,ph+2);
   c2.setTransform(scale,0,0,scale,(-(x+L)+PAD)*scale,(-(y+T)+PAD)*scale);
-  const prev = ctx; ctx = c2; SPRITE_MODE = true;
+  const prev = ctx; ctx = c2; SPRITE_MODE = true; STORY_PAINTED = false;
   try { fn(); } finally { ctx = prev; SPRITE_MODE = false; }
-  gradeCanvas(c2, c2.canvas, pw, ph);
+  if (!STORY_PAINTED) gradeCanvas(c2, c2.canvas, pw, ph);   // painted art already carries the storybook colours
   return { pw, ph, w, h, dx: x+L-PAD, dy: y+T-PAD };
 }
 // A long cast shadow reaches well past its sprite (down and to the right), so visibility checks include it;
@@ -232,8 +232,8 @@ function drawNpcStyled(n, t, stool){
   const st = NPC_STYLE[n.id==='mouse' && stool ? 'mouseStool' : n.id];
   const fn = n.id==='duck' ? () => drawDuck(n.x,n.y,1,-1,t,true) : n.id==='hog' ? () => drawHog(n,t) : n.id==='crab' ? () => drawCrab(n,t)
     : n.id==='mole' ? () => drawMole(n,t) : n.id==='mouse' ? () => drawMouse(n,t,stool) : n.id==='seal' ? () => drawSealPup(n,t) : n.id==='puffin' ? () => drawPuffin(n.x,n.y,1,-1,t,true) : () => drawOwl(n,t);
-  // a friend on the move bobs a little with each step (Digby draws his own waddle)
-  const walk = n.moving && n.id !== 'mole' ? () => { ctx.save(); ctx.translate(0, -Math.abs(Math.sin(n.walkT))*3); fn(); ctx.restore(); } : fn;
+  // a friend on the move waddles a little, pivoting on their feet (Digby draws his own waddle)
+  const walk = n.moving && n.id !== 'mole' ? () => { ctx.save(); ctx.translate(n.x, n.y); ctx.rotate(Math.sin(n.walkT)*0.05); ctx.translate(-n.x, -n.y); fn(); ctx.restore(); } : fn;
   styled(n.x, n.y, st.box, walk, { ...st, key:'npc:'+n.id+(stool?':s':''), fps:12 });
 }
 const drawPipStyled = t => { const k = swimDepth(S.player.x, S.player.y);
@@ -248,6 +248,7 @@ function drawPipSwim(t, k){
       ctx.beginPath(); ctx.moveTo(P.x + back*0.6, line - 1); ctx.lineTo(P.x + back, line - spread*0.45); ctx.moveTo(P.x + back*0.6, line + 3); ctx.lineTo(P.x + back, line + spread*0.6); ctx.stroke(); }
   }
   styled(P.x, P.y, [-44,-70,44,8], () => {
+    if (k > 0.6 && paintStorySprite('pip-surface-swim',P.x,line+8+bob,P.face||1)) return;
     ctx.save(); ctx.translate(0, sink + bob); ctx.globalAlpha = 0.28; drawOtter(P, t); ctx.restore();
     ctx.save(); ctx.beginPath(); ctx.rect(P.x-60, P.y-130, 120, line - (P.y-130)); ctx.clip();
     ctx.translate(0, sink + bob); drawOtter(P, t); ctx.restore();

@@ -37,8 +37,8 @@ works for players who are still learning to read.
 - **Fully voiced.** Every character has their own voice, and every line is recorded.
 - **Tap to walk.** Pip finds his own way around trees, ponds and rocks. Arrow keys and WASD work too.
 - **Picks up where you left off.** Progress saves automatically in the browser.
-- **Painted in code.** No image files: soft, lit, cut-paper shapes drawn with Canvas 2D, running at 60 fps on phones.
-- **One file.** The whole game builds into a single HTML page, so it's easy to host or share.
+- **Storybook art.** Painted cast, props and textured terrain, with Canvas 2D lighting, water and effects.
+- **One file.** The game and artwork build into a single HTML page. Hosted builds load recorded voices separately.
 
 ## Quick start
 

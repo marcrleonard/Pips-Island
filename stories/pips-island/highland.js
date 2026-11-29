@@ -23,9 +23,9 @@ const GORGE = { y0: 1010, y1: 1170 };
 // the walkable bridge span reaches a little past the gorge at both ends, so it connects cleanly to the crown
 // above and the landing below (the drawn bridge still sags across the gorge itself)
 const BRIDGE = { x0: 812, x1: 898, y0: GORGE.y0 - 40, y1: GORGE.y1 + 40 };
-// The waterfall pours off a rock lip on the crown's east side, down past the gorge and into the clouds.
-const FALL = { x: 1240, w: 64, lip: 980, y1: 2060 };
-const fallX = y => FALL.x + 10 * ((y - FALL.lip) / (FALL.y1 - FALL.lip));   // drifts gently right as it falls
+// The shallow stream runs down the east side of the Highlands and crosses the gorge.
+const HIGHLAND_STREAM = { x: 1240, w: 64, lip: 980, y1: 2060 };
+const streamX = y => HIGHLAND_STREAM.x + 10 * ((y - HIGHLAND_STREAM.lip) / (HIGHLAND_STREAM.y1 - HIGHLAND_STREAM.lip));   // drifts gently right down the slope
 // The trail is a smooth winding curve (Catmull-Rom through control points): it meanders up the slope in flowing
 // bends, running straight only through the gorge (the bridge). Everything else hangs off this one curve.
 function catmullRom(pts, steps){
@@ -50,7 +50,7 @@ const CAIRN = { x: 1160, y: 452 };
 // rocky outcrops that frame the path and wall the slope (off-path; decoration)
 const H_ROCKS = [[585,2150,44],[1010,1960,48],[560,2330,30],[392,1560,38],[998,1452,42],[600,1214,34],
   [1050,1236,40],[468,760,34],[1138,740,30],[300,1240,34],[1120,1560,38]];
-// pines dotted over the grassy slope, framing the trail — kept well clear of the waterfall channel
+// pines dotted over the grassy slope, framing the trail — kept well clear of the stream channel
 const H_PINES = [[300,2280,1.1],[460,2120,0.95],[250,1900,1],[560,1720,0.9],[300,1500,0.95],[380,1250,0.9],
   [300,900,0.8],[1080,2200,1],[1360,2000,0.9],[1110,1760,0.95],[1380,1500,0.85],[1050,1300,0.9],
   [1400,900,0.8],[1000,820,0.8],[640,2060,0.85]];
@@ -80,7 +80,7 @@ function highlandWalkable(x,y){
   if (S.bridge && onBridge(x,y)) return true;
   if (inGorge(x,y)) return false;                                     // the gorge: only the bridge crosses it
   if (!insidePoly(MOUNTAIN, x, y, 16)) return false;                  // the mountain's edge (clouds beyond)
-  if (y > FALL.lip - 20 && y < FALL.y1 && Math.abs(x - fallX(y)) < FALL.w/2 + 12) return false;   // the waterfall
+  if (y > HIGHLAND_STREAM.lip - 20 && y < HIGHLAND_STREAM.y1 && Math.abs(x - streamX(y)) < HIGHLAND_STREAM.w/2 + 12) return false;   // the stream
   return !highlandBlocked(x,y);
 }
 
@@ -185,7 +185,9 @@ function plBloom(x,y,s,c){ ctx.strokeStyle=lit(c,-0.3); ctx.lineWidth=1.8*s; ctx
   const hx=x, hy=y-48*s; circ(hx,hy,8*s,'rgba(240,246,238,.45)'); ctx.strokeStyle='rgba(236,244,234,.85)'; ctx.lineWidth=1*s;
   for (let i=0;i<16;i++){ const a=i/16*Math.PI*2; ctx.beginPath(); ctx.moveTo(hx,hy); ctx.lineTo(hx+Math.cos(a)*9*s,hy+Math.sin(a)*9*s); ctx.stroke(); }
   for (let i=0;i<16;i++){ const a=i/16*Math.PI*2; circ(hx+Math.cos(a)*9*s,hy+Math.sin(a)*9*s,1.3*s,'#fbfdf8'); } }
-function plThistle(x,y,s,c){ ctx.strokeStyle=lit(c,-0.3); ctx.lineWidth=2.4*s; ctx.lineCap='round'; ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x,y-42*s); ctx.stroke();
+function plThistle(x,y,s,c){
+  if (paintStorySprite('thistle-plant',x,y,1,s)) return;
+  ctx.strokeStyle=lit(c,-0.3); ctx.lineWidth=2.4*s; ctx.lineCap='round'; ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x,y-42*s); ctx.stroke();
   for (const i of [-1,1]){ ctx.beginPath(); ctx.moveTo(x,y-12*s); ctx.lineTo(x+i*15*s,y-18*s); ctx.stroke(); ctx.beginPath(); ctx.moveTo(x,y-24*s); ctx.lineTo(x+i*11*s,y-32*s); ctx.stroke(); }
   ell(x,y-46*s,7*s,10*s,lit(c,0.15)); ctx.strokeStyle=lit(c,0.35); ctx.lineWidth=1.4*s;
   for (let i=-2;i<=2;i++){ ctx.beginPath(); ctx.moveTo(x+i*3*s,y-54*s); ctx.lineTo(x+i*4.5*s,y-61*s); ctx.stroke(); } circ(x,y-58*s,4*s,'#c98fc4'); }
@@ -194,7 +196,9 @@ function plFern(x,y,s,c){ ctx.strokeStyle=c; ctx.lineCap='round'; for (let i=-2;
   ctx.lineWidth=1.4*s; for (let k=1;k<=3;k++){ const t=k/4, px=x+i*26*s*t, py=y-22*s*Math.sin(t*1.9); ctx.beginPath(); ctx.moveTo(px,py); ctx.lineTo(px+i*7*s,py-7*s); ctx.stroke(); } } }
 const PLANT_FNS = [plFan,plBush,plBloom,plThistle,plSpike,plFern];
 // a grassy mound with little arched burrow holes — a nook along the path
-function hNook(x,y,s){ ell(x,y+5,48*s,20*s,'rgba(38,56,34,.2)');
+function hNook(x,y,s){
+  if (paintStorySprite('highland-nook',x,y,1,s)) return;
+  ell(x,y+5,48*s,20*s,'rgba(38,56,34,.2)');
   ell(x,y,46*s,26*s,'#6f9e55'); ell(x-10*s,y-9*s,30*s,15*s,'#7fae5f'); ell(x+16*s,y-6*s,16*s,8*s,'#86b064');
   for (let i=-1;i<=1;i++){ const hx=x+i*22*s, hy=y+4*s; ctx.fillStyle='#2b211c'; ctx.beginPath(); ctx.moveTo(hx-9*s,hy); ctx.quadraticCurveTo(hx-9*s,hy-18*s,hx,hy-18*s); ctx.quadraticCurveTo(hx+9*s,hy-18*s,hx+9*s,hy); ctx.closePath(); ctx.fill();
     ctx.fillStyle='rgba(255,246,214,.12)'; ctx.beginPath(); ctx.ellipse(hx,hy-4*s,6*s,8*s,0,0,Math.PI*2); ctx.fill(); }
@@ -203,7 +207,7 @@ function hNook(x,y,s){ ell(x,y+5,48*s,20*s,'rgba(38,56,34,.2)');
 // a different random plant every few pixels), depth-sorted so far patches are small/pale and near ones big/dark.
 function drawHighlandFoliage(){
   const R = rng(808);
-  const ok = (x,y,m) => insidePoly(MOUNTAIN,x,y,m) && !inGorge(x,y) && !(Math.abs(x-fallX(y)) < FALL.w/2+40 && y>FALL.lip-60);
+  const ok = (x,y,m) => insidePoly(MOUNTAIN,x,y,m) && !inGorge(x,y) && !(Math.abs(x-streamX(y)) < HIGHLAND_STREAM.w/2+40 && y>HIGHLAND_STREAM.lip-60);
   // scatter a modest number of patch centres, each one plant type and one colour
   const patches = [];
   for (let i=0;i<46;i++){
@@ -227,8 +231,6 @@ function drawHighlandFoliage(){
     const c = depth > 0.58 ? mixHex(pl.green, '#2c4034', (depth-0.58)*0.7) : mixHex(pl.green, '#cfe0d4', (0.5-depth)*0.5);
     PLANT_FNS[pl.type](pl.x, pl.y, s, c);
   }
-  // a couple of burrow nooks tucked beside the path
-  for (const [x,y,s] of H_NOOKS) hNook(x,y,s);
 }
 // The slope as overlapping rolling-hill bands that recede into haze (Old Man's Journey): each is a flat green
 // plane with a lit crest and a soft shadow where the hill in front of it tucks over — far ones paler and cooler,
@@ -268,10 +270,6 @@ function drawHighlandStatic(){
   ctx.lineCap='round';
   for (let i=0;i<7000;i++){ const x=Rr()*HW, y=240+Rr()*2240, l=5+Rr()*7, tt=Rr()*2-1;
     ctx.strokeStyle = lit(C.grass, tt*0.4); ctx.lineWidth=1.2; ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x+(Rr()-0.5)*4, y-l); ctx.stroke(); }
-  // bare rocky scree showing through here and there (greys), especially on the steeper flanks
-  const rtones = ['#9a9184','#8b8276','#a7a090','#7e766a'];
-  for (let i=0;i<34;i++){ const x=Rr()*HW, y=400+Rr()*2000; if (x>200 && x<1500 && !(x<360||x>1360) && Rr()<0.6) continue;
-    ctx.fillStyle = rtones[i%4]; ctx.beginPath(); ctx.moveTo(x-30,y+8); ctx.lineTo(x-8,y-18); ctx.lineTo(x+22,y-6); ctx.lineTo(x+12,y+16); ctx.closePath(); ctx.fill(); }
   ctx.restore();
 
   // the grassy crown
@@ -345,50 +343,36 @@ function drawHighlandStatic(){
   ctx.strokeStyle = lit(C.grass,0.5); ctx.lineWidth=4; ctx.beginPath(); farE.forEach(([x,y],i)=> i?ctx.lineTo(x,y):ctx.moveTo(x,y)); ctx.stroke();
   ctx.restore();
 
-  // the waterfall: a shaded rock channel the water pours down, with a grassy rock lip at the top (water is live)
-  const w = FALL.w;
-  ctx.fillStyle = '#4f473d'; ctx.beginPath();
-  ctx.moveTo(fallX(FALL.lip)-w/2-7, FALL.lip);
-  for (let y=FALL.lip; y<=FALL.y1; y+=20) ctx.lineTo(fallX(y)-w/2-7, y);
-  for (let y=FALL.y1; y>=FALL.lip; y-=20) ctx.lineTo(fallX(y)+w/2+7, y);
+  // the stream: a shaded shallow channel with a small source pool
+  const w = HIGHLAND_STREAM.w;
+  ctx.fillStyle = '#567e7a'; ctx.beginPath();
+  ctx.moveTo(streamX(HIGHLAND_STREAM.lip)-w/2-7, HIGHLAND_STREAM.lip);
+  for (let y=HIGHLAND_STREAM.lip; y<=HIGHLAND_STREAM.y1; y+=20) ctx.lineTo(streamX(y)-w/2-7, y);
+  for (let y=HIGHLAND_STREAM.y1; y>=HIGHLAND_STREAM.lip; y-=20) ctx.lineTo(streamX(y)+w/2+7, y);
   ctx.closePath(); ctx.fill();
   ctx.strokeStyle='#5f564b'; ctx.lineWidth=5; ctx.beginPath();
-  for (let y=FALL.lip; y<=FALL.y1; y+=20) ctx.lineTo(fallX(y)-w/2-7, y); ctx.stroke();
+  for (let y=HIGHLAND_STREAM.lip; y<=HIGHLAND_STREAM.y1; y+=20) ctx.lineTo(streamX(y)-w/2-7, y); ctx.stroke();
   // the rock lip + a grassy brow where the stream goes over
-  ell(FALL.x, FALL.lip+4, w/2+20, 15, '#8b8276');
-  ctx.fillStyle=C.grass; ctx.beginPath(); ctx.ellipse(FALL.x, FALL.lip-6, w/2+24, 15, 0, Math.PI, 0); ctx.fill();
-  ctx.strokeStyle='#86b064'; ctx.lineWidth=2.5; for (let i=-2;i<=2;i++){ const bx=FALL.x+i*16; ctx.beginPath(); ctx.moveTo(bx,FALL.lip-8); ctx.lineTo(bx+2,FALL.lip-20); ctx.stroke(); }
+  ell(HIGHLAND_STREAM.x, HIGHLAND_STREAM.lip+4, w/2+20, 15, '#8b8276');
+  ctx.fillStyle=C.grass; ctx.beginPath(); ctx.ellipse(HIGHLAND_STREAM.x, HIGHLAND_STREAM.lip-6, w/2+24, 15, 0, Math.PI, 0); ctx.fill();
+  ctx.strokeStyle='#86b064'; ctx.lineWidth=2.5; for (let i=-2;i<=2;i++){ const bx=HIGHLAND_STREAM.x+i*16; ctx.beginPath(); ctx.moveTo(bx,HIGHLAND_STREAM.lip-8); ctx.lineTo(bx+2,HIGHLAND_STREAM.lip-20); ctx.stroke(); }
 }
 function drawHThrift(){}   // (thrift baked into ground; kept for clarity)
-function drawWaterfallLive(t){
-  const w = FALL.w, lip = FALL.lip, y1 = FALL.y1;
+function drawHighlandStream(t){
+  const {lip,y1} = HIGHLAND_STREAM;
   ctx.save();
-  // the falling column of water
-  ctx.beginPath(); ctx.moveTo(fallX(lip)-w/2, lip);
-  for (let y=lip; y<=y1; y+=16) ctx.lineTo(fallX(y)-w/2, y);
-  for (let y=y1; y>=lip; y-=16) ctx.lineTo(fallX(y)+w/2, y);
-  ctx.closePath();
-  const wg = ctx.createLinearGradient(0,lip,0,y1); wg.addColorStop(0,'rgba(232,248,251,.92)'); wg.addColorStop(0.5,'rgba(188,224,234,.82)'); wg.addColorStop(1,'rgba(214,238,244,.86)');
-  ctx.fillStyle = wg; ctx.fill();
-  // the lip curl where water tips over
-  ctx.fillStyle='rgba(255,255,255,.9)'; ctx.beginPath(); ctx.ellipse(FALL.x, lip, w/2+3, 9, 0, 0, Math.PI*2); ctx.fill();
-  // falling streaks that stream downward
-  ctx.save(); ctx.beginPath(); ctx.moveTo(fallX(lip)-w/2, lip);
-  for (let y=lip; y<=y1; y+=16) ctx.lineTo(fallX(y)-w/2, y);
-  for (let y=y1; y>=lip; y-=16) ctx.lineTo(fallX(y)+w/2, y); ctx.closePath(); ctx.clip();
-  ctx.lineCap='round'; ctx.lineWidth=2.6;
-  for (let s=-3;s<=3;s++){ ctx.beginPath(); for (let y=lip;y<y1;y+=12){ const x=fallX(y)+s*(w/8)+Math.sin(y*0.05+s)*2; y===lip?ctx.moveTo(x,y):ctx.lineTo(x,y); }
-    const o=((s*40 + t*620)%80+80)%80; ctx.strokeStyle=`rgba(255,255,255,${o<46?0.7:0.22})`; ctx.stroke(); }
-  ctx.restore();
-  // foam + mist where it crashes through the gorge and where it dissolves into the clouds
-  for (const sy of [GORGE.y1+8, y1]){ const cx = fallX(sy);
-    ctx.save(); ctx.globalCompositeOperation='lighter';
-    const g = ctx.createRadialGradient(cx,sy,4,cx,sy,96); g.addColorStop(0,'rgba(255,255,255,.9)'); g.addColorStop(1,'rgba(255,255,255,0)');
-    ctx.fillStyle=g; ctx.beginPath(); ctx.ellipse(cx,sy,96,40,0,0,Math.PI*2); ctx.fill(); ctx.restore();
-    for (let i=0;i<6;i++){ const k=(t*0.8+i/6)%1; circ(cx-34+i*14+Math.sin(t*2+i)*4, sy-k*30, 4+k*7, `rgba(255,255,255,${0.55*(1-k)})`); }
+  ctx.lineCap='round'; ctx.lineWidth=1.8; ctx.strokeStyle='#eff7e6';
+  for (let i=0; i<15; i++){
+    const phase=(t*0.09+i/15)%1;
+    const y=lip+phase*(y1-lip);
+    const x=streamX(y)+Math.sin(phase*34)*8+(i%3-1)*6;
+    ctx.globalAlpha=0.27*Math.sin(phase*Math.PI)*(0.7+0.3*Math.sin(t*2+i));
+    ctx.beginPath(); ctx.moveTo(x-7,y);
+    ctx.quadraticCurveTo(x,y+2.5,x+7,y-0.5); ctx.stroke();
   }
   ctx.restore();
 }
+const mistSprite = i => 'mist-puff-'+(1+i%4);
 // The rope bridge runs the way the path does: north-south across the gorge. Planks lie across it, ropes run
 // down both sides, and a post stands at each corner. Its walkable strip (onBridge) is exactly the drawn deck.
 function drawBridgeHighland(t){
@@ -408,6 +392,12 @@ function drawBridgeHighland(t){
   for (let y=top+6; y<bot-2; y+=13){ const u=(y-top)/(bot-top), sag=Math.sin(u*Math.PI), inset=sag*4;
     ctx.fillStyle = mixHex('#c4a57c', '#9c7e58', sag*0.5); ctx.beginPath(); ctx.roundRect(x0+4+inset, y, x1-x0-8-inset*2, 10, 3); ctx.fill();
     ctx.fillStyle='rgba(90,66,44,.35)'; ctx.fillRect(x0+4+inset, y+8, x1-x0-8-inset*2, 2); }
+  // The painted deck sits inside the original walkable bridge and its railings.
+  ctx.save();
+  ctx.beginPath(); ctx.rect(x0+8,top,x1-x0-16,bot-top); ctx.clip();
+  ctx.globalAlpha = 0.76;
+  paintStorySprite('rope-bridge',mid,(top+bot)/2,1,0.8);
+  ctx.restore();
   // side ropes, bowing in a touch at the middle
   ctx.strokeStyle='#6e4630'; ctx.lineWidth=3.5; ctx.lineCap='round';
   for (const side of [-1,1]){ const ex = side<0 ? x0 : x1; ctx.beginPath();
@@ -417,10 +407,12 @@ function drawBridgeHighland(t){
 }
 function drawHLantern(L,t){
   const on = L.lit;
-  ctx.strokeStyle='#5e4636'; ctx.lineWidth=5; ctx.lineCap='round';
-  ctx.beginPath(); ctx.moveTo(L.x,L.y); ctx.lineTo(L.x,L.y-46); ctx.lineTo(L.x+11,L.y-46); ctx.stroke();
-  ctx.fillStyle = on ? '#ffe08a' : '#4a4038'; ctx.beginPath(); ctx.roundRect(L.x+4,L.y-42,15,18,3); ctx.fill();
-  ctx.strokeStyle='#3a2a22'; ctx.lineWidth=2; ctx.strokeRect(L.x+4,L.y-42,15,18);
+  if (!paintStorySprite(on ? 'trail-lantern' : 'trail-lantern-unlit',L.x,L.y)) {
+    ctx.strokeStyle='#5e4636'; ctx.lineWidth=5; ctx.lineCap='round';
+    ctx.beginPath(); ctx.moveTo(L.x,L.y); ctx.lineTo(L.x,L.y-46); ctx.lineTo(L.x+11,L.y-46); ctx.stroke();
+    ctx.fillStyle = on ? '#ffe08a' : '#4a4038'; ctx.beginPath(); ctx.roundRect(L.x+4,L.y-42,15,18,3); ctx.fill();
+    ctx.strokeStyle='#3a2a22'; ctx.lineWidth=2; ctx.strokeRect(L.x+4,L.y-42,15,18);
+  }
   if (on) { circ(L.x+11,L.y-33,3.4,'#7ff0dc'); sparkle(L.x+24, L.y-48, t*0.7+L.x); }
   else { // a pulsing ring says "relight me"
     const k = (t*0.8 + L.x*0.01) % 1; ctx.strokeStyle=`rgba(255,224,138,${0.6*(1-k)})`; ctx.lineWidth=2.4;
@@ -431,6 +423,11 @@ function drawPlank(pk,t){
   if (pk.taken) return;
   ctx.save(); ctx.translate(pk.x, pk.y); ctx.rotate(pk.a);
   ell(2,5,26,5,'rgba(52,67,58,.2)');
+  if (paintStorySprite('bridge-plank',0,0)) {
+    ctx.restore();
+    sparkle(pk.x+22,pk.y-16,t*0.8+pk.x);
+    return;
+  }
   ctx.fillStyle='#b89a72'; ctx.beginPath(); ctx.roundRect(-26,-6,52,12,5); ctx.fill();
   ctx.strokeStyle='#9a7c56'; ctx.lineWidth=1.4; ctx.beginPath(); ctx.moveTo(-18,-2); ctx.lineTo(14,-2); ctx.moveTo(-10,3); ctx.lineTo(20,3); ctx.stroke();
   circ(8,-2,1.8,'#8a6c48');
@@ -449,12 +446,14 @@ function drawThrift(x,y,s){
 function drawSeed(sd,t){
   if (sd.caught) return;
   const x = sd.px, y = sd.py;
+  if (paintStorySprite('thistle-seed',x,y,1,1,Math.sin(t*1.1+sd.i)*0.25)) return;
   ctx.strokeStyle='rgba(255,255,255,.85)'; ctx.lineWidth=1.4; ctx.lineCap='round';
   for (let i=0;i<9;i++){ const a=i/9*Math.PI*2 + t*0.5; ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x+Math.cos(a)*8, y+Math.sin(a)*8); ctx.stroke(); }
   circ(x,y,2.4,'#efe3cf');
 }
 function drawCairn(){
   cached('h-cairn', CAIRN.x, CAIRN.y, [-30,-64,30,20], () => {
+    if (paintStorySprite('cairn',CAIRN.x,CAIRN.y)) return;
     ell(CAIRN.x,CAIRN.y-6,26,16,'#a39a8a'); ell(CAIRN.x-2,CAIRN.y-22,20,13,'#b1a898'); ell(CAIRN.x,CAIRN.y-36,14,10,'#968d7f'); ell(CAIRN.x+1,CAIRN.y-48,9,7,'#a39a8a');
     circ(CAIRN.x-6,CAIRN.y-50,2,'#e2e0d6');
   }, { shadow:30, h:48, shy:12 });
@@ -464,6 +463,7 @@ function drawHPine(x,y,s,i){
 }
 function drawHRock(x,y,r,i){
   cached('h-rock'+i, x, y, [-r-2,-r*1.1,r+2,r*0.5+2], () => {
+    if (paintStorySprite('mossy-rock',x,y,1,r/25)) return;
     const pts = slabPts(rng(400+i), x, y-r*0.3, r, r*0.7, 6);
     ctx.fillStyle='#857c70'; polyPath(pts,0,8); ctx.fill();
     ctx.fillStyle='#a39a8a'; polyPath(pts); ctx.fill();
@@ -474,6 +474,7 @@ function drawHRock(x,y,r,i){
 // ---------- the new friends ----------
 function drawStag(n,t){
   const {x,y} = n; const bob = Math.sin(t*1.6)*1;
+  if (paintStorySprite('willow',x,y,n.face||1)) return;
   ctx.save(); ctx.translate(x, y + bob); ctx.scale(n.face||1, 1);
   // legs
   ctx.strokeStyle='#a67f4f'; ctx.lineWidth=7; ctx.lineCap='round';
@@ -496,6 +497,7 @@ function drawStag(n,t){
   ctx.restore();
 }
 function drawFawn(n,t){
+  if (paintStorySprite('juniper',n.x,n.y,n.face||1)) return;
   const {x,y} = n; const bob = Math.sin(t*2)*1;
   ctx.save(); ctx.translate(x, y + bob); ctx.scale(n.face||1, 1);
   ctx.strokeStyle='#cb9f67'; ctx.lineWidth=5; ctx.lineCap='round';
@@ -514,6 +516,7 @@ function drawFawn(n,t){
   ctx.restore();
 }
 function drawSquirrel(n,t){
+  if (paintStorySprite('pine-squirrel',n.x,n.y,n.face||1)) return;
   const {x,y} = n; const bob = Math.sin(t*3)*1.2;
   ctx.save(); ctx.translate(x, y + bob); ctx.scale(n.face||1, 1);
   // big curled tail
@@ -535,6 +538,7 @@ function drawSquirrel(n,t){
   ctx.restore();
 }
 function drawSkylark(n,t){
+  if (paintStorySprite(n.gliding ? 'lark-gliding' : 'lark',n.x,n.y+(n.gliding ? Math.sin(t*4)*2 : 0),n.face||1)) return;
   const {x,y} = n; const hop = n.gliding ? Math.sin(t*3)*6 : Math.sin(t*2.4)*1;
   ctx.save(); ctx.translate(x, y - (n.gliding?16:0) + hop); ctx.scale(n.face||1, 1);
   if (!n.gliding) { ell(-4,2,5,2.5,'#8a6c48'); ell(6,2,5,2.5,'#8a6c48'); }   // little legs when perched
@@ -551,8 +555,8 @@ function drawSkylark(n,t){
   ctx.restore();
 }
 function drawHNpc(n,t){
-  // a friend on the move bobs a little with each step (matches drawNpcStyled)
-  const walk = fn => n.moving ? () => { ctx.save(); ctx.translate(0, -Math.abs(Math.sin(n.walkT||0))*3); fn(); ctx.restore(); } : fn;
+  // a friend on the move waddles, pivoting on their feet (matches drawNpcStyled)
+  const walk = fn => n.moving ? () => { ctx.save(); ctx.translate(n.x, n.y); ctx.rotate(Math.sin(n.walkT||0)*0.05); ctx.translate(-n.x, -n.y); fn(); ctx.restore(); } : fn;
   if (n.id==='stag' || n.id==='willow') return styled(n.x, n.y, [-40,-120,46,8], walk(() => drawStag(n,t)), { shadow:30, h:70, key:'npc:willow', fps:12 });
   if (n.id==='juniper') return styled(n.x, n.y, [-28,-66,30,6], walk(() => drawFawn(n,t)), { shadow:20, h:48, key:'npc:juniper', fps:12 });
   if (n.id==='pine') return styled(n.x, n.y, [-34,-60,30,6], walk(() => drawSquirrel(n,t)), { shadow:14, h:40, key:'npc:pine', fps:12 });
@@ -560,14 +564,16 @@ function drawHNpc(n,t){
 }
 
 function drawHighland(t){
-  blitGround(bakedGround('highland', HW, HH, drawHighlandStatic), HW, HH);
-  // drifting sea of clouds at the base, over the baked static clouds
-  ctx.save();
-  for (let i=0;i<22;i++){ const bx=(i*331 + t*12)%(HW+400)-200, by=2240+(i*137)%360, w=120+(i%4)*60;
-    ctx.fillStyle=`rgba(250,251,250,${0.5+(i%3)*0.15})`; ctx.beginPath(); ctx.ellipse(bx,by,w,w*0.34,0,0,Math.PI*2); ctx.fill(); }
+  drawStoryGround('highland', HW, HH, drawHighlandStatic);
+  // the far sea of clouds below the mountain (background); the nearer cloud sea is drawn over the characters later
+  ctx.save(); ctx.globalAlpha = 0.85;
+  const drift = (t*11) % 1200;
+  for (let x = 600-drift; x < HW+600; x += 1200) paintStorySprite('mist-band', x, HH-77);
   ctx.restore();
-  drawWaterfallLive(t);
-
+  drawHighlandStream(t);
+  drawBridgeHighland(t);
+  H_NOOKS.forEach(([x,y,s],i) => cached('highland-nook:'+i,x,y,[-52*s,-38*s,52*s,22*s],() => hNook(x,y,s)));
+  SEED_SPOTS.forEach(([x,y],i) => cached('seed-thistle:'+i,x-24,y+18,[-24,-58,24,6],() => plThistle(x-24,y+18,0.8,'#6f9e55')));
   const ents = [];
   H_PINES.forEach(([x,y,s],i) => ents.push({y, f:() => faded(x,y,[-50*s,-104*s,50*s,6], () => drawHPine(x,y,s,i))}));
   H_ROCKS.forEach(([x,y,r],i) => ents.push({y, f:() => drawHRock(x,y,r,i)}));
@@ -578,8 +584,6 @@ function drawHighland(t){
   ents.push({y:S.player.y, f:() => drawPipStyled(t)});
   ents.sort((a,b) => a.y-b.y).forEach(e => e.f());
 
-  // the rope bridge spans the gorge (drawn after entities so it reads on top of the chasm)
-  drawBridgeHighland(t);
   // thistle seeds drifting on the wind
   S.seeds.forEach(sd => drawSeed(sd,t));
   // sparkles for caught things
@@ -587,20 +591,14 @@ function drawHighland(t){
   for (const p of S.sparks) { if (p.scene!=='highland') continue; const a=1-p.t/p.life; circ(p.x,p.y,p.r*(0.6+a),`rgba(${p.c},${a*0.8})`); }
   ctx.restore();
 
-  // the low mist that clears as the lanterns are lit (localized to the lower switchbacks, not full-screen)
+  // the low mist that clears as the lanterns are lit: soft cloud puffs drifting over the lower switchbacks
   const m = mistLevel();
-  if (m > 0.02) {
-    ctx.save();
-    const R = rng(55);
-    for (let i=0;i<26;i++){ const x=R()*HW, y=1300+R()*1100, w=140+R()*220, h=w*0.26;
-      const al = (0.3+R()*0.3)*m; ctx.save(); ctx.translate(x + Math.sin(t*0.3+i)*20, y); ctx.scale(1, h/w);
-      const g = ctx.createRadialGradient(0,0,4,0,0,w); g.addColorStop(0,`rgba(234,241,239,${al})`); g.addColorStop(1,'rgba(234,241,239,0)');
-      ctx.fillStyle=g; ctx.beginPath(); ctx.arc(0,0,w,0,Math.PI*2); ctx.fill(); ctx.restore(); }
-    // a soft veil over the very bottom
-    const vg = ctx.createLinearGradient(0,1900,0,HH); vg.addColorStop(0,'rgba(226,236,234,0)'); vg.addColorStop(1,`rgba(226,236,234,${0.5*m})`);
-    ctx.fillStyle=vg; ctx.fillRect(0,1900,HW,HH-1900);
-    ctx.restore();
-  }
+  if (m > 0.02) { const R = rng(55);
+    for (let i=0;i<16;i++){ const x = R()*HW, y = 1320 + R()*1000, w = 300 + R()*260;
+      drawCloud(i, x + Math.sin(t*0.15 + i)*30, y, w, (0.32 + R()*0.3)*m, R() > 0.5 ? 1 : -1); } }
+  // the sea of clouds at the foot of the climb, in front of everything so Willow and Pip stand in it
+  for (let i=0;i<14;i++){ const bx = ((i*263 + t*10) % (HW+600)) - 300, by = 2420 + (i*97)%220, w = 380 + (i%4)*90;
+    drawCloud(i, bx, by, w, 0.72, i%2 ? 1 : -1); }
   for (const gl of S.gulls) drawGull(gl,t);
   drawMarkers(t);
   drawPops();
@@ -696,39 +694,26 @@ function updateNorthPath(){
 // beside it, and beyond the gap either a wall of mist (Days 1-3) or the far misty peak (Day 4 on).
 const NP_MOUNDS = [[-82,-20],[82,-20]];                 // offsets from NORTH_PATH
 const NP_SIGN = { dx: 52, dy: 70 };
-function drawNorthPathGround(){
-  const {x,y} = NORTH_PATH;
-  cached('np-ground', x, y, [-70,-70,70,150], () => {
-    const C0 = [[x-4,y+130],[x+8,y+70],[x-2,y+10],[x+2,y-52]], W0 = [34,27,19,12];
-    const edge = (side,g) => catmullRom(C0.map(([px,py],i) => [px+side*(W0[i]+g), py]), 6);
-    const band = (g,col) => { const pts = [...edge(-1,g), ...edge(1,g).reverse()]; ctx.fillStyle=col; ctx.beginPath(); pts.forEach(([px,py],i)=> i?ctx.lineTo(px,py):ctx.moveTo(px,py)); ctx.closePath(); ctx.fill(); };
-    band(6, 'rgba(60,50,40,.22)'); band(0, '#c8ad7e'); band(-7, '#d6c08f');
-    const R = rng(77); for (let i=0;i<14;i++){ const u=R(), py=y+130-u*180, px=x+(R()-0.5)*(34-u*20); ell(px, py, 2.2, 1.7, R()>0.5?'#b4a68e':'#9c9078'); }
-    for (const [px,py] of [[x-44,y+110],[x+40,y+96],[x-34,y+40],[x+30,y+20]]) hTuft(px,py);
-  });
-}
-function drawNorthMounds(t){
+function drawNorthPassEffects(t){
   const {x,y} = NORTH_PATH, open = S.day >= 4;
-  if (open) {   // the far heights, seen through the gap
-    ctx.fillStyle='rgba(150,172,176,.6)'; ctx.beginPath(); ctx.moveTo(x-80,y-36); ctx.quadraticCurveTo(x-30,y-120,x+6,y-150); ctx.quadraticCurveTo(x+44,y-118,x+86,y-36); ctx.closePath(); ctx.fill();
-    ctx.fillStyle='rgba(236,244,242,.7)'; ctx.beginPath(); ctx.moveTo(x-14,y-132); ctx.quadraticCurveTo(x+6,y-152,x+24,y-128); ctx.quadraticCurveTo(x+6,y-136,x-14,y-132); ctx.fill();
-  }
-  cached('np-mounds', x, y, [-160,-100,160,30], () => {
-    for (const [dx,dy] of NP_MOUNDS){ const s = dx<0 ? -1 : 1, mx=x+dx, my=y+dy;
-      ell(mx, my+10, 70, 24, 'rgba(40,58,34,.22)');
-      ell(mx, my-8, 64, 40, '#6f9e55'); ell(mx-s*10, my-20, 44, 26, '#86b664'); ell(mx-s*16, my-30, 20, 10, '#9cc874');
-      ctx.strokeStyle='#5f9150'; ctx.lineWidth=3; ctx.lineCap='round';
-      for (let i=-3;i<=3;i++){ const bx=mx+i*14; ctx.beginPath(); ctx.moveTo(bx, my-40+Math.abs(i)*4); ctx.lineTo(bx+2, my-54+Math.abs(i)*4); ctx.stroke(); } }
-  });
-  if (!open) {  // a bank of mist fills the gap until the north wind clears it
-    const R = rng(123); ctx.save();
-    for (let i=0;i<12;i++){ const cx = x - 90 + R()*180, cy = y - 70 + Math.sin(t*0.4+i)*5 + R()*36, w = 40 + R()*46;
-      const g = ctx.createRadialGradient(cx,cy,4,cx,cy,w); g.addColorStop(0,`rgba(244,248,247,${0.78+R()*0.18})`); g.addColorStop(1,'rgba(244,248,247,0)');
-      ctx.fillStyle=g; ctx.beginPath(); ctx.ellipse(cx,cy,w,w*0.6,0,0,Math.PI*2); ctx.fill(); }
-    ctx.restore();
+  // (the cloud bank itself is drawn over the whole scene by drawNorthCloudBank)
+}
+// Days 1-3: a thick bank of cloud sits over the whole north of the island, right down to the High Path, so the
+// heights are a mystery. Day 4 on: only a few thin wisps drift where it was.
+function drawNorthCloudBank(t){
+  const {x,y} = NORTH_PATH, open = S.day >= 4, R = rng(321);
+  if (!open) {   // a solid soft fog behind the puffs, so nothing of the heights shows through the gaps
+    ctx.save(); ctx.translate(x, y-360); ctx.scale(1, 0.62);   // a soft oval of fog, fading out at every edge
+    const g = ctx.createRadialGradient(0,0,60,0,0,420); g.addColorStop(0,'rgba(246,247,243,1)'); g.addColorStop(0.6,'rgba(246,247,243,.95)'); g.addColorStop(1,'rgba(246,247,243,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0,0,420,0,Math.PI*2); ctx.fill(); ctx.restore(); }
+  const rows = open ? [[y-150, 6, 260, 0.35]] : [[y-400, 4, 440, 1], [y-320, 4, 400, 1], [y-245, 4, 340, 1], [y-180, 3, 280, 0.95], [y-130, 2, 220, 0.85]];
+  for (const [ry, n, w, a] of rows) for (let i = 0; i < n; i++) {
+    const span = open ? 1100 : 560, cx = x - span/2 + (i + R()*0.6) * span/n + Math.sin(t*0.12 + i*1.7)*24, cy = ry + R()*30;
+    drawCloud(i + Math.round(ry), cx, cy, w*(0.85 + R()*0.3), a, R() > 0.5 ? 1 : -1);
   }
 }
 function drawNorthSign(){
+  if (artReady('high-path-gate')) return;   // the painted gate carries its own signpost
   const sx = NORTH_PATH.x + NP_SIGN.dx, sy = NORTH_PATH.y + NP_SIGN.dy;
   cached('np-sign', sx, sy, [-14,-66,58,8], () => {
     ctx.fillStyle='#7d5d42'; ctx.beginPath(); ctx.roundRect(sx-3, sy-48, 7, 50, 3); ctx.fill();
@@ -738,6 +723,25 @@ function drawNorthSign(){
     ctx.fillStyle='#5e4636'; ctx.font='800 10px Grandstander, system-ui, sans-serif'; ctx.textAlign='left'; ctx.textBaseline='middle'; ctx.fillText('HIGH PATH', -4, -1);
     ctx.restore();
   }, { shadow: 8, h: 50 });
+}
+// The painted High Path gate: two mossy boulders, worn steps and a signpost, standing where the path leaves the island.
+function drawNorthGate(){
+  const {x,y} = NORTH_PATH;
+  cached('np-gate', x, y+6, [-134,-160,134,14], () => paintStoryProcessed('high-path-gate', 'soft-base', softenBase, x, y+6));
+}
+// The island painting has two older rocks where the gate now stands; their pale rims peeked out under it.
+// Cover them with a feathered patch of plain grass taken from the same painting (built once).
+let npGrassPatch = null;
+function drawNorthGateGround(){
+  const T = storyTerrain.island; if (!T?.can.complete || !T.can.naturalWidth) return;
+  if (!npGrassPatch) {
+    const k = T.k, sw = 110*k, sh = 66*k, c = document.createElement('canvas'); c.width = sw; c.height = sh; const x = c.getContext('2d');
+    x.drawImage(T.can, 900*k, 252*k, sw, sh, 0, 0, sw, sh);
+    x.globalCompositeOperation = 'destination-in'; x.translate(sw/2, sh/2); x.scale(1, sh/sw);
+    const g = x.createRadialGradient(0,0,sw*0.18,0,0,sw/2); g.addColorStop(0,'rgba(0,0,0,1)'); g.addColorStop(1,'rgba(0,0,0,0)');
+    x.fillStyle = g; x.fillRect(-sw/2,-sw/2,sw,sw); npGrassPatch = c;
+  }
+  for (const [cx,cy] of [[975,222],[1190,222]]) ctx.drawImage(npGrassPatch, cx-105, cy-62, 210, 124);
 }
 // Solid parts of the trailhead (the island's walkable test uses this)
 const northPathBlocked = (x,y) => NP_MOUNDS.some(([dx,dy]) => d2(x,y,NORTH_PATH.x+dx,NORTH_PATH.y+dy-6) < 52) || d2(x,y,NORTH_PATH.x+NP_SIGN.dx,NORTH_PATH.y+NP_SIGN.dy) < 12;

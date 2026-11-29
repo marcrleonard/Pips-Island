@@ -43,6 +43,12 @@ function caveWalkable(x,y){
 }
 
 // ---------- Scene switching ----------
+// Never leave Pip on a spot he can't walk off (an arrival point, or an old save): nudge him to the nearest ground.
+function unstickPlayer(){
+  const P = S.player, ok = { cave:caveWalkable, cove:coveWalkable, isle:isleWalkable, highland:highlandWalkable, deep:deepWalkable }[S.scene] || walkable;
+  if (ok(P.x,P.y)) return;
+  for (let r=10; r<=240; r+=10) for (let a=0; a<Math.PI*2; a+=Math.PI/12) { const x=P.x+Math.cos(a)*r, y=P.y+Math.sin(a)*r; if (ok(x,y)) { P.x=x; P.y=y; return; } }
+}
 function goTo(scene){ if (!S.trans) S.trans = { to: scene, from: S.scene, t: 0, swapped: false }; clearGoal(); }
 function updateTrans(dt){
   const T = S.trans; if (!T) return;
@@ -52,7 +58,7 @@ function updateTrans(dt){
     T.swapped = true; S.scene = T.to; S.trail = []; cam.snap = true;
     const P = S.player;
     if (T.sail) arriveBy(T); else
-    if (T.to==='cave' && T.from==='cove') { P.x = CAVE_LADDER2.x - 34; P.y = CAVE_LADDER2.y + 70; S.ladder2Armed = false; }
+    if (T.to==='cave' && T.from==='cove') { P.x = 995; P.y = 245; S.ladder2Armed = false; }
     else if (T.to==='cave') { P.x = shaft.x; P.y = shaft.y - 75; S.shaftArmed = false; }
     else if (T.to==='cove') { P.x = 255; P.y = 470; S.coveLadderArmed = false; }
     else if (T.to==='highland') { P.x = HILL_ENTRY.x; P.y = HILL_ENTRY.y; S.hExitArmed = false; }
@@ -60,6 +66,8 @@ function updateTrans(dt){
     else if (T.to==='deep') { P.x = SURFACE.x; P.y = SURFACE.y + 70; S.surfaceArmed = false; }
     else if (T.from==='deep') { P.x = DIVE_SPOT.x; P.y = DIVE_SPOT.y + 30; S.diveArmed = false; }
     else { P.x = burrow.x; P.y = burrow.y + 115; S.doorArmed = false; }
+    // never arrive on a spot Pip can't walk off: nudge to the nearest walkable ground
+    unstickPlayer();
     S.ducklings.forEach(d => { if (d.state==='follow') { d.x = P.x; d.y = P.y; } });
     chime(T.to==='cave' ? [392,330,262] : T.to==='deep' ? [659,523,392,330] : (T.to==='cove' || T.to==='highland') ? [523,659,784,1047] : [523,659,784], 0.12);
   }
@@ -120,7 +128,7 @@ function updateCave(dt){
   const ds = d2(P.x,P.y,shaft.x,shaft.y);
   if (ds > 60) S.shaftArmed = true;
   if (S.shaftArmed && ds < 30 && !S.dialog) goTo('island');
-  if (digStage()===2) { const dl = d2(P.x,P.y,CAVE_LADDER2.x,CAVE_LADDER2.y); if (dl > 60) S.ladder2Armed = true; if (S.ladder2Armed && dl < 28 && !S.dialog) goTo('cove'); }
+  if (digStage()===2) { const dl = d2(P.x,P.y,CAVE_LADDER2.x,CAVE_LADDER2.y); if (dl > 80) S.ladder2Armed = true; if (S.ladder2Armed && dl < 46 && !S.dialog) goTo('cove'); }
   // Digby walks to the end of his tunnel, then starts digging
   S.npcs.forEach(n => { if (n.walk) { if (!n.route) sendNpc(n, n.walk.x, n.walk.y, 'cave'); if (stepNpc(n, dt, 95)) { n.walk = null; n.face = 1; n.digging = true; for (const g in grids) delete grids[g]; } } });
   for (const g of S.glowcaps) {
@@ -203,13 +211,15 @@ function drawPoolFish(t){
 function drawMound(t){
   const {x,y} = burrow;
   shadow(x,y+40,90);
-  ell(x,y,88,56,'#86b665'); ell(x-14,y-14,64,36,'#9cc874'); ell(x+20,y-24,26,12,'#acd383');
-  ctx.strokeStyle='#6f9e55'; ctx.lineWidth=3; ctx.lineCap='round';
-  for (let i=-3;i<=3;i++){ const bx=x+i*18, by=y-40+Math.abs(i)*6; ctx.beginPath(); ctx.moveTo(bx,by); ctx.lineTo(bx+Math.sin(t*2+i)*2,by-10); ctx.stroke(); }
-  // round door
-  ctx.fillStyle='#3a2a22'; ctx.beginPath(); ctx.arc(x,y+30,26,Math.PI,0); ctx.lineTo(x+26,y+52); ctx.lineTo(x-26,y+52); ctx.closePath(); ctx.fill();
-  ctx.strokeStyle='#b38a63'; ctx.lineWidth=6; ctx.beginPath(); ctx.arc(x,y+30,28,Math.PI,0); ctx.stroke();
-  circ(x-30,y+24,3,'#b38a63'); circ(x+30,y+24,3,'#b38a63');
+  if (!paintStorySprite('burrow-opening',x,y+33,1,2.55)) {
+    ell(x,y,88,56,'#86b665'); ell(x-14,y-14,64,36,'#9cc874'); ell(x+20,y-24,26,12,'#acd383');
+    ctx.strokeStyle='#6f9e55'; ctx.lineWidth=3; ctx.lineCap='round';
+    for (let i=-3;i<=3;i++){ const bx=x+i*18, by=y-40+Math.abs(i)*6; ctx.beginPath(); ctx.moveTo(bx,by); ctx.lineTo(bx+Math.sin(t*2+i)*2,by-10); ctx.stroke(); }
+    // round door
+    ctx.fillStyle='#3a2a22'; ctx.beginPath(); ctx.arc(x,y+30,26,Math.PI,0); ctx.lineTo(x+26,y+52); ctx.lineTo(x-26,y+52); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle='#b38a63'; ctx.lineWidth=6; ctx.beginPath(); ctx.arc(x,y+30,28,Math.PI,0); ctx.stroke();
+    circ(x-30,y+24,3,'#b38a63'); circ(x+30,y+24,3,'#b38a63');
+  }
   // lantern on a post
   ctx.strokeStyle='#8c6a4d'; ctx.lineWidth=4; ctx.beginPath(); ctx.moveTo(x+52,y+56); ctx.lineTo(x+52,y+14); ctx.lineTo(x+40,y+14); ctx.stroke();
   ctx.fillStyle='#ffe08a'; ctx.beginPath(); ctx.roundRect(x+34,y+16,12,14,3); ctx.fill();
@@ -223,23 +233,27 @@ function drawMole(n,t){
   const lit = S.moleLantern;
   const hop = S.hop > 0 ? -Math.abs(Math.sin(t*9))*8 : 0;
   const step = n.moving ? -Math.abs(Math.sin(n.walkT))*3 : 0;
-  ctx.save(); ctx.translate(x, y + Math.sin(t*2)*1 + hop + step);
+  ctx.save(); ctx.translate(x, y + hop);
   ctx.scale(n.face || 1, 1); if (n.moving) ctx.rotate(Math.sin(n.walkT)*0.06);
+  const painted = paintStorySprite('digby',0,0);
+  // Keep Digby's moving lantern and digging effects in the original pose space.
   // lantern pole
   ctx.strokeStyle='#8c6a4d'; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(-18,-4); ctx.lineTo(-24,-56); ctx.stroke();
   ctx.fillStyle = lit ? '#ffe08a' : '#4a4038'; ctx.beginPath(); ctx.roundRect(-32,-64,16,18,3); ctx.fill();
   ctx.strokeStyle='#3a2a22'; ctx.lineWidth=2; ctx.strokeRect(-32,-64,16,18);
   if (lit) { circ(-24,-55,4,'#7ff0dc'); }
-  ell(0,-18,22,20,'#5c5463'); ell(2,-12,13,10,'#6d6474');
-  ell(10,-32,13,11,'#5c5463');
-  ell(21,-29,6,4.5,'#f2a3b3'); circ(25,-29,2.4,'#e0708a');
-  ctx.strokeStyle='#f4b85a'; ctx.lineWidth=1.8;
-  ctx.beginPath(); ctx.arc(7,-36,4.5,0,Math.PI*2); ctx.stroke();
-  ctx.beginPath(); ctx.arc(16,-37,4.5,0,Math.PI*2); ctx.stroke();
-  circ(7,-36,1.4,C.ink); circ(16,-37,1.4,C.ink);
-  ell(-15,-6,8,6,'#f2a3b3'); ell(17,-8,8,6,'#f2a3b3');
-  ctx.strokeStyle='#e9dcc4'; ctx.lineWidth=1.2;
-  for (let i=-1;i<=1;i++){ ctx.beginPath(); ctx.moveTo(22,-8+i*3); ctx.lineTo(26,-8+i*3.5); ctx.stroke(); }
+  if (!painted) {
+    ell(0,-18,22,20,'#5c5463'); ell(2,-12,13,10,'#6d6474');
+    ell(10,-32,13,11,'#5c5463');
+    ell(21,-29,6,4.5,'#f2a3b3'); circ(25,-29,2.4,'#e0708a');
+    ctx.strokeStyle='#f4b85a'; ctx.lineWidth=1.8;
+    ctx.beginPath(); ctx.arc(7,-36,4.5,0,Math.PI*2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(16,-37,4.5,0,Math.PI*2); ctx.stroke();
+    circ(7,-36,1.4,C.ink); circ(16,-37,1.4,C.ink);
+    ell(-15,-6,8,6,'#f2a3b3'); ell(17,-8,8,6,'#f2a3b3');
+    ctx.strokeStyle='#e9dcc4'; ctx.lineWidth=1.2;
+    for (let i=-1;i<=1;i++){ ctx.beginPath(); ctx.moveTo(22,-8+i*3); ctx.lineTo(26,-8+i*3.5); ctx.stroke(); }
+  }
   if (n.digging) for (let i=0;i<3;i++){ const k = (t*1.8 + i/3) % 1; circ(30 + k*16, -8 - Math.sin(k*Math.PI)*18, 2.4, '#7a5f4b'); }
   ctx.restore();
 }
@@ -256,6 +270,7 @@ function drawMouse(n,t,stool=true){
     ell(x-30,y-2+fl*0.3,3.5,6,'#ffcf5a'); circ(x-30,y,1.6,'#fff6e8');
   } else shadow(x,y+2,16);
   const bob = Math.sin(t*3)*1.2;
+  if (paintStorySprite('fern',x,y+(stool ? -2 : 0),n.face||1)) return;
   ctx.save(); ctx.translate(x, y + bob + (stool ? -2 : 0));
   ctx.strokeStyle='#e0a9a0'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(-10,-2); ctx.quadraticCurveTo(-28,0,-24,14); ctx.stroke();
   ell(0,-10,12,13,'#c9a27e'); ell(2,-8,7,8,'#efdcc2');
@@ -270,6 +285,7 @@ function drawMouse(n,t,stool=true){
 function drawCrystal(c,t){
   const {x,y,col,flash} = c;
   shadow(x,y+2,22);
+  if (paintStorySprite('song-crystal-'+c.i,x,y)) return;
   const shard = (dx,h,w,rot,fill) => { ctx.save(); ctx.translate(x+dx,y); ctx.rotate(rot); ctx.fillStyle=fill; ctx.beginPath(); ctx.moveTo(-w,0); ctx.lineTo(-w*0.75,-h*0.7); ctx.lineTo(0,-h); ctx.lineTo(w*0.75,-h*0.7); ctx.lineTo(w,0); ctx.closePath(); ctx.fill(); ctx.restore(); };
   shard(-12,30,8,-0.35,col[1]); shard(12,26,7,0.35,col[1]); shard(0,48,10,0,col[0]);
   ctx.fillStyle='rgba(255,255,255,.45)'; ctx.beginPath(); ctx.moveTo(x-2,y-4); ctx.lineTo(x-5,y-30); ctx.lineTo(x,y-44); ctx.lineTo(x+1,y-6); ctx.fill();
@@ -291,6 +307,7 @@ function drawGlowcap(g,t){
   ctx.strokeStyle = `rgba(127,240,220,${0.7*(1-k)})`; ctx.lineWidth = 2.5;
   ctx.beginPath(); ctx.ellipse(g.x, g.y+2, 14+k*26, (14+k*26)*0.4, 0, 0, Math.PI*2); ctx.stroke();
   ell(g.x,g.y+2,13,4,'rgba(0,0,0,.28)');
+  if (paintStorySprite('glowcap',g.x,g.y+bob*0.3)) { sparkle(g.x+16,g.y-36+bob,t*0.7+g.x); return; }
   ctx.save(); ctx.translate(g.x, g.y + bob*0.3); ctx.scale(1.45,1.45);
   ctx.fillStyle='#efe4cf'; ctx.beginPath(); ctx.roundRect(-3.5,-13,7,13,3.5); ctx.fill();
   ctx.beginPath(); ctx.ellipse(0,-13,13,10,0,Math.PI,0); ctx.fillStyle=`rgba(110,235,215,${p})`; ctx.fill();
@@ -302,6 +319,7 @@ function drawGlowcap(g,t){
 // Decorative glow-berry sprigs: thin curly stems with tiny warm bulbs. Deliberately unlike glowcaps
 // (no cap, no teal, small and low) so the things to collect stand out.
 function drawCaveShroom(m,t){
+  if (paintStorySprite('cave-sprigs',m.x,m.y,m.v>0.5 ? 1 : -1,0.75+m.v*0.22)) return;
   ctx.lineCap='round';
   for (let i=0;i<m.n;i++){
     const x = m.x + (i-m.n/2)*8, y = m.y + (i%2)*4, h = 10 + ((i*7+m.v*10)%6), bend = (i%2 ? 1 : -1)*4;
@@ -314,6 +332,7 @@ function drawCaveShroom(m,t){
 }
 function drawLantern(L,t,i){
   const v = S.lit[i] || 0;
+  if (paintStorySprite(v > 0 ? 'trail-lantern' : 'trail-lantern-unlit',L.x,L.y,1,0.72)) return;
   ctx.strokeStyle='#5e4636'; ctx.lineWidth=4; ctx.lineCap='round';
   ctx.beginPath(); ctx.moveTo(L.x,L.y); ctx.lineTo(L.x,L.y-34); ctx.lineTo(L.x+8,L.y-34); ctx.stroke();
   ctx.fillStyle = v > 0 ? `rgba(255,224,138,${0.5+0.5*v})` : '#4a4038';
@@ -321,6 +340,7 @@ function drawLantern(L,t,i){
   ctx.strokeStyle='#3a2a22'; ctx.lineWidth=1.5; ctx.strokeRect(L.x+3,L.y-30,12,14);
 }
 function drawStalag(st){
+  if (paintStorySprite('stalagmite',st.x,st.y,1,st.r/20)) return;
   ell(st.x,st.y+2,st.r,st.r*0.35,'rgba(0,0,0,.22)');
   ctx.fillStyle='#8a7462'; ctx.beginPath(); ctx.moveTo(st.x-st.r,st.y); ctx.quadraticCurveTo(st.x-st.r*0.3,st.y-st.r*1.2,st.x,st.y-st.r*2.6); ctx.quadraticCurveTo(st.x+st.r*0.3,st.y-st.r*1.2,st.x+st.r,st.y); ctx.closePath(); ctx.fill();
   ctx.fillStyle='#a28b77'; ctx.beginPath(); ctx.moveTo(st.x-st.r*0.4,st.y-2); ctx.quadraticCurveTo(st.x-st.r*0.2,st.y-st.r*1.3,st.x,st.y-st.r*2.4); ctx.lineTo(st.x-st.r*0.05,st.y-2); ctx.fill();
@@ -333,7 +353,7 @@ function drawFog(lights, dark){
   if (fogC.width !== fw || fogC.height !== fh) { fogC.width = fw; fogC.height = fh; }
   fctx.setTransform(1,0,0,1,0,0); fctx.globalCompositeOperation='source-over';
   fctx.clearRect(0,0,fogC.width,fogC.height);
-  fctx.fillStyle = `rgba(12,10,26,${dark})`; fctx.fillRect(0,0,fogC.width,fogC.height);
+  fctx.fillStyle = `rgba(9,17,28,${dark})`; fctx.fillRect(0,0,fogC.width,fogC.height);
   fctx.globalCompositeOperation='destination-out';
   const k = cam.z*DPR/2;
   for (const L of lights) {
@@ -356,7 +376,7 @@ function drawFog(lights, dark){
   ctx.restore();
 }
 
-// The rock, tunnels, pool basin, ladder, roots and glowing sprigs are baked once per tunnel stage.
+// The fallback bakes the rock, tunnels, pool basin, ladder, and roots once per tunnel stage.
 function drawCaveStatic(){
   ctx.fillStyle='#241b18'; ctx.fillRect(0,0,CW,CH);
   ctx.fillStyle='#2e2420'; for (const sp of caveSpecks) { ctx.beginPath(); ctx.arc(sp.x,sp.y,sp.r,0,Math.PI*2); ctx.fill(); }
@@ -379,12 +399,12 @@ function drawCaveStatic(){
   for (const r of caveRoots) { ctx.lineWidth = 4 + r.v*3;
     ctx.beginPath(); ctx.moveTo(r.x,r.y); ctx.quadraticCurveTo(r.x+r.bend, r.y+r.len*0.5, r.x+r.bend*0.5, r.y+r.len); ctx.stroke();
     ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(r.x+r.bend*0.4, r.y+r.len*0.5); ctx.lineTo(r.x+r.bend*0.4+10, r.y+r.len*0.65); ctx.stroke(); }
-  caveShrooms.forEach(m => drawCaveShroom(m,0));
 }
 function drawCave(t){
-  blitGround(bakedGround('cave:' + digStage(), CW, CH, drawCaveStatic), CW, CH);
+  const ground = ['cave', 'cave-digging', 'cave-open'][digStage()];
+  drawStoryGround(ground, CW, CH, drawCaveStatic);
   drawNewTunnel(t);
-  ctx.strokeStyle='rgba(180,230,240,.35)'; ctx.lineWidth=1.5;
+  caveShrooms.forEach((m,i) => cached('cave-sprig:'+i,m.x,m.y,[-21,-24,21,8],() => drawCaveShroom(m,0)));  ctx.strokeStyle='rgba(180,230,240,.35)'; ctx.lineWidth=1.5;
   for (let i=0;i<2;i++){ const k=((t*0.25+i/2)%1); ctx.globalAlpha=1-k; ctx.beginPath(); ctx.ellipse(cpool.x+14,cpool.y+6,8+k*44,(8+k*44)*0.55,0,0,Math.PI*2); ctx.stroke(); }
   ctx.globalAlpha=1;
   drawPoolFish(t);
@@ -413,7 +433,7 @@ function drawCave(t){
     if (n.id==='mouse') lights.push({x:n.x-30, y:n.y-4, r:120, c:'255,200,110', g:0.3});
     if (n.id==='mole') lights.push(S.moleLantern ? {x:n.x-24, y:n.y-56, r:150, c:'255,224,138', g:0.3} : {x:n.x, y:n.y-20, r:60, a:0.5}); });
   drawGrain(0.45);
-  drawFog(lights, 0.9 - 0.45*lt);
+  drawFog(lights, 0.54 - 0.27*lt);
   ctx.setTransform(DPR*cam.z,0,0,DPR*cam.z,-cam.x*DPR*cam.z,-cam.y*DPR*cam.z);
   drawSparksAndMoths(t);
   drawMarkers(t);

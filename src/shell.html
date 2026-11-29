@@ -122,6 +122,47 @@ body {
 .end-actions { display: flex; flex-direction: column; align-items: center; gap: 10px; }
 .btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #c98e36; }
 @media (prefers-reduced-motion: reduce) { .dialog { animation: none; } }
+
+.dialog .item img { width: 70px; height: 70px; object-fit: contain; filter: drop-shadow(0 2px 1px rgba(60,44,22,.25)); }
+.quest .dot img { width: 24px; height: 24px; object-fit: contain; }
+@media (max-width: 420px) { .dialog .item img { width: 52px; height: 52px; } }
+/* ---- Storybook skin: the UI is paper and ink, like the painted world ----
+   Warm parchment with a faint fibre texture, a soft brown deckle edge with a stitched inner line, brown ink text,
+   and a name tag like a little label tucked onto the card. Layout above is unchanged. */
+:root {
+  --paper: #f7ecd3; --paper-2: #efdfbb; --paper-edge: #c9a874; --ink: #4a3a28; --ink-soft: #7a6244;
+  --moss: #6f8a43; --sun: #e9a94b; --sand: #ecd9ae;
+  --fibre: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='f'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .35  0 0 0 0 .26  0 0 0 0 .14  0 0 0 .09 0'/></filter><rect width='160' height='160' filter='url(%23f)'/></svg>");
+}
+.dialog, .quest, .voice, .card .inner, #map {
+  background: var(--fibre), linear-gradient(170deg, var(--paper), var(--paper-2));
+  color: var(--ink);
+  box-shadow: 0 0 0 2px var(--paper-edge), 0 4px 0 rgba(92,68,36,.22), 0 12px 26px rgba(60,44,22,.18);
+}
+.dialog { border-radius: 26px; padding: 18px 22px 14px; outline: 1.5px dashed rgba(150,118,74,.45); outline-offset: -8px; }
+.dialog .who { display: inline-block; font: 800 17px/1 var(--display); color: #fff8ea; background: var(--moss);
+  padding: 6px 14px 7px; border-radius: 10px 10px 10px 2px; margin: -30px 0 10px -8px; letter-spacing: .03em;
+  box-shadow: 0 2px 0 rgba(60,72,30,.35); transform: rotate(-1.5deg); }
+.dialog .line { color: var(--ink); }
+.dialog .more { color: var(--ink-soft); }
+.dialog .item { background: var(--fibre), radial-gradient(circle at 40% 35%, #fbf3df, var(--sand)); box-shadow: inset 0 0 0 2px rgba(150,118,74,.4); border-radius: 50%; }
+.dialog .item .count { background: var(--moss); box-shadow: 0 2px 0 rgba(60,72,30,.35); }
+.dialog .arrow circle { fill: var(--sun); }
+.dialog .arrow path { stroke: var(--ink); }
+.quest { box-shadow: 0 0 0 1.5px var(--paper-edge), 0 2px 0 rgba(92,68,36,.2); outline: 1px dashed rgba(150,118,74,.4); outline-offset: -4px; color: var(--ink); }
+.quest .dot { background: var(--sand); box-shadow: inset 0 0 0 1.5px rgba(150,118,74,.35); }
+.quest.done { background: var(--fibre), linear-gradient(170deg, #eef0d2, #dfe4b8); }
+.quest.done .dot { background: #cbd99a; }
+.quest .n { color: var(--ink-soft); }
+.voice { color: var(--ink); }
+#map { border: 0; border-radius: 18px; padding: 0; }
+.card { background: rgba(120,150,130,.45); }
+.card .inner { border-radius: 30px; outline: 1.5px dashed rgba(150,118,74,.45); outline-offset: -10px; }
+.card h1 { color: var(--moss); text-shadow: 0 2px 0 rgba(255,250,235,.8); }
+.card p { color: var(--ink); }
+.btn { background: linear-gradient(#f2b860, #e09a3e); color: #3f2e1a; box-shadow: 0 0 0 2px #b9772c, 0 4px 0 #a9692a; }
+.btn:active { box-shadow: 0 0 0 2px #b9772c, 0 2px 0 #a9692a; }
+.btn.ghost { background: transparent; box-shadow: none; color: var(--ink-soft); }
 </style>
 
 <canvas id="game" aria-label="Pip's Island game world"></canvas>

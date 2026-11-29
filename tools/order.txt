@@ -10,6 +10,7 @@ src/engine/input-camera.js
 src/engine/pathfinding.js
 stories/pips-island/update.js
 src/render/style.js
+stories/pips-island/storybook-art.js
 stories/pips-island/art-island.js
 stories/pips-island/burrow.js
 stories/pips-island/cove.js

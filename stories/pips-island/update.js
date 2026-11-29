@@ -127,14 +127,16 @@ function update(dt){
   const zT = (showing ? Math.min(cam.baseZ, fitZ) : cam.baseZ) * sceneZoom;
   if (Math.abs(cam.z - zT) > 0.0005) { cam.z += (zT - cam.z)*Math.min(1, dt*2.4); cam.vw = innerWidth/cam.z; cam.vh = innerHeight/cam.z; }
   // When a dialog is open, frame Pip in the space between the top HUD and the dialog card.
-  const topPad = S.dialog ? 70 : 0;
+  const topPad = S.dialog ? 70 : Math.min(innerHeight*0.32, 240);   // lean past the top edge so the HUD and map never hide the top of a scene
   const botPad = S.dialog ? dlg.offsetHeight + 28 : 0;
   const freeH = Math.max(120, innerHeight - topPad - botPad);
   const screenY = S.dialog ? topPad + freeH*0.62 : innerHeight*0.55;
   let tx = Math.max(0, Math.min(SW - cam.vw, P.x - cam.vw/2));
   let ty = Math.max(-topPad/cam.z, Math.min(SH - cam.vh + botPad/cam.z, P.y - screenY/cam.z));
   if (cam.vw > SW) tx = (SW-cam.vw)/2;
-  if (cam.vh > SH && !S.dialog) ty = (SH-cam.vh)/2;
+  // the whole scene fits on screen vertically (tall phones): slide between "top edge below the HUD" and "bottom edge
+  // at the screen's bottom", following Pip, instead of centring (which put the top of the cave under the map)
+  if (cam.vh > SH && !S.dialog) { const a = -topPad/cam.z, b = SH - cam.vh; ty = Math.max(Math.min(a,b), Math.min(Math.max(a,b), P.y - screenY/cam.z)); }
   if (showing) { tx = CW/2 - cam.vw/2; ty = CH/2 + 30 - cam.vh/2; }
   if (cam.snap) { cam.x = tx; cam.y = ty; cam.snap = false; }
   else { const k = Math.min(1, dt*7); cam.x += (tx-cam.x)*k; cam.y += (ty-cam.y)*k; }

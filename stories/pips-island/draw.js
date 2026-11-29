@@ -3,15 +3,17 @@ function draw(){
   const t = S.t;
   LOOK = lookFor(S.scene);
   ctx.setTransform(1,0,0,1,0,0);
-  ctx.fillStyle = S.scene==='cave' ? '#241b18' : (GROUND_EDGE || C.sea); ctx.fillRect(0,0,cvs.width,cvs.height);
+  ctx.fillStyle = S.scene==='cave' ? '#11202e' : (GROUND_EDGE || C.sea); ctx.fillRect(0,0,cvs.width,cvs.height);
   ctx.setTransform(DPR*cam.z,0,0,DPR*cam.z,-cam.x*DPR*cam.z,-cam.y*DPR*cam.z);
   if (S.scene==='cave') drawCave(t); else if (S.scene==='cove') drawCove(t); else if (S.scene==='isle') drawIsle(t); else if (S.scene==='highland') drawHighland(t); else if (S.scene==='deep') drawDeep(t); else drawIsland(t);
   drawOverlays(t);
 }
 function drawIsland(t){
-  blitGround(bakedGround('island:' + S.day, W, H, drawGroundStatic), W, H);
+  drawStoryGround('island', W, H, drawGroundStatic);
+  drawBigTreeShadow();
+  if (artReady('high-path-gate')) drawNorthGateGround();
+  if (S.day >= 2) drawPicnic(t);
   drawGroundLive(t);
-  drawNorthPathGround();
 
   // tall grass where ducklings hide (the plain tufts are part of the ground image)
   const tuftSpots = S.ducklings.filter(d=>d.state==='hidden').map(d=>({x:d.x,y:d.y,duck:true}));
@@ -26,7 +28,7 @@ function drawIsland(t){
     drawTuft(s.x,s.y,t,wig);
     if (wig===1) circ(s.x+4, s.y-36 - Math.sin(t*14)*2, 5, '#f6d55c');
   }, {shadow:20, h:30, key:'tuft:'+s.x, fps:12})}));
-  ents.push({y:bigTree.y+20, f:() => faded(bigTree.x, bigTree.y+20, [-122,-222,122,30], () => cached('bigtree', bigTree.x, bigTree.y, [-122,-222,122,30], () => drawBigTree(0), {shadow:70, shy:22, h:260}))});
+  ents.push({y:bigTree.y+20, f:() => faded(bigTree.x, bigTree.y+20, [-122,-222,122,30], () => cached('bigtree', bigTree.x, bigTree.y, [-122,-222,122,30], () => drawBigTree(0)))});
   ents.push({y:house.y, f:() => { cached('house'+S.quests.berry.state, house.x, house.y, [-62,-114,64,8], () => drawHouse(0), {shadow:56, shy:4, h:110}); drawHouseFx(t); }});
   ents.push({y:burrow.y+50, f:() => { cached('mound', burrow.x, burrow.y, [-92,-60,92,58], () => drawMound(0), {shadow:80, shy:40, h:60}); drawMoundFx(t); }});
   if (!S.ending) drawNest();
@@ -41,12 +43,14 @@ function drawIsland(t){
     ents.push({y:n.y, f:() => drawNpcStyled(n,t,false)});
   });
   ents.push({y:S.player.y, f:() => drawPipStyled(t)});
-  ents.push({y:NORTH_PATH.y-14, f:() => drawNorthMounds(t)});
+  ents.push({y:NORTH_PATH.y-14, f:() => drawNorthPassEffects(t)});
   ents.push({y:NORTH_PATH.y+NP_SIGN.dy, f:drawNorthSign});
+  if (artReady('high-path-gate')) ents.push({y:NORTH_PATH.y+6, f:drawNorthGate});
   // swimming ducklings sit on pond, draw before entities sorted (pond is ground)
   S.ducklings.forEach(d => { if (d.state==='swim') styled(d.x, d.y, [-26,-24,26,8], () => drawSwimDuck(d.x,d.y,d.face||1,t, S.day>=2 ? 1.35 : 1), {key:'swim:'+S.ducklings.indexOf(d), fps:12}); });
   if (S.day>=2 && !S.ending) { const m = S.npcs.find(n => n.id==='duck'); styled(m.x, m.y, [-36,-40,36,10], () => drawMamaSwim(m, t), {key:'mamaswim', fps:12}); }
   ents.sort((a,b) => a.y-b.y).forEach(e => e.f());
+  drawNorthCloudBank(t);
   if (S.ending) drawNpcStyled({id:'owl', x:bigTree.x+70, y:bigTree.y+150}, t);
 
   // markers
@@ -55,6 +59,10 @@ function drawIsland(t){
   // butterflies
   for (const b of S.butterflies) {
     const fl = Math.abs(Math.sin(b.p*12));
+    ctx.save(); ctx.translate(b.x,b.y); ctx.rotate(Math.sin(b.p)*0.45); ctx.scale(0.34+fl*0.66,1);
+    const painted = paintStorySprite('butterfly',0,0);
+    ctx.restore();
+    if (painted) continue;
     ctx.fillStyle = b.c;
     ell(b.x-4*fl, b.y, 5*fl+1, 4, b.c); ell(b.x+4*fl, b.y, 5*fl+1, 4, b.c);
   }
@@ -72,8 +80,8 @@ function drawPops(){
   for (const p of S.pops) { if (p.scene !== S.scene) continue;
     const a = Math.min(1, 2 - p.t*1.1); ctx.globalAlpha = Math.max(0,a);
     const yy = p.y - p.t*30;
-    ctx.lineWidth = 5; ctx.strokeStyle = '#fffaf0'; ctx.strokeText(p.text, p.x, yy);
-    ctx.fillStyle = C.ink; ctx.fillText(p.text, p.x, yy);
+    ctx.lineWidth = 5; ctx.lineJoin = 'round'; ctx.strokeStyle = '#f7ecd3'; ctx.strokeText(p.text, p.x, yy);
+    ctx.fillStyle = '#4a3a28'; ctx.fillText(p.text, p.x, yy);
   }
   ctx.globalAlpha = 1;
 }

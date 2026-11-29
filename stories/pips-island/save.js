@@ -81,6 +81,16 @@ function restoreSave(d){
     n.x = s.x; n.y = s.y; n.scene = s.scene; n.digging = s.digging; if ('hiding' in s) n.hiding = s.hiding;
   }
   S.scene = p.scene; P.x = p.player.x; P.y = p.player.y; P.face = p.player.face;
+  // Older saves put Digby elsewhere in his new room; he now waits at the mouth of his tunnel, before the ladder.
+  { const m = S.npcs.find(n => n.id==='mole'); if (m && m.scene==='cave' && S.day >= 2 && (d2(m.x,m.y,1135,180) < 12 || d2(m.x,m.y,1218,118) < 12)) { m.x = 1070; m.y = 185; } }
+  // A save from before the shelf repaint can be inside a widened pool.
+  if (S.scene === 'cove' && inPool(P.x,P.y)) {
+    const shore = {x:COVE_LADDER.x,y:COVE_LADDER.y+48};
+    const route = findCovePath(shore.x,shore.y,P.x,P.y);
+    const bank = route?.[route.length-1] ?? shore;
+    P.x = bank.x; P.y = bank.y;
+  }
+  unstickPlayer();
   // Don't start a conversation or a scene change the moment the game opens.
   for (const n of S.npcs) n.near = n.scene === S.scene && d2(P.x, P.y, n.x, n.y + (n.perch ? 78 : 0)) < 120;
   S.doorArmed = S.shaftArmed = S.coveLadderArmed = S.ladder2Armed = false;

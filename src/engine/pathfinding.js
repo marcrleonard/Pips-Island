@@ -80,7 +80,7 @@ function findPath(scene, sx, sy, tx, ty){
 }
 function setGoal(x, y){
   const P = S.player;
-  const path = findPath(S.scene, P.x, P.y, x, y);
+  const path = S.scene==='cove' ? findCovePath(P.x,P.y,x,y) : findPath(S.scene,P.x,P.y,x,y);
   P.repathed = false;
   if (!path || !path.length) { P.goal = {x,y}; P.path = []; P.target = {x,y}; return; }
   P.goal = path[path.length-1]; P.path = path; P.target = P.path.shift();

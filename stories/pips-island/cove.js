@@ -17,7 +17,7 @@ function earlyFind(qid, friendId, convoId){
 // ---------- Digby's new tunnel ----------
 const NEW_TUNNEL = { a:{ x:800, y:320 }, b:{ x:1180, y:150 } };
 const NEW_ROOM = { x:1180, y:150, r:84 };
-const CAVE_LADDER2 = { x:1212, y:104 };
+const CAVE_LADDER2 = { x:1165, y:180 };   // in the middle of Digby's new room, clear of the HUD
 // 0: not started, 1: Digby is digging (Day 1, after the lanterns), 2: finished (Day 2)
 function digStage(){ return S.day >= 2 ? 2 : (S.quests.glow.state==='done' && !S.show ? 1 : 0); }
 function stubEnd(){ const t = 0.66; return { x: NEW_TUNNEL.a.x + (NEW_TUNNEL.b.x-NEW_TUNNEL.a.x)*t, y: NEW_TUNNEL.a.y + (NEW_TUNNEL.b.y-NEW_TUNNEL.a.y)*t }; }
@@ -33,15 +33,18 @@ function drawNewTunnel(t){
   if (st===1) {
     // fresh dirt where Digby is digging
     const dx = e.x + 26, dy = e.y - 12;
+    if (paintStorySprite('dig-dirt',dx,dy+15)) return;
     ell(dx, dy, 34, 22, '#7a5f4b'); ell(dx-6, dy-6, 20, 12, '#8d705a');
     for (let i=0;i<6;i++) circ(dx - 30 + i*11, dy + 14 + (i%2)*5, 3, '#5e4636');
   } else {
     // daylight from the sea cave above, and a ladder up
     const L = CAVE_LADDER2;
     ell(L.x, L.y+8, 40, 16, 'rgba(255,240,190,.3)');
-    ctx.strokeStyle='#a07c58'; ctx.lineWidth=5;
-    ctx.beginPath(); ctx.moveTo(L.x-16,L.y+10); ctx.lineTo(L.x-16,L.y-60); ctx.moveTo(L.x+16,L.y+10); ctx.lineTo(L.x+16,L.y-60); ctx.stroke();
-    ctx.lineWidth=4; for (let yy=L.y-50; yy<L.y+10; yy+=14){ ctx.beginPath(); ctx.moveTo(L.x-16,yy); ctx.lineTo(L.x+16,yy); ctx.stroke(); }
+    if (!paintStorySprite('cave-ladder',L.x,L.y+10)) {
+      ctx.strokeStyle='#a07c58'; ctx.lineWidth=5;
+      ctx.beginPath(); ctx.moveTo(L.x-16,L.y+10); ctx.lineTo(L.x-16,L.y-60); ctx.moveTo(L.x+16,L.y+10); ctx.lineTo(L.x+16,L.y-60); ctx.stroke();
+      ctx.lineWidth=4; for (let yy=L.y-50; yy<L.y+10; yy+=14){ ctx.beginPath(); ctx.moveTo(L.x-16,yy); ctx.lineTo(L.x+16,yy); ctx.stroke(); }
+    }
     ctx.strokeStyle='rgba(180,230,240,.5)'; ctx.lineWidth=2;
     for (let i=0;i<3;i++){ const k = (t*0.4 + i/3) % 1; ctx.globalAlpha = 1-k; ctx.beginPath(); ctx.arc(L.x, L.y-20, 10+k*20, Math.PI*1.1, Math.PI*1.9); ctx.stroke(); }
     ctx.globalAlpha = 1;
@@ -66,20 +69,46 @@ const POOLS = [
   { x:1255, y:900, k:'hermit',  name:'a little hermit crab' },
   { x:1495, y:812, k:'fishy',   name:'a tiny stripy fish' },
 ];
+// Traced water edges on the painted shelf, relative to each pool's quest anchor.
+const POOL_SHAPES = [
+  [[-45,-10],[-37,-19],[-29,-21],[-30,-28],[-20,-34],[-6,-33],[2,-24],[12,-22],[17,-16],[35,-15],[54,-9],[58,-2],[48,5],[37,7],[27,16],[13,20],[4,27],[-15,23],[-31,15],[-37,5]],
+  [[-45,-3],[-38,-14],[-23,-21],[-6,-23],[23,-20],[45,-12],[58,-1],[61,12],[54,22],[36,32],[13,33],[28,22],[28,11],[14,9],[0,13],[-9,19],[-25,15],[-40,7]],
+  [[-43,1],[-28,-9],[-5,-14],[9,-19],[25,-20],[18,-28],[31,-37],[50,-37],[71,-30],[71,-21],[63,-11],[46,-11],[37,-6],[41,7],[33,10],[17,9],[5,18],[-12,17],[-27,13],[-45,14]],
+  [[-59,-13],[-39,-16],[-24,-26],[-8,-29],[0,-36],[18,-37],[35,-34],[53,-44],[64,-45],[59,-29],[44,-16],[39,-4],[28,9],[24,24],[3,23],[-11,31],[-20,26],[-25,11],[-39,-1],[-57,-3]],
+];
+const poolOutline = (i,scale=1) => {
+  const {x,y} = POOLS[i];
+  return smoothPts(POOL_SHAPES[i].map(([dx,dy]) => [x+dx*scale,y+dy*scale]),4);
+};
+const POOL_WATER = POOLS.map((_,i) => poolOutline(i));
 const COVE_LADDER = { x:200, y:356 };
 const DOCK = { x0:1680, x1:1800, y0:572, y1:626 };
 const WOOD_SPOTS = [[560,742],[860,800],[1150,812],[1400,744]];
 const LIGHTHOUSE = { x:1600, y:600 };   // on Puffin Isle's eastern point
-const FAR_ISLE = { x:1600, y:1130 };   // Puffin Isle, out at sea: Captain Puff's boat goes there on Day 3
+const FAR_ISLE = { x:1660, y:1160 };   // Puffin Isle, out at sea: Captain Puff's boat goes there on Day 3
 const tideH = () => 0.5 - 0.5*Math.cos(2*Math.PI*S.tideT/36);
 const onShelf = (x,y) => insidePoly(SHELF, x, y, 8);
 const onSandCove = (x,y) => insidePoly(BEACH, x, y, 10);
-const inPool = (x,y) => POOLS.some(p => ((x-p.x)/40)**2 + ((y-p.y)/24)**2 < 1);
+const inPool = (x,y) => POOLS.some((p,i) => Math.abs(x-p.x)<76 && Math.abs(y-p.y)<49 && inPoly(POOL_WATER[i],x,y));
 function coveWalkable(x,y){
   if (x > DOCK.x0 && x < DOCK.x1-6 && y > DOCK.y0+4 && y < DOCK.y1-4) return true;
   if (S.day >= 3 && d2(x,y,PUFF_ROCK.x,PUFF_ROCK.y+4) < 34) return false;
-  if (onSandCove(x,y)) return true;
-  return onShelf(x,y) && !inPool(x,y);
+  return (onSandCove(x,y) || onShelf(x,y)) && !inPool(x,y);
+}
+// A tap on the water means "look in this pool". Route to an open bank
+// within discovery range, including when the closest grid cell is isolated.
+function findCovePath(px,py,x,y){
+  const pool = POOLS.find((_,i) => inPoly(POOL_WATER[i],x,y));
+  if (!pool) return findPath('cove',px,py,x,y);
+  const banks = [[0,-48],[0,48],[-48,0],[48,0],[-34,-34],[34,-34],[-34,34],[34,34]]
+    .map(([dx,dy]) => [pool.x+dx,pool.y+dy])
+    .filter(([bx,by]) => coveWalkable(bx,by))
+    .sort(([ax,ay],[bx,by]) => d2(px,py,ax,ay)-d2(px,py,bx,by));
+  for (const [bx,by] of banks) {
+    const path = findPath('cove',px,py,bx,by), end = path?.[path.length-1];
+    if (end && d2(end.x,end.y,pool.x,pool.y)<=66) return path;
+  }
+  return findPath('cove',px,py,x,y);
 }
 // How deep Pip is: 0 on dry ground, rising to 1 a little way into the water. He wades first, then swims.
 function swimDepth(x,y){
@@ -162,25 +191,30 @@ function drawShelf(){
     ctx.beginPath(); ctx.moveTo(x, y+8); ctx.quadraticCurveTo(x+6, y+18, x+2, y+30); ctx.stroke();
   }
 }
-const POOL_SHAPES = POOLS.map((p,i) => { const R = rng(200+i); return Array.from({length:7}, (_,k) => { const a = k/7*Math.PI*2, j = 0.85 + R()*0.25; return [Math.cos(a)*j, Math.sin(a)*j]; }); });
-const poolOutline = (i, rx, ry) => smoothPts(POOL_SHAPES[i].map(([u,v]) => [POOLS[i].x + u*rx, POOLS[i].y + v*ry]), 6);
 function drawPoolBasin(i){
-  ctx.fillStyle = '#5d564c'; polyPath(poolOutline(i, 50, 31)); ctx.fill();
+  ctx.fillStyle = '#5d564c'; polyPath(poolOutline(i,1.12)); ctx.fill();
   const p = POOLS[i], g = ctx.createLinearGradient(0, p.y-26, 0, p.y+26);
   g.addColorStop(0,'#2f7684'); g.addColorStop(1,'#7cc3cd');
-  ctx.fillStyle = g; polyPath(poolOutline(i, 42, 25)); ctx.fill();
+  ctx.fillStyle = g; polyPath(POOL_WATER[i]); ctx.fill();
 }
 function waterline(x){ return 1030 - tideH()*240 + Math.sin(x*0.012 + S.tideT*0.9)*7; }
 const poolVisible = p => Math.max(0, Math.min(1, (waterline(p.x) - p.y - 8) / 28));
 function drawPool(p, t){
-  const i = POOLS.indexOf(p);
-  drawPoolCreature(p, poolVisible(p), t);
-  ctx.save(); ctx.translate(p.x, p.y);
-  ctx.strokeStyle='rgba(255,255,255,.4)'; ctx.lineWidth=1.6; ctx.lineCap='round';
-  const o = Math.sin(t*1.3 + i)*3; ctx.beginPath(); ctx.moveTo(-24, -10+o*0.3); ctx.quadraticCurveTo(-8, -14+o, 8, -10); ctx.stroke();
-  ctx.strokeStyle='#5f8a5a'; ctx.lineWidth=2.4;
-  for (let k=0;k<3;k++){ const sw = Math.sin(t*1.6+k)*3; ctx.beginPath(); ctx.moveTo(30+k*4, 10); ctx.quadraticCurveTo(34+k*4+sw, 0, 30+k*5+sw, -10); ctx.stroke(); }
+  const i = POOLS.indexOf(p), visible = poolVisible(p);
+  if (!visible) return;
+  ctx.save();
+  polyPath(POOL_WATER[i]); ctx.clip();
+  ctx.strokeStyle='#d6f2e5'; ctx.lineWidth=1.1; ctx.lineCap='round';
+  for (let j=0; j<2; j++){
+    const phase=(t*0.48+i*0.37+j*0.5)%1;
+    const x=p.x-7+j*12, y=p.y-3+j*7;
+    ctx.globalAlpha=visible*0.24*Math.sin(phase*Math.PI);
+    ctx.beginPath();
+    ctx.ellipse(x,y,7+phase*18,3+phase*6,-0.1,3.55,5.48);
+    ctx.stroke();
+  }
   ctx.restore();
+  drawPoolCreature(p, visible, t);
 }
 function drawTideWater(t){
   const base = 1030 - tideH()*240;
@@ -199,6 +233,8 @@ function drawTideWater(t){
 
 // ---------- Cove drawing ----------
 function drawPuffin(x,y,s,face,t,captain){
+  const sprite = captain ? 'captain-puff' : s < 0.7 ? 'pebble' : 'adult-puffin';
+  if (paintStorySprite(sprite,x,y,face||1,sprite === 'pebble' ? s/0.62 : s)) return;
   ctx.save(); ctx.translate(x,y); ctx.scale((face||1)*s, s);
   const bob = Math.sin(t*2.6 + x*0.01)*1.2;
   ell(-4,0,5,2.5,'#f08a3c'); ell(6,0,5,2.5,'#f08a3c');
@@ -220,6 +256,7 @@ function drawPuffin(x,y,s,face,t,captain){
 // Pearl lies on the sand: she breathes and flicks her tail, but never leaves the ground.
 function drawSealPup(n,t){
   const {x,y} = n, br = Math.sin(t*1.8)*0.025, flick = Math.sin(t*2.4)*0.18;
+  if (paintStorySprite('pearl-seal',x,y,n.face||-1,1+br)) return;
   ctx.save(); ctx.translate(x,y); ctx.scale(-1,1);
   ell(-4,-1,30,5,'rgba(52,67,58,.16)');
   ctx.save(); ctx.translate(-26,-6); ctx.rotate(flick);
@@ -239,13 +276,13 @@ function drawSealPup(n,t){
 }
 function drawLighthouse(t, beamOnly){
   const {x,y} = LIGHTHOUSE;
-  if (!beamOnly) {
-  ell(x+6,y+4,30,8,'rgba(52,67,58,.2)');
-  ctx.fillStyle='#fbf8ef'; ctx.beginPath(); ctx.moveTo(x-20,y); ctx.lineTo(x-13,y-96); ctx.lineTo(x+13,y-96); ctx.lineTo(x+20,y); ctx.closePath(); ctx.fill();
-  ctx.fillStyle='#d8573a'; for (const yy of [-24,-64]) { ctx.beginPath(); ctx.moveTo(x-19+(-yy)*0.075,y+yy); ctx.lineTo(x-17+(-yy-14)*0.075,y+yy-14); ctx.lineTo(x+17-(-yy-14)*0.075,y+yy-14); ctx.lineTo(x+19-(-yy)*0.075,y+yy); ctx.fill(); }
-  ctx.fillStyle='#3f4250'; ctx.fillRect(x-16,y-100,32,5);
-  ctx.fillStyle='#ffe08a'; ctx.fillRect(x-10,y-116,20,16);
-  ctx.fillStyle='#d8573a'; ctx.beginPath(); ctx.moveTo(x-14,y-116); ctx.lineTo(x,y-130); ctx.lineTo(x+14,y-116); ctx.fill();
+  if (!beamOnly && !paintStorySprite('lighthouse',x,y-4)) {
+    ell(x+6,y+4,30,8,'rgba(52,67,58,.2)');
+    ctx.fillStyle='#fbf8ef'; ctx.beginPath(); ctx.moveTo(x-20,y); ctx.lineTo(x-13,y-96); ctx.lineTo(x+13,y-96); ctx.lineTo(x+20,y); ctx.closePath(); ctx.fill();
+    ctx.fillStyle='#d8573a'; for (const yy of [-24,-64]) { ctx.beginPath(); ctx.moveTo(x-19+(-yy)*0.075,y+yy); ctx.lineTo(x-17+(-yy-14)*0.075,y+yy-14); ctx.lineTo(x+17-(-yy-14)*0.075,y+yy-14); ctx.lineTo(x+19-(-yy)*0.075,y+yy); ctx.fill(); }
+    ctx.fillStyle='#3f4250'; ctx.fillRect(x-16,y-100,32,5);
+    ctx.fillStyle='#ffe08a'; ctx.fillRect(x-10,y-116,20,16);
+    ctx.fillStyle='#d8573a'; ctx.beginPath(); ctx.moveTo(x-14,y-116); ctx.lineTo(x,y-130); ctx.lineTo(x+14,y-116); ctx.fill();
   }
   if (t === null) return;
   // slow sweeping beam
@@ -258,6 +295,11 @@ function drawWood(w,t){
   const yy = w.y + (float ? 24 + Math.sin(t*2 + w.x)*3 : 0);
   ctx.save(); ctx.translate(w.x, yy); ctx.rotate(w.a);
   if (!float) ell(2,4,26,5,'rgba(52,67,58,.18)');
+  if (paintStorySprite('driftwood',0,0)) {
+    ctx.restore();
+    if (!float) sparkle(w.x+20,yy-14,t*0.8+w.x);
+    return;
+  }
   ctx.fillStyle='#b89a72'; ctx.beginPath(); ctx.roundRect(-24,-5,48,10,5); ctx.fill();
   ctx.strokeStyle='#9a7c56'; ctx.lineWidth=1.3; ctx.beginPath(); ctx.moveTo(-16,-1); ctx.lineTo(12,-1); ctx.moveTo(-8,2.5); ctx.lineTo(18,2.5); ctx.stroke();
   circ(6,-1,1.6,'#8a6c48');
@@ -267,6 +309,11 @@ function drawWood(w,t){
 function drawPoolCreature(p, a, t){
   if (a <= 0.02) return;
   ctx.save(); ctx.globalAlpha = a; ctx.translate(p.x, p.y);
+  const art = { star:'sea-star', anemone:'tide-pool-anemone', hermit:'hermit-crab', fishy:'tide-pool-fish' };
+  let x = 0, y = 0, angle = 0;
+  if (p.k==='hermit') x = Math.sin(t*0.8)*6;
+  if (p.k==='fishy') { angle = t*1.4; x = Math.cos(angle)*12; y = Math.sin(angle)*5; angle += Math.PI/2; }
+  if (paintStorySprite(art[p.k],x,y,1,0.8,angle)) { ctx.restore(); return; }
   if (p.k==='star') { ctx.rotate(0.3); ctx.fillStyle='#f08a5c'; ctx.beginPath(); for (let i=0;i<10;i++){ const r = i%2 ? 4.5 : 11, an = i/10*Math.PI*2; ctx.lineTo(Math.cos(an)*r, Math.sin(an)*r); } ctx.closePath(); ctx.fill(); circ(0,0,2,'#ffd0b0'); }
   else if (p.k==='anemone') { ctx.strokeStyle='#f39ab6'; ctx.lineWidth=2.6; ctx.lineCap='round'; for (let i=0;i<10;i++){ const an = i/10*Math.PI*2, w = Math.sin(t*2+i)*2; ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(Math.cos(an)*(10+w), Math.sin(an)*(7+w)); ctx.stroke(); } circ(0,0,4.5,'#d8708f'); }
   else if (p.k==='hermit') { const sx = Math.sin(t*0.8)*6; ctx.translate(sx,0); ctx.strokeStyle='#d8573a'; ctx.lineWidth=1.6; for (let i=-1;i<=1;i++){ ctx.beginPath(); ctx.moveTo(-4,2+i*2); ctx.lineTo(-10,4+i*3); ctx.stroke(); } ell(2,0,8,6,'#e2c9a6'); ctx.strokeStyle='#b8946a'; ctx.lineWidth=1.4; ctx.beginPath(); ctx.arc(3,0,4,0,Math.PI*1.6); ctx.stroke(); circ(-7,-3,1.4,'#2e3138'); }
@@ -278,6 +325,7 @@ function drawBoatAt(x, y, t, k = 1){
   const ready = S.day >= 3;
   ctx.save(); ctx.translate(x, y + Math.sin(t*1.6)*2.5); ctx.scale(k,k);
   ctx.strokeStyle='rgba(255,255,255,.55)'; ctx.lineWidth=2; ctx.beginPath(); ctx.ellipse(0,6,44,8,0,0,Math.PI*2); ctx.stroke();
+  if (paintStorySprite(ready ? 'sailboat' : 'plain-boat',0,0)) { ctx.restore(); return; }
   ctx.fillStyle = ready ? '#4f86b8' : '#a8774f'; ctx.beginPath(); ctx.moveTo(-40,-6); ctx.quadraticCurveTo(0,22,40,-6); ctx.lineTo(34,-12); ctx.lineTo(-34,-12); ctx.closePath(); ctx.fill();
   ctx.strokeStyle = ready ? '#fbf8ef' : '#8a5f3e'; ctx.lineWidth = ready ? 2.5 : 1.5; ctx.beginPath(); ctx.moveTo(-32,-6); ctx.quadraticCurveTo(0,10,32,-6); ctx.stroke();
   ctx.strokeStyle='#6e4630'; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(0,-10); ctx.lineTo(0,-66); ctx.stroke();
@@ -301,6 +349,7 @@ function drawBoatAt(x, y, t, k = 1){
 const PUFF_ROCK = { x:1640, y:562 };
 function drawPuffRock(){
   cached('puff-rock', PUFF_ROCK.x, PUFF_ROCK.y, [-44,-30,46,26], () => {
+    if (paintStorySprite('mossy-rock',PUFF_ROCK.x,PUFF_ROCK.y+14,1,1.6)) return;
     const pts = slabPts(rng(612), PUFF_ROCK.x, PUFF_ROCK.y, 38, 22, 6);
     ctx.fillStyle = '#7d7568'; polyPath(pts, 0, 12); ctx.fill();
     ctx.fillStyle = '#a39a8a'; polyPath(pts); ctx.fill();
@@ -315,6 +364,8 @@ function drawBoat(t){
 function drawFarIsle(t){
   const {x,y} = FAR_ISLE;
   cached('far-isle', x, y, [-230,-110,230,40], () => {
+    // far out at sea: small and a little hazy, so it reads as distant, not as a rock beside the tide pools
+    if (artReady('far-puffin-isle')) { ctx.globalAlpha = 0.82; paintStorySprite('far-puffin-isle',x,y,1,0.55); ctx.globalAlpha = 1; return; }
     ctx.fillStyle = 'rgba(255,255,255,.55)'; polyPath(smoothPts([[x-210,y+14],[x-120,y-10],[x+40,y-16],[x+200,y+6],[x+150,y+26],[x-150,y+28]])); ctx.fill();
     ctx.fillStyle = '#86a98a'; polyPath(smoothPts([[x-190,y+8],[x-120,y-44],[x-40,y-70],[x+60,y-78],[x+150,y-40],[x+190,y+6]])); ctx.fill();
     ctx.fillStyle = '#9dbd8f'; polyPath(smoothPts([[x-150,y-20],[x-60,y-62],[x+60,y-72],[x+120,y-44],[x+20,y-30]])); ctx.fill();
@@ -385,7 +436,7 @@ function drawCoveTop(){
 }
 function drawCove(t){
   const h = tideH();
-  blitGround(bakedGround('cove-back', VW, VH, drawCoveBack), VW, VH);
+  drawStoryGround('cove-back', VW, VH, drawCoveBack);
   ctx.strokeStyle = 'rgba(255,255,255,.25)'; ctx.lineWidth = 3; ctx.lineCap='round';
   for (let i=0;i<46;i++){ const x=(i*397)%VW, y=500+(i*233)%700, o=Math.sin(t*0.8+i)*10; ctx.beginPath(); ctx.moveTo(x+o,y); ctx.quadraticCurveTo(x+o+14,y-6,x+o+28,y); ctx.stroke(); }
   // foam and wet sand hug the beach's outline and breathe with the tide
@@ -393,7 +444,7 @@ function drawCove(t){
   ctx.lineJoin = 'round';
   ctx.strokeStyle = C.foam; ctx.lineWidth = (wet + 12 + Math.sin(t*1.2)*4)*2; polyPath(BEACH); ctx.stroke();
   ctx.strokeStyle = '#d2bb8a'; ctx.lineWidth = wet*2; polyPath(BEACH); ctx.stroke();
-  blitGround(bakedGround('cove-top:' + S.day, VW, VH, drawCoveTop, {transparent:true}), VW, VH);
+  drawStoryGround('cove-top', VW, VH, drawCoveTop, {transparent:true});
   POOLS.forEach(p => drawPool(p, t));
   // the tide: a wavy waterline that creeps up the rocks and back down
   drawTideWater(t);
@@ -403,7 +454,9 @@ function drawCove(t){
   const ents = [];
   S.wood.forEach(w => ents.push({y:w.y, f:() => (w.state==='beach' || w.state==='float') && styled(w.x, w.y, [-30,-30,34,36], () => drawWood(w,t), w.state==='beach' ? {shadow:20, h:8} : {})}));
   ents.push({y:COVE_LADDER.y, f:() => {
-    const L = COVE_LADDER; ell(L.x, L.y+6, 34, 12, 'rgba(30,24,20,.5)');
+    const L = COVE_LADDER;
+    if (paintStorySprite('cove-ladder',L.x,L.y+6)) return;
+    ell(L.x, L.y+6, 34, 12, 'rgba(30,24,20,.5)');
     ctx.strokeStyle='#a07c58'; ctx.lineWidth=5; ctx.beginPath(); ctx.moveTo(L.x-14,L.y+6); ctx.lineTo(L.x-14,L.y-40); ctx.moveTo(L.x+14,L.y+6); ctx.lineTo(L.x+14,L.y-40); ctx.stroke();
     ctx.lineWidth=4; for (let yy=L.y-32; yy<L.y+6; yy+=12){ ctx.beginPath(); ctx.moveTo(L.x-14,yy); ctx.lineTo(L.x+14,yy); ctx.stroke(); }
   }});
@@ -496,7 +549,7 @@ function startDay2(quiet){
   S.hasLantern = true; S.moleLantern = true; S.hop = 0; S.moths = []; S.sparks = [];
   S.glowcaps.forEach(g => g.taken = true); S.shell.taken = true; S.boat = false; S.boatT = 0;
   S.ducklings.forEach((d,i) => { d.state='swim'; d.a = i*2.1; });
-  const HOME = { owl:[bigTree.x+4, bigTree.y-78,'island'], duck:[1450,790,'island'], hog:[700,1050,'island'], crab:[2040,1250,'island'], mole:[1135,180,'cave'], mouse:[1215,560,'cave'] };
+  const HOME = { owl:[bigTree.x+4, bigTree.y-78,'island'], duck:[1450,790,'island'], hog:[700,1050,'island'], crab:[2040,1250,'island'], mole:[1070,185,'cave'], mouse:[1215,560,'cave'] };
   S.npcs = S.npcs.filter(n => HOME[n.id]);
   S.npcs.forEach(n => { const [x,y,sc] = HOME[n.id]; n.x = x; n.y = y; n.scene = sc; n.goal = null; n.walk = null; n.route = null; n.moving = false; n.near = false; n.digging = false; });
   S.npcs.find(n => n.id==='duck').talkAt = { x: pond.x, y: pond.y, r: 165 };

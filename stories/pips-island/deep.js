@@ -96,11 +96,17 @@ function drawDeepStatic(){
   // the trench: a dark cleft dropping away on the lower right
   const tr = smoothPts([[TRENCH.x0,TRENCH.y0-40],[TRENCH.x0+180,TRENCH.y0+40],[TRENCH.x0+360,TRENCH.y0+160],[2240,TRENCH.y0+120],[2240,DH+40],[TRENCH.x0-40,DH+40],[TRENCH.x0-120,TRENCH.y0+200]]);
   polyPath(tr); const tg = ctx.createLinearGradient(0,TRENCH.y0,0,DH); tg.addColorStop(0,'rgba(10,26,42,.35)'); tg.addColorStop(1,'rgba(5,14,24,.92)'); ctx.fillStyle = tg; ctx.fill();
-  // rocks and coral on the bed
-  for (const [x,y,r] of D_ROCKS){ ell(x,y,r,r*0.6,'#6f6a5c'); ell(x-r*0.25,y-r*0.3,r*0.5,r*0.3,'#847d6c'); }
-  for (const [x,y,s,c] of D_CORAL) drawCoralStatic(x,y,s,c);
   // kelp holdfasts (roots) baked; the fronds sway live
   for (const [x,y,s] of D_KELP){ ell(x,y+6,14*s,6*s,'#4f6a3c'); }
+}
+function drawSeabedDetails(){
+  for (const [x,y,r] of D_ROCKS) {
+    if (paintStorySprite('seabed-rock',x,y,1,r/37)) continue;
+    ell(x,y,r,r*0.6,'#6f6a5c'); ell(x-r*0.25,y-r*0.3,r*0.5,r*0.3,'#847d6c');
+  }
+  for (const [x,y,s,c] of D_CORAL) {
+    if (!paintStorySprite('seabed-coral',x,y,1,s)) drawCoralStatic(x,y,s,c);
+  }
 }
 function drawCoralStatic(x,y,s,c){
   ctx.save(); ctx.translate(x,y); ctx.scale(s,s); ctx.strokeStyle=c; ctx.lineWidth=7; ctx.lineCap='round';
@@ -108,6 +114,16 @@ function drawCoralStatic(x,y,s,c){
   ctx.restore();
 }
 function drawKelp(x,y,h,s,t){
+  const sway = Math.sin(t*1.4+x*0.01);
+  ctx.save();
+  ctx.translate(x,y);
+  // Keep the original root fixed and bend the tall fronds with the current.
+  const heightScale = h / STORY_ART.sprites.kelp.draw[3];
+  ctx.transform(1,0,-sway*18*s/h,1,0,0);
+  ctx.scale(s,heightScale);
+  const painted = paintStorySprite('kelp',0,0);
+  ctx.restore();
+  if (painted) return;
   ctx.save(); ctx.strokeStyle='#5f8a4c'; ctx.lineCap='round';
   for (const off of [-6*s,0,6*s]){
     ctx.lineWidth = 7*s; ctx.beginPath();
@@ -120,7 +136,9 @@ function drawKelp(x,y,h,s,t){
 }
 function drawPearl(pl,t){
   if (pl.taken) return;
-  ell(pl.x, pl.y, 8, 8, '#eef2f0'); circ(pl.x-2, pl.y-2, 2, '#ffffff');
+  if (!paintStorySprite('loose-pearl',pl.x,pl.y)) {
+    ell(pl.x, pl.y, 8, 8, '#eef2f0'); circ(pl.x-2, pl.y-2, 2, '#ffffff');
+  }
   ctx.save(); ctx.globalCompositeOperation='lighter';
   const gr = ctx.createRadialGradient(pl.x,pl.y,1,pl.x,pl.y,18+Math.sin(t*2+pl.x)*3); gr.addColorStop(0,'rgba(220,240,255,.5)'); gr.addColorStop(1,'rgba(220,240,255,0)');
   ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(pl.x,pl.y,18,0,Math.PI*2); ctx.fill(); ctx.restore();
@@ -128,10 +146,12 @@ function drawPearl(pl,t){
 function drawAnemone(an,t){
   const x = an.x, y = an.y, lit = an.lit;
   // a cushion of tentacles; dark until lit, then it glows warm
-  ctx.strokeStyle = lit ? '#ffcf8c' : '#6a5a66'; ctx.lineWidth = 4; ctx.lineCap='round';
-  for (let i=0;i<12;i++){ const a = i/12*Math.PI*2, w = Math.sin(t*2 + i)*3;
-    ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x+Math.cos(a)*(16+w), y+Math.sin(a)*(12+w)); ctx.stroke(); }
-  circ(x, y, 7, lit ? '#ffe3a8' : '#5a4e58');
+  if (!paintStorySprite(lit ? 'anemone-lantern' : 'anemone-lantern-unlit',x,y,1,1,Math.sin(t*2)*0.08)) {
+    ctx.strokeStyle = lit ? '#ffcf8c' : '#6a5a66'; ctx.lineWidth = 4; ctx.lineCap='round';
+    for (let i=0;i<12;i++){ const a = i/12*Math.PI*2, w = Math.sin(t*2 + i)*3;
+      ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x+Math.cos(a)*(16+w), y+Math.sin(a)*(12+w)); ctx.stroke(); }
+    circ(x, y, 7, lit ? '#ffe3a8' : '#5a4e58');
+  }
   if (lit) { ctx.save(); ctx.globalCompositeOperation='lighter';
     const gr = ctx.createRadialGradient(x,y,2,x,y,80); gr.addColorStop(0,'rgba(255,214,140,.5)'); gr.addColorStop(1,'rgba(255,214,140,0)');
     ctx.fillStyle=gr; ctx.beginPath(); ctx.arc(x,y,80,0,Math.PI*2); ctx.fill(); ctx.restore(); }
@@ -142,6 +162,7 @@ function drawJelly(j,t){
   const x = j.px, y = j.py, c = j.c;
   ctx.save(); ctx.globalCompositeOperation='lighter';
   const gr = ctx.createRadialGradient(x,y,2,x,y,36); gr.addColorStop(0,`rgba(${c},.5)`); gr.addColorStop(1,`rgba(${c},0)`); ctx.fillStyle=gr; ctx.beginPath(); ctx.arc(x,y,36,0,Math.PI*2); ctx.fill(); ctx.restore();
+  if (paintStorySprite('glow-jelly',x,y,1,1,Math.sin(t*2+j.i)*0.13)) return;
   ctx.save(); ctx.translate(x,y);
   ctx.fillStyle=`rgba(${c},.85)`; ctx.beginPath(); ctx.ellipse(0,0,15,12,0,Math.PI,0); ctx.lineTo(13,2); ctx.lineTo(-13,2); ctx.closePath(); ctx.fill();
   ctx.strokeStyle=`rgba(${c},.6)`; ctx.lineWidth=2; ctx.lineCap='round';
@@ -150,6 +171,7 @@ function drawJelly(j,t){
 }
 function drawDFish(f,t){
   const x = f.x + Math.cos(f.a)*f.r, y = f.y + Math.sin(f.a)*f.r*0.5, face = -Math.sin(f.a) > 0 ? 1 : -1;
+  if (paintStorySprite('school-fish',x,y,face,f.s)) return;
   ctx.save(); ctx.translate(x,y); ctx.scale(face*f.s, f.s);
   ell(0,0,8,4,f.c); ctx.fillStyle=f.c; ctx.beginPath(); ctx.moveTo(-6,0); ctx.lineTo(-12,-4); ctx.lineTo(-12,4); ctx.fill(); circ(4,-1,1,'#0a2238');
   ctx.restore();
@@ -158,19 +180,21 @@ function drawDFish(f,t){
 function drawOtterDive(t){
   const P = S.player, x = P.x, y = P.y;
   const kick = P.moving ? Math.sin(P.walk*1.5)*0.12 : Math.sin(t*2)*0.04;
-  ctx.save(); ctx.translate(x,y); ctx.scale(P.face||1, 1); ctx.rotate(-0.12 + kick);
-  ctx.fillStyle='#8a5a3c'; ctx.beginPath(); ctx.moveTo(-18,2); ctx.quadraticCurveTo(-42,-2+Math.sin(t*4)*4,-44,8); ctx.quadraticCurveTo(-30,4,-14,6); ctx.fill();
-  ell(0,0,20,15,'#9b6845'); ell(3,2,11,9,'#e9cfa8');
-  circ(22,-6,14,'#9b6845'); ell(29,-3,8,6,'#e9cfa8');
-  circ(16,-18,4.5,'#9b6845'); circ(30,-20,4.5,'#9b6845'); circ(16,-18,2,'#6e4630'); circ(30,-20,2,'#6e4630');
-  const bl = (t%4) > 3.85;
-  if (bl){ ctx.strokeStyle=C.ink; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(24,-8); ctx.lineTo(30,-8); ctx.stroke(); }
-  else { circ(26,-8,2.6,C.ink); circ(26.8,-8.8,0.9,'#fff'); }
-  circ(35,-4,2.4,'#3b2a22');
-  const st = P.moving ? Math.sin(P.walk)*4 : 0;
-  ell(-2+st,14,7,4,'#6e4630'); ell(10-st,16,7,4,'#6e4630');
-  ctx.fillStyle='#f4b85a'; ctx.beginPath(); ctx.moveTo(8,-4); ctx.quadraticCurveTo(-6,2+Math.sin(t*5)*2,-18,-6); ctx.quadraticCurveTo(-6,0,8,2); ctx.closePath(); ctx.fill();
-  ctx.restore();
+  if (!paintStorySprite('pip-dive',x,y,P.face||1,1,-0.12+kick)) {
+    ctx.save(); ctx.translate(x,y); ctx.scale(P.face||1, 1); ctx.rotate(-0.12 + kick);
+    ctx.fillStyle='#8a5a3c'; ctx.beginPath(); ctx.moveTo(-18,2); ctx.quadraticCurveTo(-42,-2+Math.sin(t*4)*4,-44,8); ctx.quadraticCurveTo(-30,4,-14,6); ctx.fill();
+    ell(0,0,20,15,'#9b6845'); ell(3,2,11,9,'#e9cfa8');
+    circ(22,-6,14,'#9b6845'); ell(29,-3,8,6,'#e9cfa8');
+    circ(16,-18,4.5,'#9b6845'); circ(30,-20,4.5,'#9b6845'); circ(16,-18,2,'#6e4630'); circ(30,-20,2,'#6e4630');
+    const bl = (t%4) > 3.85;
+    if (bl){ ctx.strokeStyle=C.ink; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(24,-8); ctx.lineTo(30,-8); ctx.stroke(); }
+    else { circ(26,-8,2.6,C.ink); circ(26.8,-8.8,0.9,'#fff'); }
+    circ(35,-4,2.4,'#3b2a22');
+    const st = P.moving ? Math.sin(P.walk)*4 : 0;
+    ell(-2+st,14,7,4,'#6e4630'); ell(10-st,16,7,4,'#6e4630');
+    ctx.fillStyle='#f4b85a'; ctx.beginPath(); ctx.moveTo(8,-4); ctx.quadraticCurveTo(-6,2+Math.sin(t*5)*2,-18,-6); ctx.quadraticCurveTo(-6,0,8,2); ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
   ctx.save(); ctx.globalCompositeOperation='lighter';
   for (let i=0;i<4;i++){ const k=(t*1.5+i*0.25)%1; circ(x + (P.face||1)*(38+i*8), y-12-k*40, 2+i*0.6, `rgba(230,250,255,${0.5*(1-k)})`); }
   ctx.restore();
@@ -180,6 +204,7 @@ const drawPipDive = t => styled(S.player.x, S.player.y, [-50,-36,50,30], () => d
 // Marina the sea turtle (host): drifts with slow flipper strokes
 function drawTurtle(n,t){
   const {x,y} = n; const row = Math.sin(t*1.4)*0.3, bob = Math.sin(t*1.4)*2;
+  if (paintStorySprite('marina',x,y+bob,n.face||1,1,row*0.24)) return;
   ctx.save(); ctx.translate(x, y+bob); ctx.scale(n.face||1, 1);
   ctx.fillStyle='#5f8a6c';
   ctx.save(); ctx.rotate(-0.5+row*0.4); ell(-30,6,16,8,'#5f8a6c'); ctx.restore();
@@ -197,6 +222,7 @@ function drawTurtle(n,t){
 // Pearl the seal, swimming here (reused character, swim pose)
 function drawSealSwim(n,t){
   const {x,y} = n; const u = Math.sin(t*1.8)*0.12;
+  if (paintStorySprite('pearl-seal-swim',x,y+Math.sin(t*1.8)*2,n.face||1,1,0.08+u)) return;
   ctx.save(); ctx.translate(x, y+Math.sin(t*1.8)*2); ctx.scale(n.face||1,1); ctx.rotate(0.08+u);
   ctx.fillStyle='#b8b6a8'; ctx.beginPath(); ctx.moveTo(-30,0); ctx.lineTo(-44,-8-u*10); ctx.lineTo(-42,8); ctx.closePath(); ctx.fill();
   ell(-6,-6,26,14,'#cfcdc0'); ell(2,-3,9,4,'#d9d4c8');
@@ -209,6 +235,7 @@ function drawSealSwim(n,t){
 // Captain Puff, diving (reused): wings become flippers, body tilted, little cap kept on
 function drawPuffinDive(n,t){
   const {x,y} = n; const stroke = Math.sin(t*3)*0.6;
+  if (paintStorySprite('captain-puff-dive',x,y+Math.sin(t*2)*2,n.face||-1,1,stroke*0.2)) return;
   ctx.save(); ctx.translate(x, y+Math.sin(t*2)*2); ctx.scale(n.face||-1,1); ctx.rotate(0.25);
   ctx.fillStyle='#2e3138'; ctx.save(); ctx.rotate(-0.6+stroke); ell(-12,-2,15,6,'#2e3138'); ctx.restore(); ctx.save(); ctx.rotate(0.6-stroke); ell(12,-2,15,6,'#2e3138'); ctx.restore();
   ell(0,0,13,16,'#2e3138'); ell(2,3,8,11,'#fbf8ef'); circ(3,-16,10,'#2e3138'); ell(5,-15,7,6.5,'#fbf8ef');
@@ -220,7 +247,7 @@ function drawPuffinDive(n,t){
   ctx.restore();
 }
 function drawDNpc(n,t){
-  const walk = fn => n.moving ? () => { ctx.save(); ctx.translate(0,-Math.abs(Math.sin(n.walkT||0))*2); fn(); ctx.restore(); } : fn;
+  const walk = fn => n.moving ? () => { ctx.save(); ctx.translate(n.x, n.y); ctx.rotate(Math.sin(n.walkT||0)*0.04); ctx.translate(-n.x, -n.y); fn(); ctx.restore(); } : fn;
   if (n.id==='marina') return styled(n.x, n.y, [-50,-48,50,40], walk(() => drawTurtle(n,t)), { key:'npc:marina', fps:12 });
   if (n.id==='seal')   return styled(n.x, n.y, [-48,-34,34,20], walk(() => drawSealSwim(n,t)), { key:'npc:seal:deep', fps:12 });
   if (n.id==='puffin') return styled(n.x, n.y, [-30,-34,30,22], walk(() => drawPuffinDive(n,t)), { key:'npc:puffin:deep', fps:12 });
@@ -228,7 +255,7 @@ function drawDNpc(n,t){
 }
 
 function drawDeep(t){
-  blitGround(bakedGround('deep', DW, DH, drawDeepStatic), DW, DH);
+  drawStoryGround('deep', DW, DH, drawDeepStatic);
   // god rays slanting down from the surface (cheap, additive)
   ctx.save(); ctx.globalCompositeOperation='lighter';
   for (let i=0;i<8;i++){ const x = ((i*300 + t*14) % (DW+500)) - 250, w = 50 + (i%3)*18;
@@ -247,6 +274,7 @@ function drawDeep(t){
 
   S.dfish.forEach(f => drawDFish(f,t));
 
+  drawSeabedDetails();
   const ents = [];
   D_KELP.forEach(([x,y,s]) => ents.push({y, f:() => drawKelp(x,y,300*s+120,s,t)}));
   S.pearls.forEach(pl => ents.push({y:pl.y, f:() => drawPearl(pl,t)}));
@@ -395,8 +423,6 @@ function guideTarget(){
   if (S.ending || S.trans) return null;
   if (S.day === 4 && !S.visitedHighland) return S.scene === 'island' ? { x: NORTH_PATH.x, y: NORTH_PATH.y } : null;
   if (S.day !== 5 || S.visitedDeep) return null;
-  if (S.scene === 'island') return { x: burrow.x, y: burrow.y + 60 };
-  if (S.scene === 'cave') return digStage() === 2 ? CAVE_LADDER2 : null;
   if (S.scene === 'cove') return DIVE_SPOT;
   return null;
 }
@@ -409,8 +435,8 @@ function drawGuide(t){
     const by = sy - 70 - Math.sin(t*3)*6, pulse = 0.5 + 0.5*Math.sin(t*3);
     const g = ctx.createRadialGradient(sx, by, 2, sx, by, 34); g.addColorStop(0, `rgba(255,236,160,${0.55+0.3*pulse})`); g.addColorStop(1, 'rgba(255,236,160,0)');
     ctx.fillStyle = g; ctx.beginPath(); ctx.arc(sx, by, 34, 0, Math.PI*2); ctx.fill();
-    ctx.fillStyle = '#fffaf0'; ctx.beginPath(); ctx.arc(sx, by, 17, 0, Math.PI*2); ctx.fill();
-    ctx.strokeStyle = '#e0904a'; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.fillStyle = '#f7ecd3'; ctx.beginPath(); ctx.arc(sx, by, 17, 0, Math.PI*2); ctx.fill(); ctx.strokeStyle = '#b08a55'; ctx.lineWidth = 1.6; ctx.stroke();
+    ctx.strokeStyle = '#c9772e'; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     ctx.beginPath(); ctx.moveTo(sx-7, by-4); ctx.lineTo(sx, by+4); ctx.lineTo(sx+7, by-4); ctx.stroke();
   } else {        // an arrow at the screen edge, pointing the way
     const cx = innerWidth/2, cy = innerHeight/2, a = Math.atan2(sy - cy, sx - cx);
@@ -418,8 +444,8 @@ function drawGuide(t){
     const ax = cx + Math.cos(a)*k, ay = cy + Math.sin(a)*k + (Math.sin(a) < 0 ? 30 : 0), nud = Math.sin(t*4)*4;
     ctx.translate(ax + Math.cos(a)*nud, ay + Math.sin(a)*nud); ctx.rotate(a);
     ctx.fillStyle = 'rgba(52,67,58,.25)'; ctx.beginPath(); ctx.arc(1, 3, 22, 0, Math.PI*2); ctx.fill();
-    ctx.fillStyle = '#fffaf0'; ctx.beginPath(); ctx.arc(0, 0, 22, 0, Math.PI*2); ctx.fill();
-    ctx.fillStyle = '#e0904a'; ctx.beginPath(); ctx.moveTo(12, 0); ctx.lineTo(-6, -10); ctx.lineTo(-2, 0); ctx.lineTo(-6, 10); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#f7ecd3'; ctx.beginPath(); ctx.arc(0, 0, 22, 0, Math.PI*2); ctx.fill(); ctx.strokeStyle = '#b08a55'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = '#c9772e'; ctx.beginPath(); ctx.moveTo(12, 0); ctx.lineTo(-6, -10); ctx.lineTo(-2, 0); ctx.lineTo(-6, 10); ctx.closePath(); ctx.fill();
   }
   ctx.restore();
 }
