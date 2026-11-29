@@ -376,44 +376,33 @@ const mistSprite = i => 'mist-puff-'+(1+i%4);
 // The rope bridge runs the way the path does: north-south across the gorge. Planks lie across it, ropes run
 // down both sides, and a post stands at each corner. Its walkable strip (onBridge) is exactly the drawn deck.
 function drawBridgeHighland(t){
-  const x0 = BRIDGE.x0, x1 = BRIDGE.x1, top = GORGE.y0 - 14, bot = GORGE.y1 + 14, mid = (x0+x1)/2;
-  const post = (px,py) => { ell(px, py+3, 7, 3, 'rgba(30,24,20,.35)'); ctx.fillStyle='#5e4636'; ctx.beginPath(); ctx.roundRect(px-4, py-30, 8, 32, 3); ctx.fill(); circ(px, py-30, 5, '#6e4f3a'); };
-  if (!S.bridge) {
-    // not yet: the four posts stand on the rims; the rope lies coiled on the near (south) side
-    for (const px of [x0, x1]) { post(px, top+6); post(px, bot+6); }
-    ctx.strokeStyle='#8a6a4d'; ctx.lineWidth=5; ctx.beginPath(); ctx.arc(x1+18, bot+18, 9, 0, Math.PI*2); ctx.arc(x1+18, bot+18, 15, 0, Math.PI*2); ctx.stroke();
+  const x0 = BRIDGE.x0, x1 = BRIDGE.x1, top = GORGE.y0 - 14, bot = GORGE.y1 + 14, mid = (x0+x1)/2, cy = (top+bot)/2;
+  if (artReady('rope-bridge')) {
+    // the painted rope bridge spans the gorge; before it's mended only its four posts (top and bottom of the
+    // painting) stand on the rims, with nothing between
+    const sc = (bot - top + 44) / STORY_ART.sprites['rope-bridge'].draw[3];
+    const bounce = S.bridgeDrop > 0 ? 1 + Math.sin(S.bridgeDrop*14)*0.03*S.bridgeDrop : 1;
+    ctx.save();
+    if (!S.bridge) { ctx.restore(); return; }   // nothing spans the gorge until Pine mends it
+    ctx.translate(mid, cy); ctx.scale(1, bounce); ctx.translate(-mid, -cy);
+    paintStorySprite('rope-bridge', mid, cy - 3*sc, 1, sc);
+    ctx.restore();
     return;
   }
-  const bounce = S.bridgeDrop > 0 ? Math.sin(S.bridgeDrop*14)*0.03*S.bridgeDrop : 0;
-  ctx.save(); ctx.translate(mid, (top+bot)/2); ctx.scale(1, 1+bounce); ctx.translate(-mid, -(top+bot)/2);
-  // shadow of the deck on the chasm far below
-  ctx.fillStyle='rgba(0,0,0,.25)'; ctx.fillRect(x0+10, top+20, x1-x0, bot-top-14);
-  // planks across, with a slight sag toward the middle (narrower and darker at the low point)
-  for (let y=top+6; y<bot-2; y+=13){ const u=(y-top)/(bot-top), sag=Math.sin(u*Math.PI), inset=sag*4;
-    ctx.fillStyle = mixHex('#c4a57c', '#9c7e58', sag*0.5); ctx.beginPath(); ctx.roundRect(x0+4+inset, y, x1-x0-8-inset*2, 10, 3); ctx.fill();
-    ctx.fillStyle='rgba(90,66,44,.35)'; ctx.fillRect(x0+4+inset, y+8, x1-x0-8-inset*2, 2); }
-  // The painted deck sits inside the original walkable bridge and its railings.
-  ctx.save();
-  ctx.beginPath(); ctx.rect(x0+8,top,x1-x0-16,bot-top); ctx.clip();
-  ctx.globalAlpha = 0.76;
-  paintStorySprite('rope-bridge',mid,(top+bot)/2,1,0.8);
-  ctx.restore();
-  // side ropes, bowing in a touch at the middle
-  ctx.strokeStyle='#6e4630'; ctx.lineWidth=3.5; ctx.lineCap='round';
-  for (const side of [-1,1]){ const ex = side<0 ? x0 : x1; ctx.beginPath();
-    for (let i=0;i<=16;i++){ const u=i/16, y=top+(bot-top)*u, x=ex - side*Math.sin(u*Math.PI)*4; i?ctx.lineTo(x,y):ctx.moveTo(x,y); } ctx.stroke(); }
-  ctx.restore();
+  const post = (px,py) => { ell(px, py+3, 7, 3, 'rgba(30,24,20,.35)'); ctx.fillStyle='#5e4636'; ctx.beginPath(); ctx.roundRect(px-4, py-30, 8, 32, 3); ctx.fill(); circ(px, py-30, 5, '#6e4f3a'); };
   for (const px of [x0, x1]) { post(px, top+6); post(px, bot+6); }
+  if (!S.bridge) return;
+  for (let y=top+6; y<bot-2; y+=13){ ctx.fillStyle = '#b8966c'; ctx.beginPath(); ctx.roundRect(x0+4, y, x1-x0-8, 10, 3); ctx.fill(); }
 }
 function drawHLantern(L,t){
-  const on = L.lit;
-  if (!paintStorySprite(on ? 'trail-lantern' : 'trail-lantern-unlit',L.x,L.y)) {
+  const on = L.lit, painted = paintStorySprite(on ? 'trail-lantern' : 'trail-lantern-unlit',L.x,L.y);
+  if (!painted) {
     ctx.strokeStyle='#5e4636'; ctx.lineWidth=5; ctx.lineCap='round';
     ctx.beginPath(); ctx.moveTo(L.x,L.y); ctx.lineTo(L.x,L.y-46); ctx.lineTo(L.x+11,L.y-46); ctx.stroke();
     ctx.fillStyle = on ? '#ffe08a' : '#4a4038'; ctx.beginPath(); ctx.roundRect(L.x+4,L.y-42,15,18,3); ctx.fill();
     ctx.strokeStyle='#3a2a22'; ctx.lineWidth=2; ctx.strokeRect(L.x+4,L.y-42,15,18);
   }
-  if (on) { circ(L.x+11,L.y-33,3.4,'#7ff0dc'); sparkle(L.x+24, L.y-48, t*0.7+L.x); }
+  if (on) { if (!painted) circ(L.x+11,L.y-33,3.4,'#7ff0dc'); sparkle(L.x+24, L.y-48, t*0.7+L.x); }
   else { // a pulsing ring says "relight me"
     const k = (t*0.8 + L.x*0.01) % 1; ctx.strokeStyle=`rgba(255,224,138,${0.6*(1-k)})`; ctx.lineWidth=2.4;
     ctx.beginPath(); ctx.ellipse(L.x+11,L.y+2,12+k*22,(12+k*22)*0.4,0,0,Math.PI*2); ctx.stroke();
@@ -570,6 +559,7 @@ function drawHighland(t){
   const drift = (t*11) % 1200;
   for (let x = 600-drift; x < HW+600; x += 1200) paintStorySprite('mist-band', x, HH-77);
   ctx.restore();
+  patchGround('highland', 330, 1190, 90, 56, [[233,1190]]);   // an old scree square baked into the painting
   drawHighlandStream(t);
   drawBridgeHighland(t);
   H_NOOKS.forEach(([x,y,s],i) => cached('highland-nook:'+i,x,y,[-52*s,-38*s,52*s,22*s],() => hNook(x,y,s)));
@@ -766,7 +756,7 @@ function startDay4(quiet){
   // the new friends live on the highland
   S.npcs.push({ id:'willow', name:'Willow', x:WILLOW_SPOT.x, y:WILLOW_SPOT.y, near:false, scene:'highland' });
   const jp = trailPt(0.24);
-  S.npcs.push({ id:'juniper', name:'Juniper', x:jp[0], y:jp[1], near:false, scene:'highland' });
+  S.npcs.push({ id:'juniper', name:'Juniper', x:jp[0]-150, y:jp[1]+20, near:false, scene:'highland' });
   S.npcs.push({ id:'pine', name:'Pine', x:855, y:1238, near:false, scene:'highland' });
   S.npcs.push({ id:'lark', name:'Lark', x:900, y:600, near:false, scene:'highland', gliding:true });
   for (const k in grids) delete grids[k];
