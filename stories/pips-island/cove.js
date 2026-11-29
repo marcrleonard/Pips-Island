@@ -549,7 +549,7 @@ function startDay2(quiet){
   S.hasLantern = true; S.moleLantern = true; S.hop = 0; S.moths = []; S.sparks = [];
   S.glowcaps.forEach(g => g.taken = true); S.shell.taken = true; S.boat = false; S.boatT = 0;
   S.ducklings.forEach((d,i) => { d.state='swim'; d.a = i*2.1; });
-  const HOME = { owl:[bigTree.x+4, bigTree.y-78,'island'], duck:[1450,790,'island'], hog:[700,1050,'island'], crab:[2040,1250,'island'], mole:[1218,118,'cave'], mouse:[1215,560,'cave'] };
+  const HOME = { owl:[bigTree.x+4, bigTree.y-78,'island'], duck:[1450,790,'island'], hog:[700,1050,'island'], crab:[2040,1250,'island'], mole:[1070,185,'cave'], mouse:[1215,560,'cave'] };
   S.npcs = S.npcs.filter(n => HOME[n.id]);
   S.npcs.forEach(n => { const [x,y,sc] = HOME[n.id]; n.x = x; n.y = y; n.scene = sc; n.goal = null; n.walk = null; n.route = null; n.moving = false; n.near = false; n.digging = false; });
   S.npcs.find(n => n.id==='duck').talkAt = { x: pond.x, y: pond.y, r: 165 };

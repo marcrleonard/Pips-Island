@@ -58,7 +58,7 @@ function updateTrans(dt){
     T.swapped = true; S.scene = T.to; S.trail = []; cam.snap = true;
     const P = S.player;
     if (T.sail) arriveBy(T); else
-    if (T.to==='cave' && T.from==='cove') { P.x = CAVE_LADDER2.x - 70; P.y = CAVE_LADDER2.y + 25; S.ladder2Armed = false; }
+    if (T.to==='cave' && T.from==='cove') { P.x = 995; P.y = 245; S.ladder2Armed = false; }
     else if (T.to==='cave') { P.x = shaft.x; P.y = shaft.y - 75; S.shaftArmed = false; }
     else if (T.to==='cove') { P.x = 255; P.y = 470; S.coveLadderArmed = false; }
     else if (T.to==='highland') { P.x = HILL_ENTRY.x; P.y = HILL_ENTRY.y; S.hExitArmed = false; }
