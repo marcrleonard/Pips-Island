@@ -90,6 +90,7 @@ function restoreSave(d){
     const bank = route?.[route.length-1] ?? shore;
     P.x = bank.x; P.y = bank.y;
   }
+  unstickPlayer();
   // Don't start a conversation or a scene change the moment the game opens.
   for (const n of S.npcs) n.near = n.scene === S.scene && d2(P.x, P.y, n.x, n.y + (n.perch ? 78 : 0)) < 120;
   S.doorArmed = S.shaftArmed = S.coveLadderArmed = S.ladder2Armed = false;

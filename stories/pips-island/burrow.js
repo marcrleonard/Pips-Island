@@ -43,6 +43,12 @@ function caveWalkable(x,y){
 }
 
 // ---------- Scene switching ----------
+// Never leave Pip on a spot he can't walk off (an arrival point, or an old save): nudge him to the nearest ground.
+function unstickPlayer(){
+  const P = S.player, ok = { cave:caveWalkable, cove:coveWalkable, isle:isleWalkable, highland:highlandWalkable, deep:deepWalkable }[S.scene] || walkable;
+  if (ok(P.x,P.y)) return;
+  for (let r=10; r<=240; r+=10) for (let a=0; a<Math.PI*2; a+=Math.PI/12) { const x=P.x+Math.cos(a)*r, y=P.y+Math.sin(a)*r; if (ok(x,y)) { P.x=x; P.y=y; return; } }
+}
 function goTo(scene){ if (!S.trans) S.trans = { to: scene, from: S.scene, t: 0, swapped: false }; clearGoal(); }
 function updateTrans(dt){
   const T = S.trans; if (!T) return;
@@ -61,8 +67,7 @@ function updateTrans(dt){
     else if (T.from==='deep') { P.x = DIVE_SPOT.x; P.y = DIVE_SPOT.y + 30; S.diveArmed = false; }
     else { P.x = burrow.x; P.y = burrow.y + 115; S.doorArmed = false; }
     // never arrive on a spot Pip can't walk off: nudge to the nearest walkable ground
-    const ok = { cave:caveWalkable, cove:coveWalkable, isle:isleWalkable, highland:highlandWalkable, deep:deepWalkable }[S.scene] || walkable;
-    if (!ok(P.x,P.y)) { search: for (let r=10; r<=200; r+=10) for (let a=0; a<Math.PI*2; a+=Math.PI/12) { const x=P.x+Math.cos(a)*r, y=P.y+Math.sin(a)*r; if (ok(x,y)) { P.x=x; P.y=y; break search; } } }
+    unstickPlayer();
     S.ducklings.forEach(d => { if (d.state==='follow') { d.x = P.x; d.y = P.y; } });
     chime(T.to==='cave' ? [392,330,262] : T.to==='deep' ? [659,523,392,330] : (T.to==='cove' || T.to==='highland') ? [523,659,784,1047] : [523,659,784], 0.12);
   }
