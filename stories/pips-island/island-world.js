@@ -47,7 +47,8 @@ function walkable(x,y){
   if (d2(x,y,bigTree.x,bigTree.y+20) < 46) return false;
   if (d2(x,y,house.x,house.y-12) < 52) return false;
   if (d2(x,y,burrow.x,burrow.y) < 52) return false;
-  if (northPathBlocked(x,y)) return false;   // the trailhead mounds and signpost
+  if (northPathBlocked(x,y)) return false;
+  if (S && S.day < 4 && y < NORTH_PATH.y - 24) return false;   // the cloud bank over the north: no wandering into it   // the trailhead mounds and signpost
   for (const t of trees) if (d2(x,y,t.x,t.y) < 26) return false;
   for (const r of rocks) if (d2(x,y,r.x,r.y) < r.s*0.8) return false;
   return true;
