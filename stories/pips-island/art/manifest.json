@@ -1244,6 +1244,216 @@
         53.902,
         68.008
       ]
+    },
+    "plain-boat": {
+      "atlas": "round3-props",
+      "rect": [
+        5,
+        5,
+        241,
+        295
+      ],
+      "draw": [
+        -37.565,
+        -73.332,
+        75.13,
+        91.914
+      ]
+    },
+    "dig-dirt": {
+      "atlas": "round3-props",
+      "rect": [
+        256,
+        5,
+        210,
+        135
+      ],
+      "draw": [
+        -35.0,
+        -41,
+        70,
+        45
+      ]
+    },
+    "cave-ladder": {
+      "atlas": "round3-props",
+      "rect": [
+        476,
+        5,
+        120,
+        255
+      ],
+      "draw": [
+        -20.0,
+        -83,
+        40,
+        85
+      ]
+    },
+    "cove-ladder": {
+      "atlas": "round3-props",
+      "rect": [
+        606,
+        5,
+        180,
+        150
+      ],
+      "draw": [
+        -30.0,
+        -45,
+        60,
+        50
+      ]
+    },
+    "high-path-gate": {
+      "atlas": "round3-props",
+      "rect": [
+        5,
+        310,
+        780,
+        480
+      ],
+      "draw": [
+        -130.0,
+        -155,
+        260,
+        160
+      ]
+    },
+    "mist-puff-1": {
+      "atlas": "round3-mist",
+      "rect": [
+        5,
+        5,
+        600,
+        300
+      ],
+      "draw": [
+        -200,
+        -100,
+        400,
+        200
+      ]
+    },
+    "mist-puff-2": {
+      "atlas": "round3-mist",
+      "rect": [
+        615,
+        5,
+        600,
+        300
+      ],
+      "draw": [
+        -200,
+        -100,
+        400,
+        200
+      ]
+    },
+    "mist-puff-3": {
+      "atlas": "round3-mist",
+      "rect": [
+        5,
+        315,
+        600,
+        300
+      ],
+      "draw": [
+        -200,
+        -100,
+        400,
+        200
+      ]
+    },
+    "mist-puff-4": {
+      "atlas": "round3-mist",
+      "rect": [
+        615,
+        315,
+        600,
+        300
+      ],
+      "draw": [
+        -200,
+        -100,
+        400,
+        200
+      ]
+    },
+    "mist-band": {
+      "atlas": "round3-mist-band",
+      "rect": [
+        5,
+        5,
+        1200,
+        200
+      ],
+      "draw": [
+        -600,
+        -100,
+        1200,
+        200
+      ]
+    },
+    "tide-sign": {
+      "atlas": "round3-icons",
+      "rect": [
+        5,
+        5,
+        96,
+        96
+      ],
+      "draw": [
+        -48,
+        -48,
+        96,
+        96
+      ]
+    },
+    "berry-cluster": {
+      "atlas": "round3-icons",
+      "rect": [
+        111,
+        5,
+        96,
+        96
+      ],
+      "draw": [
+        -48,
+        -48,
+        96,
+        96
+      ]
+    },
+    "thistle-seed-icon": {
+      "atlas": "round3-icons",
+      "rect": [
+        5,
+        111,
+        96,
+        96
+      ],
+      "draw": [
+        -48,
+        -48,
+        96,
+        96
+      ]
+    },
+    "bridge-plank-icon": {
+      "atlas": "round3-icons",
+      "rect": [
+        111,
+        111,
+        96,
+        96
+      ],
+      "draw": [
+        -48,
+        -48,
+        96,
+        96
+      ]
     }
   },
   "atlases": {
@@ -1285,6 +1495,18 @@
     },
     "pip-extras": {
       "file": "pip-extras.webp"
+    },
+    "round3-props": {
+      "file": "round3-props.webp"
+    },
+    "round3-mist": {
+      "file": "round3-mist.webp"
+    },
+    "round3-mist-band": {
+      "file": "round3-mist-band.webp"
+    },
+    "round3-icons": {
+      "file": "round3-icons.webp"
     }
   },
   "terrain": {

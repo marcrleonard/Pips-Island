@@ -33,15 +33,18 @@ function drawNewTunnel(t){
   if (st===1) {
     // fresh dirt where Digby is digging
     const dx = e.x + 26, dy = e.y - 12;
+    if (paintStorySprite('dig-dirt',dx,dy+15)) return;
     ell(dx, dy, 34, 22, '#7a5f4b'); ell(dx-6, dy-6, 20, 12, '#8d705a');
     for (let i=0;i<6;i++) circ(dx - 30 + i*11, dy + 14 + (i%2)*5, 3, '#5e4636');
   } else {
     // daylight from the sea cave above, and a ladder up
     const L = CAVE_LADDER2;
     ell(L.x, L.y+8, 40, 16, 'rgba(255,240,190,.3)');
-    ctx.strokeStyle='#a07c58'; ctx.lineWidth=5;
-    ctx.beginPath(); ctx.moveTo(L.x-16,L.y+10); ctx.lineTo(L.x-16,L.y-60); ctx.moveTo(L.x+16,L.y+10); ctx.lineTo(L.x+16,L.y-60); ctx.stroke();
-    ctx.lineWidth=4; for (let yy=L.y-50; yy<L.y+10; yy+=14){ ctx.beginPath(); ctx.moveTo(L.x-16,yy); ctx.lineTo(L.x+16,yy); ctx.stroke(); }
+    if (!paintStorySprite('cave-ladder',L.x,L.y+10)) {
+      ctx.strokeStyle='#a07c58'; ctx.lineWidth=5;
+      ctx.beginPath(); ctx.moveTo(L.x-16,L.y+10); ctx.lineTo(L.x-16,L.y-60); ctx.moveTo(L.x+16,L.y+10); ctx.lineTo(L.x+16,L.y-60); ctx.stroke();
+      ctx.lineWidth=4; for (let yy=L.y-50; yy<L.y+10; yy+=14){ ctx.beginPath(); ctx.moveTo(L.x-16,yy); ctx.lineTo(L.x+16,yy); ctx.stroke(); }
+    }
     ctx.strokeStyle='rgba(180,230,240,.5)'; ctx.lineWidth=2;
     for (let i=0;i<3;i++){ const k = (t*0.4 + i/3) % 1; ctx.globalAlpha = 1-k; ctx.beginPath(); ctx.arc(L.x, L.y-20, 10+k*20, Math.PI*1.1, Math.PI*1.9); ctx.stroke(); }
     ctx.globalAlpha = 1;
@@ -322,7 +325,7 @@ function drawBoatAt(x, y, t, k = 1){
   const ready = S.day >= 3;
   ctx.save(); ctx.translate(x, y + Math.sin(t*1.6)*2.5); ctx.scale(k,k);
   ctx.strokeStyle='rgba(255,255,255,.55)'; ctx.lineWidth=2; ctx.beginPath(); ctx.ellipse(0,6,44,8,0,0,Math.PI*2); ctx.stroke();
-  if (ready && paintStorySprite('sailboat',0,0)) { ctx.restore(); return; }
+  if (paintStorySprite(ready ? 'sailboat' : 'plain-boat',0,0)) { ctx.restore(); return; }
   ctx.fillStyle = ready ? '#4f86b8' : '#a8774f'; ctx.beginPath(); ctx.moveTo(-40,-6); ctx.quadraticCurveTo(0,22,40,-6); ctx.lineTo(34,-12); ctx.lineTo(-34,-12); ctx.closePath(); ctx.fill();
   ctx.strokeStyle = ready ? '#fbf8ef' : '#8a5f3e'; ctx.lineWidth = ready ? 2.5 : 1.5; ctx.beginPath(); ctx.moveTo(-32,-6); ctx.quadraticCurveTo(0,10,32,-6); ctx.stroke();
   ctx.strokeStyle='#6e4630'; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(0,-10); ctx.lineTo(0,-66); ctx.stroke();
@@ -449,7 +452,9 @@ function drawCove(t){
   const ents = [];
   S.wood.forEach(w => ents.push({y:w.y, f:() => (w.state==='beach' || w.state==='float') && styled(w.x, w.y, [-30,-30,34,36], () => drawWood(w,t), w.state==='beach' ? {shadow:20, h:8} : {})}));
   ents.push({y:COVE_LADDER.y, f:() => {
-    const L = COVE_LADDER; ell(L.x, L.y+6, 34, 12, 'rgba(30,24,20,.5)');
+    const L = COVE_LADDER;
+    if (paintStorySprite('cove-ladder',L.x,L.y+6)) return;
+    ell(L.x, L.y+6, 34, 12, 'rgba(30,24,20,.5)');
     ctx.strokeStyle='#a07c58'; ctx.lineWidth=5; ctx.beginPath(); ctx.moveTo(L.x-14,L.y+6); ctx.lineTo(L.x-14,L.y-40); ctx.moveTo(L.x+14,L.y+6); ctx.lineTo(L.x+14,L.y-40); ctx.stroke();
     ctx.lineWidth=4; for (let yy=L.y-32; yy<L.y+6; yy+=12){ ctx.beginPath(); ctx.moveTo(L.x-14,yy); ctx.lineTo(L.x+14,yy); ctx.stroke(); }
   }});

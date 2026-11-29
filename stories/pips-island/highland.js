@@ -23,9 +23,9 @@ const GORGE = { y0: 1010, y1: 1170 };
 // the walkable bridge span reaches a little past the gorge at both ends, so it connects cleanly to the crown
 // above and the landing below (the drawn bridge still sags across the gorge itself)
 const BRIDGE = { x0: 812, x1: 898, y0: GORGE.y0 - 40, y1: GORGE.y1 + 40 };
-// The waterfall pours off a rock lip on the crown's east side, down past the gorge and into the clouds.
-const FALL = { x: 1240, w: 64, lip: 980, y1: 2060 };
-const fallX = y => FALL.x + 10 * ((y - FALL.lip) / (FALL.y1 - FALL.lip));   // drifts gently right as it falls
+// The shallow stream runs down the east side of the Highlands and crosses the gorge.
+const HIGHLAND_STREAM = { x: 1240, w: 64, lip: 980, y1: 2060 };
+const streamX = y => HIGHLAND_STREAM.x + 10 * ((y - HIGHLAND_STREAM.lip) / (HIGHLAND_STREAM.y1 - HIGHLAND_STREAM.lip));   // drifts gently right down the slope
 // The trail is a smooth winding curve (Catmull-Rom through control points): it meanders up the slope in flowing
 // bends, running straight only through the gorge (the bridge). Everything else hangs off this one curve.
 function catmullRom(pts, steps){
@@ -50,7 +50,7 @@ const CAIRN = { x: 1160, y: 452 };
 // rocky outcrops that frame the path and wall the slope (off-path; decoration)
 const H_ROCKS = [[585,2150,44],[1010,1960,48],[560,2330,30],[392,1560,38],[998,1452,42],[600,1214,34],
   [1050,1236,40],[468,760,34],[1138,740,30],[300,1240,34],[1120,1560,38]];
-// pines dotted over the grassy slope, framing the trail — kept well clear of the waterfall channel
+// pines dotted over the grassy slope, framing the trail — kept well clear of the stream channel
 const H_PINES = [[300,2280,1.1],[460,2120,0.95],[250,1900,1],[560,1720,0.9],[300,1500,0.95],[380,1250,0.9],
   [300,900,0.8],[1080,2200,1],[1360,2000,0.9],[1110,1760,0.95],[1380,1500,0.85],[1050,1300,0.9],
   [1400,900,0.8],[1000,820,0.8],[640,2060,0.85]];
@@ -80,7 +80,7 @@ function highlandWalkable(x,y){
   if (S.bridge && onBridge(x,y)) return true;
   if (inGorge(x,y)) return false;                                     // the gorge: only the bridge crosses it
   if (!insidePoly(MOUNTAIN, x, y, 16)) return false;                  // the mountain's edge (clouds beyond)
-  if (y > FALL.lip - 20 && y < FALL.y1 && Math.abs(x - fallX(y)) < FALL.w/2 + 12) return false;   // the waterfall
+  if (y > HIGHLAND_STREAM.lip - 20 && y < HIGHLAND_STREAM.y1 && Math.abs(x - streamX(y)) < HIGHLAND_STREAM.w/2 + 12) return false;   // the stream
   return !highlandBlocked(x,y);
 }
 
@@ -207,7 +207,7 @@ function hNook(x,y,s){
 // a different random plant every few pixels), depth-sorted so far patches are small/pale and near ones big/dark.
 function drawHighlandFoliage(){
   const R = rng(808);
-  const ok = (x,y,m) => insidePoly(MOUNTAIN,x,y,m) && !inGorge(x,y) && !(Math.abs(x-fallX(y)) < FALL.w/2+40 && y>FALL.lip-60);
+  const ok = (x,y,m) => insidePoly(MOUNTAIN,x,y,m) && !inGorge(x,y) && !(Math.abs(x-streamX(y)) < HIGHLAND_STREAM.w/2+40 && y>HIGHLAND_STREAM.lip-60);
   // scatter a modest number of patch centres, each one plant type and one colour
   const patches = [];
   for (let i=0;i<46;i++){
@@ -270,10 +270,6 @@ function drawHighlandStatic(){
   ctx.lineCap='round';
   for (let i=0;i<7000;i++){ const x=Rr()*HW, y=240+Rr()*2240, l=5+Rr()*7, tt=Rr()*2-1;
     ctx.strokeStyle = lit(C.grass, tt*0.4); ctx.lineWidth=1.2; ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x+(Rr()-0.5)*4, y-l); ctx.stroke(); }
-  // bare rocky scree showing through here and there (greys), especially on the steeper flanks
-  const rtones = ['#9a9184','#8b8276','#a7a090','#7e766a'];
-  for (let i=0;i<34;i++){ const x=Rr()*HW, y=400+Rr()*2000; if (x>200 && x<1500 && !(x<360||x>1360) && Rr()<0.6) continue;
-    ctx.fillStyle = rtones[i%4]; ctx.beginPath(); ctx.moveTo(x-30,y+8); ctx.lineTo(x-8,y-18); ctx.lineTo(x+22,y-6); ctx.lineTo(x+12,y+16); ctx.closePath(); ctx.fill(); }
   ctx.restore();
 
   // the grassy crown
@@ -347,56 +343,36 @@ function drawHighlandStatic(){
   ctx.strokeStyle = lit(C.grass,0.5); ctx.lineWidth=4; ctx.beginPath(); farE.forEach(([x,y],i)=> i?ctx.lineTo(x,y):ctx.moveTo(x,y)); ctx.stroke();
   ctx.restore();
 
-  // the waterfall: a shaded rock channel the water pours down, with a grassy rock lip at the top (water is live)
-  const w = FALL.w;
-  ctx.fillStyle = '#4f473d'; ctx.beginPath();
-  ctx.moveTo(fallX(FALL.lip)-w/2-7, FALL.lip);
-  for (let y=FALL.lip; y<=FALL.y1; y+=20) ctx.lineTo(fallX(y)-w/2-7, y);
-  for (let y=FALL.y1; y>=FALL.lip; y-=20) ctx.lineTo(fallX(y)+w/2+7, y);
+  // the stream: a shaded shallow channel with a small source pool
+  const w = HIGHLAND_STREAM.w;
+  ctx.fillStyle = '#567e7a'; ctx.beginPath();
+  ctx.moveTo(streamX(HIGHLAND_STREAM.lip)-w/2-7, HIGHLAND_STREAM.lip);
+  for (let y=HIGHLAND_STREAM.lip; y<=HIGHLAND_STREAM.y1; y+=20) ctx.lineTo(streamX(y)-w/2-7, y);
+  for (let y=HIGHLAND_STREAM.y1; y>=HIGHLAND_STREAM.lip; y-=20) ctx.lineTo(streamX(y)+w/2+7, y);
   ctx.closePath(); ctx.fill();
   ctx.strokeStyle='#5f564b'; ctx.lineWidth=5; ctx.beginPath();
-  for (let y=FALL.lip; y<=FALL.y1; y+=20) ctx.lineTo(fallX(y)-w/2-7, y); ctx.stroke();
+  for (let y=HIGHLAND_STREAM.lip; y<=HIGHLAND_STREAM.y1; y+=20) ctx.lineTo(streamX(y)-w/2-7, y); ctx.stroke();
   // the rock lip + a grassy brow where the stream goes over
-  ell(FALL.x, FALL.lip+4, w/2+20, 15, '#8b8276');
-  ctx.fillStyle=C.grass; ctx.beginPath(); ctx.ellipse(FALL.x, FALL.lip-6, w/2+24, 15, 0, Math.PI, 0); ctx.fill();
-  ctx.strokeStyle='#86b064'; ctx.lineWidth=2.5; for (let i=-2;i<=2;i++){ const bx=FALL.x+i*16; ctx.beginPath(); ctx.moveTo(bx,FALL.lip-8); ctx.lineTo(bx+2,FALL.lip-20); ctx.stroke(); }
+  ell(HIGHLAND_STREAM.x, HIGHLAND_STREAM.lip+4, w/2+20, 15, '#8b8276');
+  ctx.fillStyle=C.grass; ctx.beginPath(); ctx.ellipse(HIGHLAND_STREAM.x, HIGHLAND_STREAM.lip-6, w/2+24, 15, 0, Math.PI, 0); ctx.fill();
+  ctx.strokeStyle='#86b064'; ctx.lineWidth=2.5; for (let i=-2;i<=2;i++){ const bx=HIGHLAND_STREAM.x+i*16; ctx.beginPath(); ctx.moveTo(bx,HIGHLAND_STREAM.lip-8); ctx.lineTo(bx+2,HIGHLAND_STREAM.lip-20); ctx.stroke(); }
 }
 function drawHThrift(){}   // (thrift baked into ground; kept for clarity)
-function drawWaterfallLive(t){
-  const {lip,y1} = FALL;
-  const span = y1-lip;
+function drawHighlandStream(t){
+  const {lip,y1} = HIGHLAND_STREAM;
   ctx.save();
-  ctx.lineCap='round';
-  ctx.strokeStyle='#f7fcf0';
-  // Short moving glints follow the painted cascade. Offset the strands so
-  // there is always room for the rock and water underneath to show through.
-  for (let i=0; i<13; i++){
-    const phase=(t*(0.48+i%3*0.05)+i*0.167)%1;
-    const y=lip+span*phase;
-    const x=fallX(y)+[1,-10,13,-4][i%4]+Math.sin(y*0.014+i)*4;
-    const length=Math.min(18+i%5*9,y1-y);
-    ctx.globalAlpha=0.22*Math.sin(phase*Math.PI);
-    ctx.lineWidth=1.5+i%3*0.6;
-    ctx.beginPath(); ctx.moveTo(x,y); ctx.quadraticCurveTo(x-3,y+length*0.5,x+1,y+length); ctx.stroke();
-  }
-  // A few translucent wisps disperse where the cascade crosses the gorge
-  // and reaches the bottom of the slope.
-  ctx.globalAlpha=1;
-  for (const impact of [GORGE.y1+5,y1-20]){
-    for (let i=0; i<3; i++){
-      const phase=(t*0.38+i/3)%1;
-      const x=fallX(impact)+(i-1)*24+Math.sin(t+i)*phase*12, y=impact-phase*16;
-      const radius=18+phase*28;
-      ctx.save(); ctx.translate(x,y); ctx.scale(1,0.48);
-      const mist=ctx.createRadialGradient(0,0,2,0,0,radius);
-      mist.addColorStop(0,`rgba(226,243,230,${0.15*Math.sin(phase*Math.PI)})`);
-      mist.addColorStop(1,'rgba(226,243,230,0)');
-      ctx.fillStyle=mist; ctx.fillRect(-radius,-radius,radius*2,radius*2);
-      ctx.restore();
-    }
+  ctx.lineCap='round'; ctx.lineWidth=1.8; ctx.strokeStyle='#eff7e6';
+  for (let i=0; i<15; i++){
+    const phase=(t*0.09+i/15)%1;
+    const y=lip+phase*(y1-lip);
+    const x=streamX(y)+Math.sin(phase*34)*8+(i%3-1)*6;
+    ctx.globalAlpha=0.27*Math.sin(phase*Math.PI)*(0.7+0.3*Math.sin(t*2+i));
+    ctx.beginPath(); ctx.moveTo(x-7,y);
+    ctx.quadraticCurveTo(x,y+2.5,x+7,y-0.5); ctx.stroke();
   }
   ctx.restore();
 }
+const mistSprite = i => 'mist-puff-'+(1+i%4);
 // The rope bridge runs the way the path does: north-south across the gorge. Planks lie across it, ropes run
 // down both sides, and a post stands at each corner. Its walkable strip (onBridge) is exactly the drawn deck.
 function drawBridgeHighland(t){
@@ -589,12 +565,17 @@ function drawHNpc(n,t){
 
 function drawHighland(t){
   drawStoryGround('highland', HW, HH, drawHighlandStatic);
-  // drifting sea of clouds at the base, over the baked static clouds
+  // Keep the sea of clouds low and let two repeating strips drift downwind.
   ctx.save();
-  for (let i=0;i<22;i++){ const bx=(i*331 + t*12)%(HW+400)-200, by=2240+(i*137)%360, w=120+(i%4)*60;
-    ctx.fillStyle=`rgba(250,251,250,${0.5+(i%3)*0.15})`; ctx.beginPath(); ctx.ellipse(bx,by,w,w*0.34,0,0,Math.PI*2); ctx.fill(); }
+  ctx.globalAlpha=0.85;
+  const drift=(t*11)%1200;
+  for (let x=600-drift; x<HW+600; x+=1200) paintStorySprite('mist-band',x,HH-77);
+  for (let i=0;i<11;i++){
+    const x=(i*331+t*12)%(HW+400)-200, y=2270+i*137%320;
+    paintStorySprite(mistSprite(i),x,y,1,0.67+(i%4)*0.16);
+  }
   ctx.restore();
-  drawWaterfallLive(t);
+  drawHighlandStream(t);
   drawBridgeHighland(t);
   H_NOOKS.forEach(([x,y,s],i) => cached('highland-nook:'+i,x,y,[-52*s,-38*s,52*s,22*s],() => hNook(x,y,s)));
   SEED_SPOTS.forEach(([x,y],i) => cached('seed-thistle:'+i,x-24,y+18,[-24,-58,24,6],() => plThistle(x-24,y+18,0.8,'#6f9e55')));
@@ -620,10 +601,12 @@ function drawHighland(t){
   if (m > 0.02) {
     ctx.save();
     const R = rng(55);
-    for (let i=0;i<26;i++){ const x=R()*HW, y=1300+R()*1100, w=140+R()*220, h=w*0.26;
-      const al = (0.3+R()*0.3)*m; ctx.save(); ctx.translate(x + Math.sin(t*0.3+i)*20, y); ctx.scale(1, h/w);
-      const g = ctx.createRadialGradient(0,0,4,0,0,w); g.addColorStop(0,`rgba(234,241,239,${al})`); g.addColorStop(1,'rgba(234,241,239,0)');
-      ctx.fillStyle=g; ctx.beginPath(); ctx.arc(0,0,w,0,Math.PI*2); ctx.fill(); ctx.restore(); }
+    for (let i=0;i<26;i++){
+      const x=R()*HW, y=1300+R()*1100, scale=0.65+R()*0.72;
+      ctx.globalAlpha=(0.28+R()*0.32)*m;
+      paintStorySprite(mistSprite(i),x+Math.sin(t*0.3+i)*20,y,1,scale);
+    }
+    ctx.globalAlpha=1;
     // a soft veil over the very bottom
     const vg = ctx.createLinearGradient(0,1900,0,HH); vg.addColorStop(0,'rgba(226,236,234,0)'); vg.addColorStop(1,`rgba(226,236,234,${0.5*m})`);
     ctx.fillStyle=vg; ctx.fillRect(0,1900,HW,HH-1900);
