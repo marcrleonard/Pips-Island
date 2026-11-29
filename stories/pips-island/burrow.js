@@ -52,7 +52,7 @@ function updateTrans(dt){
     T.swapped = true; S.scene = T.to; S.trail = []; cam.snap = true;
     const P = S.player;
     if (T.sail) arriveBy(T); else
-    if (T.to==='cave' && T.from==='cove') { P.x = CAVE_LADDER2.x - 40; P.y = CAVE_LADDER2.y + 92; S.ladder2Armed = false; }
+    if (T.to==='cave' && T.from==='cove') { P.x = CAVE_LADDER2.x - 70; P.y = CAVE_LADDER2.y + 25; S.ladder2Armed = false; }
     else if (T.to==='cave') { P.x = shaft.x; P.y = shaft.y - 75; S.shaftArmed = false; }
     else if (T.to==='cove') { P.x = 255; P.y = 470; S.coveLadderArmed = false; }
     else if (T.to==='highland') { P.x = HILL_ENTRY.x; P.y = HILL_ENTRY.y; S.hExitArmed = false; }
@@ -60,6 +60,9 @@ function updateTrans(dt){
     else if (T.to==='deep') { P.x = SURFACE.x; P.y = SURFACE.y + 70; S.surfaceArmed = false; }
     else if (T.from==='deep') { P.x = DIVE_SPOT.x; P.y = DIVE_SPOT.y + 30; S.diveArmed = false; }
     else { P.x = burrow.x; P.y = burrow.y + 115; S.doorArmed = false; }
+    // never arrive on a spot Pip can't walk off: nudge to the nearest walkable ground
+    const ok = { cave:caveWalkable, cove:coveWalkable, isle:isleWalkable, highland:highlandWalkable, deep:deepWalkable }[S.scene] || walkable;
+    if (!ok(P.x,P.y)) { search: for (let r=10; r<=200; r+=10) for (let a=0; a<Math.PI*2; a+=Math.PI/12) { const x=P.x+Math.cos(a)*r, y=P.y+Math.sin(a)*r; if (ok(x,y)) { P.x=x; P.y=y; break search; } } }
     S.ducklings.forEach(d => { if (d.state==='follow') { d.x = P.x; d.y = P.y; } });
     chime(T.to==='cave' ? [392,330,262] : T.to==='deep' ? [659,523,392,330] : (T.to==='cove' || T.to==='highland') ? [523,659,784,1047] : [523,659,784], 0.12);
   }
