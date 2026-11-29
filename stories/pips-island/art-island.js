@@ -280,6 +280,11 @@ function drawOtter(P,t){
   const pose = S.hasLantern && S.scene === 'cave' ? 'pip-with-lantern'
     : P.moving ? (Math.sin(P.walk) >= 0 ? 'pip-walk-a' : 'pip-walk-b')
     : S.dialog?.lines[S.dialog.i]?.speaker === 'pip' ? 'pip-talking' : 'pip-idle-pose';
+  if (pose === 'pip-with-lantern' && P.moving && artReady(pose)) {
+    // no painted lantern walk cycle yet: rock from foot to foot, pivoting on the ground, so he still walks
+    ctx.save(); ctx.translate(x, y); ctx.rotate(Math.sin(P.walk)*0.09); ctx.scale(1 + Math.abs(Math.sin(P.walk))*0.03, 1 - Math.abs(Math.sin(P.walk))*0.03);
+    paintStorySprite(pose, 0, 0, P.face||1); ctx.restore(); return;
+  }
   if (paintStorySprite(pose,x,y,P.face||1)) return;
   const sq = P.moving ? Math.sin(P.walk*2)*0.05 : Math.sin(t*2.2)*0.018;
   ctx.save(); ctx.translate(x,y-bob); ctx.scale(P.face*(1-sq*0.6),1+sq);
