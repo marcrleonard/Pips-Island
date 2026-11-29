@@ -41,8 +41,9 @@ const voiceRaw = new Map(), voiceDec = new Map();
 let voiceSrc = null, voiceTok = 0;
 function fetchVoice(path){
   const url = AUDIO_VERSIONS[path] ? `${path}?v=${AUDIO_VERSIONS[path]}` : path;
-  if (!voiceRaw.has(path)) voiceRaw.set(path, fetch(url)
-    .then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+  // The ?v= tag busts caches on GitHub Pages; some hosts (claude.ai previews) only serve the plain path, so retry without it.
+  const get = u => fetch(u).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); });
+  if (!voiceRaw.has(path)) voiceRaw.set(path, get(url).catch(e => url === path ? Promise.reject(e) : get(path))
     .catch(e => { voiceRaw.delete(path); throw e; }));
   return voiceRaw.get(path);
 }

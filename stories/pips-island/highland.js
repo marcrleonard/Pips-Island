@@ -565,15 +565,10 @@ function drawHNpc(n,t){
 
 function drawHighland(t){
   drawStoryGround('highland', HW, HH, drawHighlandStatic);
-  // Keep the sea of clouds low and let two repeating strips drift downwind.
-  ctx.save();
-  ctx.globalAlpha=0.85;
-  const drift=(t*11)%1200;
-  for (let x=600-drift; x<HW+600; x+=1200) paintStorySprite('mist-band',x,HH-77);
-  for (let i=0;i<11;i++){
-    const x=(i*331+t*12)%(HW+400)-200, y=2270+i*137%320;
-    paintStorySprite(mistSprite(i),x,y,1,0.67+(i%4)*0.16);
-  }
+  // the far sea of clouds below the mountain (background); the nearer cloud sea is drawn over the characters later
+  ctx.save(); ctx.globalAlpha = 0.85;
+  const drift = (t*11) % 1200;
+  for (let x = 600-drift; x < HW+600; x += 1200) paintStorySprite('mist-band', x, HH-77);
   ctx.restore();
   drawHighlandStream(t);
   drawBridgeHighland(t);
@@ -596,22 +591,14 @@ function drawHighland(t){
   for (const p of S.sparks) { if (p.scene!=='highland') continue; const a=1-p.t/p.life; circ(p.x,p.y,p.r*(0.6+a),`rgba(${p.c},${a*0.8})`); }
   ctx.restore();
 
-  // the low mist that clears as the lanterns are lit (localized to the lower switchbacks, not full-screen)
+  // the low mist that clears as the lanterns are lit: soft cloud puffs drifting over the lower switchbacks
   const m = mistLevel();
-  if (m > 0.02) {
-    ctx.save();
-    const R = rng(55);
-    for (let i=0;i<26;i++){
-      const x=R()*HW, y=1300+R()*1100, scale=0.65+R()*0.72;
-      ctx.globalAlpha=(0.28+R()*0.32)*m;
-      paintStorySprite(mistSprite(i),x+Math.sin(t*0.3+i)*20,y,1,scale);
-    }
-    ctx.globalAlpha=1;
-    // a soft veil over the very bottom
-    const vg = ctx.createLinearGradient(0,1900,0,HH); vg.addColorStop(0,'rgba(226,236,234,0)'); vg.addColorStop(1,`rgba(226,236,234,${0.5*m})`);
-    ctx.fillStyle=vg; ctx.fillRect(0,1900,HW,HH-1900);
-    ctx.restore();
-  }
+  if (m > 0.02) { const R = rng(55);
+    for (let i=0;i<16;i++){ const x = R()*HW, y = 1320 + R()*1000, w = 300 + R()*260;
+      drawCloud(i, x + Math.sin(t*0.15 + i)*30, y, w, (0.32 + R()*0.3)*m, R() > 0.5 ? 1 : -1); } }
+  // the sea of clouds at the foot of the climb, in front of everything so Willow and Pip stand in it
+  for (let i=0;i<14;i++){ const bx = ((i*263 + t*10) % (HW+600)) - 300, by = 2420 + (i*97)%220, w = 380 + (i%4)*90;
+    drawCloud(i, bx, by, w, 0.72, i%2 ? 1 : -1); }
   for (const gl of S.gulls) drawGull(gl,t);
   drawMarkers(t);
   drawPops();
@@ -709,12 +696,19 @@ const NP_MOUNDS = [[-82,-20],[82,-20]];                 // offsets from NORTH_PA
 const NP_SIGN = { dx: 52, dy: 70 };
 function drawNorthPassEffects(t){
   const {x,y} = NORTH_PATH, open = S.day >= 4;
-  if (!open) {  // a bank of mist fills the gap until the north wind clears it
-    const R = rng(123); ctx.save();
-    for (let i=0;i<12;i++){ const cx = x - 90 + R()*180, cy = y - 70 + Math.sin(t*0.4+i)*5 + R()*36, w = 40 + R()*46;
-      const g = ctx.createRadialGradient(cx,cy,4,cx,cy,w); g.addColorStop(0,`rgba(244,248,247,${0.78+R()*0.18})`); g.addColorStop(1,'rgba(244,248,247,0)');
-      ctx.fillStyle=g; ctx.beginPath(); ctx.ellipse(cx,cy,w,w*0.6,0,0,Math.PI*2); ctx.fill(); }
-    ctx.restore();
+  // (the cloud bank itself is drawn over the whole scene by drawNorthCloudBank)
+}
+// Days 1-3: a thick bank of cloud sits over the whole north of the island, right down to the High Path, so the
+// heights are a mystery. Day 4 on: only a few thin wisps drift where it was.
+function drawNorthCloudBank(t){
+  const {x,y} = NORTH_PATH, open = S.day >= 4, R = rng(321);
+  if (!open) {   // a solid soft fog behind the puffs, so nothing of the heights shows through the gaps
+    const g = ctx.createLinearGradient(0, y-600, 0, y+170); g.addColorStop(0,'rgba(246,247,243,1)'); g.addColorStop(0.72,'rgba(246,247,243,.97)'); g.addColorStop(1,'rgba(246,247,243,0)');
+    ctx.save(); ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(x, y-220, 1250, 400, 0, 0, Math.PI*2); ctx.fill(); ctx.restore(); }
+  const rows = open ? [[y-150, 6, 260, 0.35]] : [[y-330, 10, 520, 1], [y-250, 10, 480, 1], [y-170, 9, 420, 1], [y-90, 8, 360, 1], [y-20, 7, 320, 1], [y+50, 6, 280, 0.9]];
+  for (const [ry, n, w, a] of rows) for (let i = 0; i < n; i++) {
+    const span = open ? 1100 : 1500, cx = x - span/2 + (i + R()*0.6) * span/n + Math.sin(t*0.12 + i*1.7)*24, cy = ry + R()*30;
+    drawCloud(i + Math.round(ry), cx, cy, w*(0.85 + R()*0.3), a, R() > 0.5 ? 1 : -1);
   }
 }
 function drawNorthSign(){

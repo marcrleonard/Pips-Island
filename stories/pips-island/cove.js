@@ -17,7 +17,7 @@ function earlyFind(qid, friendId, convoId){
 // ---------- Digby's new tunnel ----------
 const NEW_TUNNEL = { a:{ x:800, y:320 }, b:{ x:1180, y:150 } };
 const NEW_ROOM = { x:1180, y:150, r:84 };
-const CAVE_LADDER2 = { x:1212, y:104 };
+const CAVE_LADDER2 = { x:1165, y:180 };   // in the middle of Digby's new room, clear of the HUD
 // 0: not started, 1: Digby is digging (Day 1, after the lanterns), 2: finished (Day 2)
 function digStage(){ return S.day >= 2 ? 2 : (S.quests.glow.state==='done' && !S.show ? 1 : 0); }
 function stubEnd(){ const t = 0.66; return { x: NEW_TUNNEL.a.x + (NEW_TUNNEL.b.x-NEW_TUNNEL.a.x)*t, y: NEW_TUNNEL.a.y + (NEW_TUNNEL.b.y-NEW_TUNNEL.a.y)*t }; }
@@ -85,7 +85,7 @@ const COVE_LADDER = { x:200, y:356 };
 const DOCK = { x0:1680, x1:1800, y0:572, y1:626 };
 const WOOD_SPOTS = [[560,742],[860,800],[1150,812],[1400,744]];
 const LIGHTHOUSE = { x:1600, y:600 };   // on Puffin Isle's eastern point
-const FAR_ISLE = { x:1600, y:1130 };   // Puffin Isle, out at sea: Captain Puff's boat goes there on Day 3
+const FAR_ISLE = { x:1660, y:1160 };   // Puffin Isle, out at sea: Captain Puff's boat goes there on Day 3
 const tideH = () => 0.5 - 0.5*Math.cos(2*Math.PI*S.tideT/36);
 const onShelf = (x,y) => insidePoly(SHELF, x, y, 8);
 const onSandCove = (x,y) => insidePoly(BEACH, x, y, 10);
@@ -364,7 +364,8 @@ function drawBoat(t){
 function drawFarIsle(t){
   const {x,y} = FAR_ISLE;
   cached('far-isle', x, y, [-230,-110,230,40], () => {
-    if (paintStorySprite('far-puffin-isle',x,y)) return;
+    // far out at sea: small and a little hazy, so it reads as distant, not as a rock beside the tide pools
+    if (artReady('far-puffin-isle')) { ctx.globalAlpha = 0.82; paintStorySprite('far-puffin-isle',x,y,1,0.55); ctx.globalAlpha = 1; return; }
     ctx.fillStyle = 'rgba(255,255,255,.55)'; polyPath(smoothPts([[x-210,y+14],[x-120,y-10],[x+40,y-16],[x+200,y+6],[x+150,y+26],[x-150,y+28]])); ctx.fill();
     ctx.fillStyle = '#86a98a'; polyPath(smoothPts([[x-190,y+8],[x-120,y-44],[x-40,y-70],[x+60,y-78],[x+150,y-40],[x+190,y+6]])); ctx.fill();
     ctx.fillStyle = '#9dbd8f'; polyPath(smoothPts([[x-150,y-20],[x-60,y-62],[x+60,y-72],[x+120,y-44],[x+20,y-30]])); ctx.fill();
@@ -548,7 +549,7 @@ function startDay2(quiet){
   S.hasLantern = true; S.moleLantern = true; S.hop = 0; S.moths = []; S.sparks = [];
   S.glowcaps.forEach(g => g.taken = true); S.shell.taken = true; S.boat = false; S.boatT = 0;
   S.ducklings.forEach((d,i) => { d.state='swim'; d.a = i*2.1; });
-  const HOME = { owl:[bigTree.x+4, bigTree.y-78,'island'], duck:[1450,790,'island'], hog:[700,1050,'island'], crab:[2040,1250,'island'], mole:[1135,180,'cave'], mouse:[1215,560,'cave'] };
+  const HOME = { owl:[bigTree.x+4, bigTree.y-78,'island'], duck:[1450,790,'island'], hog:[700,1050,'island'], crab:[2040,1250,'island'], mole:[1218,118,'cave'], mouse:[1215,560,'cave'] };
   S.npcs = S.npcs.filter(n => HOME[n.id]);
   S.npcs.forEach(n => { const [x,y,sc] = HOME[n.id]; n.x = x; n.y = y; n.scene = sc; n.goal = null; n.walk = null; n.route = null; n.moving = false; n.near = false; n.digging = false; });
   S.npcs.find(n => n.id==='duck').talkAt = { x: pond.x, y: pond.y, r: 165 };

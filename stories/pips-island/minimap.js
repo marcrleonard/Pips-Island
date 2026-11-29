@@ -8,6 +8,7 @@ const NPC_DOT = { owl:'#a58467', duck:'#fffdf6', hog:'#8f6b50', crab:'#e07355' }
 function drawMap(t){
   const w = mapEl.clientWidth, h = mapEl.clientHeight; if (!w) return;
   if (mapEl.width !== Math.round(w*DPR)) { mapEl.width = Math.round(w*DPR); mapEl.height = Math.round(h*DPR); }
+  if (paintedMap(t, w, h)) return;
   if (S.scene==='cave') return drawCaveMap(t, w);
   if (S.scene==='cove') return drawCoveMap(t, w);
   if (S.scene==='isle') return drawIsleMap(t, w);
@@ -46,3 +47,36 @@ function drawMap(t){
   mctx.lineWidth = 1.2*u; mctx.strokeStyle = C.ink; mctx.beginPath(); mctx.arc(P.x, P.y, R*1.05, 0, Math.PI*2); mctx.stroke();
 }
 
+
+// The map as a little picture of the painted ground: the scene's own terrain painting, shrunk, with friends as
+// dots (ringed when they have something to say), the view frame and Pip. Wide scenes show whole; tall ones (the
+// Highlands climb) show a window of the same shape that follows Pip up and down.
+const MAP_DOT = { owl:'#a58467', duck:'#fffdf6', hog:'#8f6b50', crab:'#e07355', mole:'#6b5e58', mouse:'#c9a27a', seal:'#b8c2c6',
+  puffin:'#2e3138', nana:'#8a6fb0', pebble:'#2e3138', willow:'#b58a5a', juniper:'#cb9f67', pine:'#cf6b40', lark:'#b79a6e', marina:'#7f9a5a' };
+function paintedMap(t, w, h){
+  const layers = Object.values(storyTerrain).filter(L => L.can.complete && L.can.naturalWidth);
+  if (!layers.length) return false;
+  const [SW, SH] = sceneDims(S.scene), aspect = w / h;
+  let vx = 0, vy = 0, vw = SW, vh = SH;
+  if (SW / SH > aspect) { vh = SH; vw = SH * aspect; vx = Math.max(0, Math.min(SW - vw, S.player.x - vw/2)); }
+  else { vw = SW; vh = SW / aspect; vy = Math.max(0, Math.min(SH - vh, S.player.y - vh/2)); }
+  const k = w / vw, u = 1/k, R = (w > 200 ? 5.5 : 4.5)*u;
+  mctx.setTransform(DPR*k,0,0,DPR*k,-vx*DPR*k,-vy*DPR*k);
+  mctx.imageSmoothingQuality = 'high';
+  for (const L of layers) mctx.drawImage(L.can, 0, 0, SW, SH);
+  const c = (x,y,r,f) => { mctx.beginPath(); mctx.arc(x,y,r,0,Math.PI*2); mctx.fillStyle=f; mctx.fill(); };
+  for (const n of S.npcs) {
+    if (n.scene !== S.scene) continue;
+    const ny = n.id==='owl' ? n.y - 60 : n.y, mk = npcMarker(n);
+    if (mk) { mctx.lineWidth = 2*u; mctx.strokeStyle = mk==='ready' ? '#6f8a43' : '#c9772e'; mctx.beginPath(); mctx.arc(n.x, ny, R+(2.5+Math.sin(t*4)*0.8)*u, 0, Math.PI*2); mctx.stroke(); }
+    c(n.x, ny, R, MAP_DOT[n.id] || '#f7ecd3');
+    mctx.lineWidth = 1.2*u; mctx.strokeStyle = '#4a3a28'; mctx.beginPath(); mctx.arc(n.x, ny, R, 0, Math.PI*2); mctx.stroke();
+  }
+  mctx.lineWidth = 1.5*u; mctx.strokeStyle = 'rgba(255,250,240,.9)';
+  mctx.strokeRect(cam.x, cam.y, Math.min(cam.vw,SW), Math.min(cam.vh,SH));
+  const P = S.player;
+  c(P.x, P.y, R*1.6 + Math.sin(t*5)*u, 'rgba(233,169,75,.5)');
+  c(P.x, P.y, R*1.05, '#e9a94b');
+  mctx.lineWidth = 1.2*u; mctx.strokeStyle = '#4a3a28'; mctx.beginPath(); mctx.arc(P.x, P.y, R*1.05, 0, Math.PI*2); mctx.stroke();
+  return true;
+}

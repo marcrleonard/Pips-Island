@@ -423,8 +423,6 @@ function guideTarget(){
   if (S.ending || S.trans) return null;
   if (S.day === 4 && !S.visitedHighland) return S.scene === 'island' ? { x: NORTH_PATH.x, y: NORTH_PATH.y } : null;
   if (S.day !== 5 || S.visitedDeep) return null;
-  if (S.scene === 'island') return { x: burrow.x, y: burrow.y + 60 };
-  if (S.scene === 'cave') return digStage() === 2 ? CAVE_LADDER2 : null;
   if (S.scene === 'cove') return DIVE_SPOT;
   return null;
 }

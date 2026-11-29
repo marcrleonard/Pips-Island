@@ -50,3 +50,57 @@ function drawStoryGround(name, w, h, paint, options){
   if (layer.can.complete && layer.can.naturalWidth) blitGround(layer,w,h);
   else blitGround(bakedGround(name,w,h,paint,options),w,h);
 }
+
+// A painted sprite with a one-time colour filter (e.g. Day 2's plain, unpainted boat from the painted sailboat).
+const storyVariants = {};
+function paintStoryVariant(name, variant, filter, x, y, face = 1, scale = 1){
+  const sprite = STORY_ART.sprites[name], image = storyAtlases[sprite?.atlas];
+  if (!image?.complete || !image.naturalWidth) return false;
+  const key = name + ':' + variant;
+  let c = storyVariants[key];
+  if (!c) { const [sx,sy,sw,sh] = sprite.rect; c = document.createElement('canvas'); c.width = sw; c.height = sh;
+    const x2 = c.getContext('2d'); x2.filter = filter; x2.drawImage(image, sx,sy,sw,sh, 0,0,sw,sh); storyVariants[key] = c; }
+  const [dx,dy,w,h] = sprite.draw;
+  STORY_PAINTED = true;
+  ctx.save(); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+  ctx.translate(x,y); ctx.scale(face*scale, scale); ctx.drawImage(c, dx,dy,w,h); ctx.restore();
+  return true;
+}
+
+// ---------- Soft painted clouds and mist ----------
+// A handful of cumulus puffs baked once (soft-edged, lit warm on top, cool and shadowed underneath, blurred a
+// little so they read as vapour), then stamped at any size. Used for the North Path cloud bank, the Highlands'
+// sea of clouds and its low mist. Baking keeps the per-frame cost to plain image stamps.
+const CLOUD_PUFFS = [];
+function cloudPuff(i){
+  i = ((i % 4) + 4) % 4;
+  if (CLOUD_PUFFS[i]) return CLOUD_PUFFS[i];
+  // drawn inside a wide margin so the soft blur never reaches the canvas edge (that would leave a hard cut)
+  const W0 = 640, H0 = 320, OX = 64, OY = 40, R = rng(900 + i*31);
+  const a = document.createElement('canvas'); a.width = W0; a.height = H0; const x = a.getContext('2d');
+  x.translate(OX, OY);
+  const blobs = [];
+  for (let k = 0; k < 16; k++) { const u = R(); blobs.push([90 + u*332, 150 - Math.sin(u*Math.PI)*(40 + R()*44) + R()*16, 30 + Math.sin(u*Math.PI)*42 + R()*16]); }
+  blobs.push([256, 160, 104]); blobs.push([156, 172, 62]); blobs.push([358, 170, 66]);
+  for (const [bx,by,r] of blobs) {                      // each lobe is soft-edged, so the heap has no outline
+    const g = x.createRadialGradient(bx, by, r*0.35, bx, by, r); g.addColorStop(0,'rgba(252,252,248,1)'); g.addColorStop(1,'rgba(252,252,248,0)');
+    x.fillStyle = g; x.beginPath(); x.arc(bx, by, r, 0, Math.PI*2); x.fill(); }
+  x.setTransform(1,0,0,1,0,0);
+  x.globalCompositeOperation = 'source-atop';           // warm sunlit tops, cool shaded bellies
+  const sh = x.createLinearGradient(0, OY+40, 0, OY+230); sh.addColorStop(0,'rgba(255,244,214,.5)'); sh.addColorStop(0.5,'rgba(255,255,255,0)'); sh.addColorStop(1,'rgba(150,170,186,.5)');
+  x.fillStyle = sh; x.fillRect(0, 0, W0, H0);
+  const b = document.createElement('canvas'); b.width = W0; b.height = H0; const y = b.getContext('2d');
+  y.filter = 'blur(8px)'; y.drawImage(a, 0, 0); y.filter = 'none';
+  return CLOUD_PUFFS[i] = b;
+}
+// draw a puff centred at (x,y), w world units wide
+function drawCloud(i, x, y, w, alpha = 1, flip = 1){
+  const name = 'mist-puff-' + (1 + ((i % 4) + 4) % 4);
+  if (artReady(name)) {   // the painted puff, scaled to w and centred on (x,y)
+    const [dx,dy,dw,dh] = STORY_ART.sprites[name].draw, k = w / dw;
+    ctx.save(); ctx.globalAlpha *= alpha; paintStorySprite(name, x - (dx + dw/2)*k*flip, y - (dy + dh/2)*k, flip, k); ctx.restore();
+    return;
+  }
+  const im = cloudPuff(i), W1 = w * 1.25, h = W1 * 0.5;   // the image includes a soft margin around the heap
+  ctx.save(); ctx.globalAlpha *= alpha; ctx.translate(x, y); ctx.scale(flip, 1); ctx.drawImage(im, -W1/2, -h*0.6, W1, h); ctx.restore();
+}

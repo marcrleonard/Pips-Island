@@ -127,7 +127,7 @@ function update(dt){
   const zT = (showing ? Math.min(cam.baseZ, fitZ) : cam.baseZ) * sceneZoom;
   if (Math.abs(cam.z - zT) > 0.0005) { cam.z += (zT - cam.z)*Math.min(1, dt*2.4); cam.vw = innerWidth/cam.z; cam.vh = innerHeight/cam.z; }
   // When a dialog is open, frame Pip in the space between the top HUD and the dialog card.
-  const topPad = S.dialog ? 70 : 0;
+  const topPad = S.dialog ? 70 : 120;
   const botPad = S.dialog ? dlg.offsetHeight + 28 : 0;
   const freeH = Math.max(120, innerHeight - topPad - botPad);
   const screenY = S.dialog ? topPad + freeH*0.62 : innerHeight*0.55;
