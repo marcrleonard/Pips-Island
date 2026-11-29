@@ -727,7 +727,21 @@ function drawNorthSign(){
 // The painted High Path gate: two mossy boulders, worn steps and a signpost, standing where the path leaves the island.
 function drawNorthGate(){
   const {x,y} = NORTH_PATH;
-  cached('np-gate', x, y+6, [-134,-160,134,10], () => paintStorySprite('high-path-gate', x, y+6), { shadow: 90, h: 40, shy: 2 });
+  cached('np-gate', x, y+6, [-134,-160,134,14], () => paintStoryProcessed('high-path-gate', 'soft-base', softenBase, x, y+6));
+}
+// The island painting has two older rocks where the gate now stands; their pale rims peeked out under it.
+// Cover them with a feathered patch of plain grass taken from the same painting (built once).
+let npGrassPatch = null;
+function drawNorthGateGround(){
+  const T = storyTerrain.island; if (!T?.can.complete || !T.can.naturalWidth) return;
+  if (!npGrassPatch) {
+    const k = T.k, sw = 110*k, sh = 66*k, c = document.createElement('canvas'); c.width = sw; c.height = sh; const x = c.getContext('2d');
+    x.drawImage(T.can, 900*k, 252*k, sw, sh, 0, 0, sw, sh);
+    x.globalCompositeOperation = 'destination-in'; x.translate(sw/2, sh/2); x.scale(1, sh/sw);
+    const g = x.createRadialGradient(0,0,sw*0.18,0,0,sw/2); g.addColorStop(0,'rgba(0,0,0,1)'); g.addColorStop(1,'rgba(0,0,0,0)');
+    x.fillStyle = g; x.fillRect(-sw/2,-sw/2,sw,sw); npGrassPatch = c;
+  }
+  for (const [cx,cy] of [[975,222],[1190,222]]) ctx.drawImage(npGrassPatch, cx-105, cy-62, 210, 124);
 }
 // Solid parts of the trailhead (the island's walkable test uses this)
 const northPathBlocked = (x,y) => NP_MOUNDS.some(([dx,dy]) => d2(x,y,NORTH_PATH.x+dx,NORTH_PATH.y+dy-6) < 52) || d2(x,y,NORTH_PATH.x+NP_SIGN.dx,NORTH_PATH.y+NP_SIGN.dy) < 12;

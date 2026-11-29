@@ -67,6 +67,38 @@ function paintStoryVariant(name, variant, filter, x, y, face = 1, scale = 1){
   return true;
 }
 
+// A painted sprite run once through a canvas process (cached), then drawn like paintStorySprite.
+function paintStoryProcessed(name, variant, process, x, y, face = 1, scale = 1){
+  const sprite = STORY_ART.sprites[name], image = storyAtlases[sprite?.atlas];
+  if (!image?.complete || !image.naturalWidth) return false;
+  const key = name + ':' + variant;
+  let c = storyVariants[key];
+  if (!c) { const [sx,sy,sw,sh] = sprite.rect; c = document.createElement('canvas'); c.width = sw; c.height = sh;
+    c.getContext('2d').drawImage(image, sx,sy,sw,sh, 0,0,sw,sh); process(c); storyVariants[key] = c; }
+  const [dx,dy,w,h] = sprite.draw;
+  STORY_PAINTED = true;
+  ctx.save(); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+  ctx.translate(x,y); ctx.scale(face*scale, scale); ctx.drawImage(c, dx,dy,w,h); ctx.restore();
+  return true;
+}
+// For a prop sitting on its own little patch of turf: trim the pale cut-out rim (shrink the outline a few px),
+// soften what's left, and fade the bottom of the patch so it melts into the ground painting.
+function softenBase(c){
+  const w = c.width, h = c.height, x = c.getContext('2d');
+  const orig = document.createElement('canvas'); orig.width = w; orig.height = h; orig.getContext('2d').drawImage(c, 0, 0);
+  const r = Math.max(2, Math.round(w / 160));
+  x.globalCompositeOperation = 'destination-in';             // erosion: keep only pixels whose neighbours are all solid
+  for (const [ox,oy] of [[r,0],[-r,0],[0,r],[0,-r],[r,r],[-r,-r],[r,-r],[-r,r]]) x.drawImage(orig, ox, oy);
+  const soft = document.createElement('canvas'); soft.width = w; soft.height = h;
+  const sx = soft.getContext('2d'); sx.filter = `blur(${r}px)`; sx.drawImage(c, 0, 0); sx.filter = 'none';
+  x.globalCompositeOperation = 'copy'; x.drawImage(soft, 0, 0);                         // soft-edged alpha
+  x.globalCompositeOperation = 'source-in'; x.drawImage(orig, 0, 0);                    // original colours inside it
+  x.globalCompositeOperation = 'destination-out';            // fade the bottom of the turf into the ground
+  const g = x.createLinearGradient(0, h*0.72, 0, h); g.addColorStop(0,'rgba(0,0,0,0)'); g.addColorStop(1,'rgba(0,0,0,1)');
+  x.fillStyle = g; x.fillRect(0, h*0.72, w, h*0.28);
+  x.globalCompositeOperation = 'source-over';
+}
+
 // ---------- Soft painted clouds and mist ----------
 // A handful of cumulus puffs baked once (soft-edged, lit warm on top, cool and shadowed underneath, blurred a
 // little so they read as vapour), then stamped at any size. Used for the North Path cloud bank, the Highlands'

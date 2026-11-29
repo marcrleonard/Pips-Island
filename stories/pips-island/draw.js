@@ -11,6 +11,7 @@ function draw(){
 function drawIsland(t){
   drawStoryGround('island', W, H, drawGroundStatic);
   drawBigTreeShadow();
+  if (artReady('high-path-gate')) drawNorthGateGround();
   if (S.day >= 2) drawPicnic(t);
   drawGroundLive(t);
 
