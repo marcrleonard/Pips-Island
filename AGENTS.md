@@ -65,8 +65,8 @@ scene, day, dialog and effects. `startDay2(quiet)` in `cove.js` rewrites it for 
   Lark are physically gated behind Pine's quest. The slope is open to walk anywhere (the trail is a guide, not a wall);
   only rocks, pines, nooks, the gorge and the waterfall block. The bridge runs north-south across the gorge. There is no
   foreground foliage layer (Marc disliked it: it hid characters). The Day-4 picnic ending is on the crown (`startEnding` branches on
-  `S.day===4`). New-character voices in `cast.json` are **placeholders** reusing close existing Fish voices — recast
-  (`willow`, `juniper`, `pine`, `lark`).
+  `S.day===4`). New-character voices in `cast.json` are cast from Fish Official voices (Willow = Finlay, Juniper = Rhona, Pine = Noah,
+  Lark = Hailey).
 - Day 5 (`stories/pips-island/deep.js`): The Deep, an underwater dive, reached by diving at the cove's glowing
   `DIVE_SPOT` (active on day >= 5). Underwater, the whole lagoon is "walkable" — Pip swims freely in 2D (`deepWalkable`
   is the lagoon polygon minus rocks/kelp roots; `swimDepth` returns 1 so he always swims, drawn in a dive pose by
@@ -76,7 +76,7 @@ scene, day, dialog and effects. `startDay2(quiet)` in `cove.js` rewrites it for 
   **sea-anemone lanterns** to clear the dark **trench**; `darkLevel()` fades as they light, like the highland's
   `mistLevel()`). Host is **Marina the sea turtle** (`marina.hint.<quest>`, closing). The dark trench is cosmetic, not a
   gate — all three quests are reachable from the start. The Day-5 ending gathers everyone over a sunlit patch of seabed
-  (`startEnding` branches on `S.day===5`). Marina's voice is a **placeholder** (reuses Dorothy) — recast.
+  (`startEnding` branches on `S.day===5`). Marina's voice is Loretta (Fish Official).
 - Way-finding: `guideTarget()`/`drawGuide()` (in `deep.js`) float a beacon (or an edge arrow when off screen) over the
   North Path on Day 4 and over the cove's dive spot on Day 5, until Pip reaches the new place. Marc asked for only the
   dive-spot beacon on Day 5, not arrows along the whole route.
@@ -240,8 +240,8 @@ move NPCs away or pre-set `near`.
 
 ## What's next (rough priority)
 
-1. **Voices for Days 4 and 5:** Days 1-3 are recorded (224 lines, published with Pages). Recast the placeholder voices
-   in `cast.json` (Willow, Juniper, Pine, Lark, Marina) and record the new lines with `tools/fish_tts.py`.
+1. **Voices for Days 4 and 5:** Days 1-3 are recorded (224 lines, published with Pages). The five new voices are cast; record the
+   new lines with `tools/fish_tts.py` then `tools/voice_lines.py`.
    Also: serve the art as separate files instead of embedding it (the HTML is ~14 MB).
    Older note — **Publish the voices:** every line is recorded (`tools/fish_tts.py`, levelled to -19 LUFS). Publish the audio
    alongside the game, or switch to serving the `dist/` folder.
