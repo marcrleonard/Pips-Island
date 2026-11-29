@@ -439,8 +439,10 @@ let wetSandPat = null;
 function coveWetSand(){
   if (wetSandPat) return wetSandPat;
   const T = storyTerrain['cove-top']; if (!T?.can.complete || !T.can.naturalWidth) return null;
-  const k = T.k, sw = 260*k, sh = 120*k, c = document.createElement('canvas'); c.width = sw; c.height = sh; const x = c.getContext('2d');
-  x.filter = 'brightness(.8) saturate(.85) sepia(.1)'; x.drawImage(T.can, 900*k, 700*k, sw, sh, 0, 0, sw, sh);
+  // open sand from mid-beach, mirrored into a 2x2 tile so the repeat has no seams
+  const k = T.k, sw = Math.round(220*k), sh = Math.round(90*k), c = document.createElement('canvas'); c.width = sw*2; c.height = sh*2; const x = c.getContext('2d');
+  x.filter = 'brightness(.8) saturate(.85) sepia(.1)';
+  for (const [fx,fy] of [[1,1],[-1,1],[1,-1],[-1,-1]]) { x.save(); x.translate(fx<0 ? sw*2 : 0, fy<0 ? sh*2 : 0); x.scale(fx, fy); x.drawImage(T.can, 640*k, 520*k, sw, sh, 0, 0, sw, sh); x.restore(); }
   wetSandPat = ctx.createPattern(c, 'repeat'); wetSandPat.setTransform(new DOMMatrix([1/k,0,0,1/k,0,0]));
   return wetSandPat;
 }
