@@ -81,7 +81,8 @@ scene, day, dialog and effects. `startDay2(quiet)` in `cove.js` rewrites it for 
   North Path on Day 4 and over the cove's dive spot on Day 5, until Pip reaches the new place. Marc asked for only the
   dive-spot beacon on Day 5, not arrows along the whole route.
 - North Path, Days 1-3: a painted cloud bank (`drawNorthCloudBank`) covers about half the top of the island over the
-  High Path; the painted gate's steps show beneath it. Pip can't walk into the cloud (`walkable` in `island-world.js`).
+  High Path; the painted gate's steps show beneath it. Pip can't walk anywhere north of the gate line on Days 1-3 (`walkable` in `island-world.js`); coming within ~70 units of the
+  gate pops "Too misty to climb today" (and Pip's line, once).
 - Arriving in a scene or loading a save calls `unstickPlayer()` (in `burrow.js`), which moves Pip off any spot he
   can't walk from.
 - Shapes: coasts, beaches and rock shelves are smooth outlines (`smoothPts`, `polyPath`, `insidePoly`, `offsetPoly`
