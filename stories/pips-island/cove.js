@@ -434,6 +434,16 @@ function drawCoveTop(){
   for (const x of [DOCK.x0+8, DOCK.x1-10]) { ctx.fillStyle='#5e4636'; ctx.fillRect(x-3, DOCK.y1-2, 6, 12); }
   for (const d of S.coveDecos) drawDeco(d,0);
 }
+// A repeating patch of the cove painting's sand, darkened and cooled to read as wet, for the moving shoreline.
+let wetSandPat = null;
+function coveWetSand(){
+  if (wetSandPat) return wetSandPat;
+  const T = storyTerrain['cove-top']; if (!T?.can.complete || !T.can.naturalWidth) return null;
+  const k = T.k, sw = 260*k, sh = 120*k, c = document.createElement('canvas'); c.width = sw; c.height = sh; const x = c.getContext('2d');
+  x.filter = 'brightness(.8) saturate(.85) sepia(.1)'; x.drawImage(T.can, 900*k, 700*k, sw, sh, 0, 0, sw, sh);
+  wetSandPat = ctx.createPattern(c, 'repeat'); wetSandPat.setTransform(new DOMMatrix([1/k,0,0,1/k,0,0]));
+  return wetSandPat;
+}
 function drawCove(t){
   const h = tideH();
   drawStoryGround('cove-back', VW, VH, drawCoveBack);
@@ -442,8 +452,17 @@ function drawCove(t){
   // foam and wet sand hug the beach's outline and breathe with the tide
   const wet = 18 + (1-h)*40;
   ctx.lineJoin = 'round';
-  ctx.strokeStyle = C.foam; ctx.lineWidth = (wet + 12 + Math.sin(t*1.2)*4)*2; polyPath(BEACH); ctx.stroke();
-  ctx.strokeStyle = '#d2bb8a'; ctx.lineWidth = wet*2; polyPath(BEACH); ctx.stroke();
+  const foamW = (wet + 12 + Math.sin(t*1.2)*4)*2, wetPat = coveWetSand();
+  if (wetPat) {
+    // soft foam: a few widening, fading strokes instead of one hard band
+    for (const [k,a] of [[1.12,0.12],[1.04,0.22],[1,0.32]]) { ctx.strokeStyle = `rgba(250,252,246,${a})`; ctx.lineWidth = foamW*k; polyPath(BEACH); ctx.stroke(); }
+    // wet sand: the painting's own sand, darkened, fading out toward the sea
+    for (const [k,a] of [[1,0.45],[0.8,0.75],[0.6,1]]) { ctx.globalAlpha = a; ctx.strokeStyle = wetPat; ctx.lineWidth = wet*2*k; polyPath(BEACH); ctx.stroke(); }
+    ctx.globalAlpha = 1;
+  } else {
+    ctx.strokeStyle = C.foam; ctx.lineWidth = foamW; polyPath(BEACH); ctx.stroke();
+    ctx.strokeStyle = '#d2bb8a'; ctx.lineWidth = wet*2; polyPath(BEACH); ctx.stroke();
+  }
   drawStoryGround('cove-top', VW, VH, drawCoveTop, {transparent:true});
   POOLS.forEach(p => drawPool(p, t));
   // the tide: a wavy waterline that creeps up the rocks and back down

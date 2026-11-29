@@ -259,6 +259,8 @@ function drawIsle(t){
 
   const ents = [];
   THRIFT.forEach(([x,y,s]) => ents.push({y, f:() => drawThriftLive(x,y,s)}));
+  // the flat grey rocks baked into the painting get painted mossy boulders on top
+  if (artReady('mossy-rock')) ISLE_ROCKS.forEach(([rx,ry,r],i) => ents.push({y:ry, f:() => cached('isle-rock:'+i, rx, ry, [-r*1.2,-r*1.3,r*1.2,r*0.4], () => paintStorySprite('mossy-rock', rx, ry+r*0.25, i%2?-1:1, r/19), { shadow:r*0.9, h:r*0.6 })}));
   S.decoPuffins.forEach(d => ents.push({y:d.y, f:() => styled(d.x, d.y, [-26,-60,26,6], () => {
     const fl = d.flap > 0 ? Math.sin(d.flap*30)*0.5 : 0;
     drawPuffin(d.x, d.y - (d.flap > 0 ? Math.abs(Math.sin(d.flap*8))*8 : 0), 0.85, d.f, t + d.i, false);

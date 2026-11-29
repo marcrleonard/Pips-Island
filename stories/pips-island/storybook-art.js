@@ -99,6 +99,21 @@ function softenBase(c){
   x.globalCompositeOperation = 'source-over';
 }
 
+// Cover something baked into a terrain painting (an old rock or patch) with a soft-edged copy of clean ground
+// taken from nearby in the same painting. src/dst are world-space centres; w,h the patch size in world units.
+const groundPatches = {};
+function patchGround(name, sx, sy, w, h, dsts){
+  const T = storyTerrain[name]; if (!T?.can.complete || !T.can.naturalWidth) return;
+  const key = [name,sx,sy,w,h].join(':');
+  let c = groundPatches[key];
+  if (!c) { const k = T.k, pw = Math.round(w*k), ph = Math.round(h*k); c = document.createElement('canvas'); c.width = pw; c.height = ph; const x = c.getContext('2d');
+    x.drawImage(T.can, (sx-w/2)*k, (sy-h/2)*k, pw, ph, 0, 0, pw, ph);
+    x.globalCompositeOperation = 'destination-in'; x.translate(pw/2, ph/2); x.scale(1, ph/pw);
+    const g = x.createRadialGradient(0,0,pw*0.2,0,0,pw/2); g.addColorStop(0,'rgba(0,0,0,1)'); g.addColorStop(1,'rgba(0,0,0,0)');
+    x.fillStyle = g; x.fillRect(-pw/2,-pw/2,pw,pw); groundPatches[key] = c; }
+  for (const [dx,dy] of dsts) ctx.drawImage(c, dx-w/2, dy-h/2, w, h);
+}
+
 // ---------- Soft painted clouds and mist ----------
 // A handful of cumulus puffs baked once (soft-edged, lit warm on top, cool and shadowed underneath, blurred a
 // little so they read as vapour), then stamped at any size. Used for the North Path cloud bank, the Highlands'

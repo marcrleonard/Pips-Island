@@ -290,7 +290,7 @@ function drawDeep(t){
     ctx.save();
     const g = ctx.createRadialGradient(TRENCH.x0+300, DH-60, 60, TRENCH.x0+300, DH-60, 760);
     g.addColorStop(0, `rgba(5,12,22,${0.86*dk})`); g.addColorStop(1, 'rgba(5,12,22,0)');
-    ctx.fillStyle = g; ctx.fillRect(TRENCH.x0-220, TRENCH.y0-120, DW-(TRENCH.x0-220), DH-(TRENCH.y0-120));
+    ctx.fillStyle = g; ctx.fillRect(TRENCH.x0+300-760, DH-60-760, 1520, 1520);   // the whole gradient, so it has no edges
     ctx.restore();
   }
   // rising bubbles + sparkles
