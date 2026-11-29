@@ -674,10 +674,11 @@ function talkDay4(npc){
 // ---------- The island's North Path (the way up) ----------
 function updateNorthPath(){
   const P = S.player, d = d2(P.x,P.y,NORTH_PATH.x,NORTH_PATH.y);
-  if (d > 64) S.northArmed = true;
-  if (!S.northArmed || d >= 32 || S.dialog || S.ending || S.trans) return;
+  const near = S.day >= 4 ? 32 : 72;   // the misty gate speaks up as soon as Pip comes close
+  if (d > near + 50) S.northArmed = true;
+  if (!S.northArmed || d >= near || S.dialog || S.ending || S.trans) return;
   if (S.day >= 4) { goTo('highland'); return; }
-  S.northArmed = false; pop(NORTH_PATH.x, NORTH_PATH.y-46, 'Too misty to climb');
+  S.northArmed = false; pop(NORTH_PATH.x, NORTH_PATH.y-46, 'Too misty to climb today');
   if (!S.dialog && !S.northWondered) { S.northWondered = true; setTimeout(() => { if (!S.dialog) speak('pip.north.locked'); }, 350); }
 }
 // The trailhead on the island: a path that narrows as it climbs north between two grassy mounds, a signpost
