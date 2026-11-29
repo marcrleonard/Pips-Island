@@ -81,6 +81,8 @@ function restoreSave(d){
     n.x = s.x; n.y = s.y; n.scene = s.scene; n.digging = s.digging; if ('hiding' in s) n.hiding = s.hiding;
   }
   S.scene = p.scene; P.x = p.player.x; P.y = p.player.y; P.face = p.player.face;
+  // Saves from before Digby moved to the back of his new room (he used to stand between the tunnel and the ladder).
+  { const m = S.npcs.find(n => n.id==='mole'); if (m && m.scene==='cave' && S.day >= 2 && d2(m.x,m.y,1135,180) < 12) { m.x = 1218; m.y = 118; } }
   // A save from before the shelf repaint can be inside a widened pool.
   if (S.scene === 'cove' && inPool(P.x,P.y)) {
     const shore = {x:COVE_LADDER.x,y:COVE_LADDER.y+48};

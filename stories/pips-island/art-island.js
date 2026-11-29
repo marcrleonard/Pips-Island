@@ -354,7 +354,10 @@ function drawMamaSwim(m, t){
 function drawPicnic(t){
   // Hazel's breakfast picnic outside her house on Day 2
   const x = 830, y = 1100;
-  if (paintStorySprite('picnic',x,y-1,1,0.48)) return;
+  if (paintStorySprite('picnic',x,y-1,1,0.48)) {
+    paintStorySprite('trail-lantern',x-62,y+14,1,0.8); paintStorySprite('trail-lantern',x+60,y-18,-1,0.8);
+    return;
+  }
   ctx.save(); ctx.translate(x,y); ctx.rotate(-0.08);
   ctx.fillStyle='#fbf3e4'; ctx.fillRect(-48,-26,96,52);
   ctx.fillStyle='rgba(216,87,58,.75)';
