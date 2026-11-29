@@ -2,11 +2,11 @@
 // ---------- Dialog item pictures ----------
 // Each picture is the painted storybook sprite when there is one (cut from its atlas into a small image once),
 // otherwise the original drawn SVG from story.json.
-const ITEM_SPRITE = { duckling:'duckling', berry:'berry-bush', shell:'spiral-shell', glowcap:'glowcap', crystal:'song-crystal-2',
+const ITEM_SPRITE = { duckling:'duckling', berry:'berry-cluster', tide:'tide-sign', shell:'spiral-shell', glowcap:'glowcap', crystal:'song-crystal-2',
   star:'sea-star', anemone:'tide-pool-anemone', hermit:'hermit-crab', fishy:'tide-pool-fish', wood:'driftwood', lantern:'trail-lantern',
-  eel:'sand-eel', plank:'bridge-plank', seed:'thistle-seed', pearl:'loose-pearl', jelly:'glow-jelly', sealantern:'anemone-lantern' };
-const ICON_SPRITE = { duck:'duckling', berry:'berry-bush', glow:'glowcap', song:'song-crystal-2', pools:'tide-pool-anemone', wood:'driftwood',
-  shell:'spiral-shell', sail:'sailboat', eels:'sand-eel', hide:'pebble', trail:'trail-lantern', bridge:'bridge-plank', seeds:'thistle-seed',
+  eel:'sand-eel', plank:'bridge-plank-icon', seed:'thistle-seed-icon', pearl:'loose-pearl', jelly:'glow-jelly', sealantern:'anemone-lantern' };
+const ICON_SPRITE = { duck:'duckling', berry:'berry-cluster', glow:'glowcap', song:'song-crystal-2', pools:'tide-pool-anemone', wood:'driftwood',
+  shell:'spiral-shell', sail:'sailboat', eels:'sand-eel', hide:'pebble', trail:'trail-lantern', bridge:'bridge-plank-icon', seeds:'thistle-seed-icon',
   pearls:'loose-pearl', jellies:'glow-jelly', anemones:'anemone-lantern', dig:'digby' };
 const spritePics = {};
 function spritePicture(name, px = 128){

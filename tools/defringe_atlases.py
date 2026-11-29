@@ -5,7 +5,7 @@ which shows as a bright jagged rim on the painted ground. For each atlas this:
   1. removes pale, low-saturation pixels that sit within EDGE px of transparency (the leftover outline),
   2. drops near-invisible specks (alpha below FLOOR),
   3. recolours every remaining soft-edge pixel from the nearest solid pixel, so edges fade into the art's own colour.
-Only atlases whose edges are measurably paler than their insides get step 1, so white art (bellies, petals, bark)
+Mist atlases are skipped (their faint edges are the point). Only atlases whose edges are measurably paler than their insides get step 1, so white art (bellies, petals, bark)
 elsewhere is left alone. Files are rewritten losslessly.
 
 Usage:  python3 tools/defringe_atlases.py [--check]
@@ -46,6 +46,7 @@ if __name__ == '__main__':
     check = '--check' in sys.argv
     man = json.load(open(os.path.join(ART, 'manifest.json')))
     for name, entry in man['atlases'].items():
+        if 'mist' in name: continue          # soft vapour: its faint edges are the art, leave them alone
         p = os.path.join(ART, entry['file'])
         a = np.array(Image.open(p).convert('RGBA'))
         b = clean(a)

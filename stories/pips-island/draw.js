@@ -44,6 +44,7 @@ function drawIsland(t){
   ents.push({y:S.player.y, f:() => drawPipStyled(t)});
   ents.push({y:NORTH_PATH.y-14, f:() => drawNorthPassEffects(t)});
   ents.push({y:NORTH_PATH.y+NP_SIGN.dy, f:drawNorthSign});
+  if (artReady('high-path-gate')) ents.push({y:NORTH_PATH.y+6, f:drawNorthGate});
   // swimming ducklings sit on pond, draw before entities sorted (pond is ground)
   S.ducklings.forEach(d => { if (d.state==='swim') styled(d.x, d.y, [-26,-24,26,8], () => drawSwimDuck(d.x,d.y,d.face||1,t, S.day>=2 ? 1.35 : 1), {key:'swim:'+S.ducklings.indexOf(d), fps:12}); });
   if (S.day>=2 && !S.ending) { const m = S.npcs.find(n => n.id==='duck'); styled(m.x, m.y, [-36,-40,36,10], () => drawMamaSwim(m, t), {key:'mamaswim', fps:12}); }

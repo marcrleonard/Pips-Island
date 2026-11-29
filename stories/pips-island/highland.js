@@ -712,6 +712,7 @@ function drawNorthCloudBank(t){
   }
 }
 function drawNorthSign(){
+  if (artReady('high-path-gate')) return;   // the painted gate carries its own signpost
   const sx = NORTH_PATH.x + NP_SIGN.dx, sy = NORTH_PATH.y + NP_SIGN.dy;
   cached('np-sign', sx, sy, [-14,-66,58,8], () => {
     ctx.fillStyle='#7d5d42'; ctx.beginPath(); ctx.roundRect(sx-3, sy-48, 7, 50, 3); ctx.fill();
@@ -721,6 +722,11 @@ function drawNorthSign(){
     ctx.fillStyle='#5e4636'; ctx.font='800 10px Grandstander, system-ui, sans-serif'; ctx.textAlign='left'; ctx.textBaseline='middle'; ctx.fillText('HIGH PATH', -4, -1);
     ctx.restore();
   }, { shadow: 8, h: 50 });
+}
+// The painted High Path gate: two mossy boulders, worn steps and a signpost, standing where the path leaves the island.
+function drawNorthGate(){
+  const {x,y} = NORTH_PATH;
+  cached('np-gate', x, y+6, [-134,-160,134,10], () => paintStorySprite('high-path-gate', x, y+6), { shadow: 90, h: 40, shy: 2 });
 }
 // Solid parts of the trailhead (the island's walkable test uses this)
 const northPathBlocked = (x,y) => NP_MOUNDS.some(([dx,dy]) => d2(x,y,NORTH_PATH.x+dx,NORTH_PATH.y+dy-6) < 52) || d2(x,y,NORTH_PATH.x+NP_SIGN.dx,NORTH_PATH.y+NP_SIGN.dy) < 12;
