@@ -101,9 +101,9 @@ function bake(c2, x, y, box, fn, scale){
   const pw = Math.min(1024, Math.ceil(w*scale)), ph = Math.min(1024, Math.ceil(h*scale));
   c2.setTransform(1,0,0,1,0,0); c2.globalCompositeOperation='source-over'; c2.globalAlpha = 1; c2.clearRect(0,0,pw+2,ph+2);
   c2.setTransform(scale,0,0,scale,(-(x+L)+PAD)*scale,(-(y+T)+PAD)*scale);
-  const prev = ctx; ctx = c2; SPRITE_MODE = true;
+  const prev = ctx; ctx = c2; SPRITE_MODE = true; STORY_PAINTED = false;
   try { fn(); } finally { ctx = prev; SPRITE_MODE = false; }
-  gradeCanvas(c2, c2.canvas, pw, ph);
+  if (!STORY_PAINTED) gradeCanvas(c2, c2.canvas, pw, ph);   // painted art already carries the storybook colours
   return { pw, ph, w, h, dx: x+L-PAD, dy: y+T-PAD };
 }
 // A long cast shadow reaches well past its sprite (down and to the right), so visibility checks include it;
@@ -119,7 +119,13 @@ function onScreen(x,y,box){ const [L,T,Rr,B]=box; return !(x+Rr < cam.x-30 || x+
 const poseCache = new Map();
 function styled(x, y, box, fn, opt = {}){
   if (!onScreen(x,y,shadowReach(box,opt))) return;
-  if (opt.shadow) shadow(x, y + (opt.shy ?? 2), opt.shadow, opt.h);
+  if (opt.shadow) {
+    shadow(x, y + (opt.shy ?? 2), opt.shadow, opt.h);
+    // A narrow contact shadow keeps paws anchored inside the broader cast shadow.
+    if (opt.contact) {
+      groundContact(x, y, opt.shadow * .75, Math.max(2, opt.shadow * .14), .48);
+    }
+  }
   const scale = renderScale();
   if (!opt.key) { const m = bake(scx, x, y, box, fn, scale); ctx.drawImage(scratch, 0,0,m.pw,m.ph, m.dx,m.dy,m.w,m.h); return; }
   const tick = Math.floor(S.t * (opt.fps || 15)), lk = lookKey(), fx = Math.round(x*4)/4, fy = Math.round(y*4)/4;
@@ -232,9 +238,9 @@ function drawNpcStyled(n, t, stool){
   const st = NPC_STYLE[n.id==='mouse' && stool ? 'mouseStool' : n.id];
   const fn = n.id==='duck' ? () => drawDuck(n.x,n.y,1,-1,t,true) : n.id==='hog' ? () => drawHog(n,t) : n.id==='crab' ? () => drawCrab(n,t)
     : n.id==='mole' ? () => drawMole(n,t) : n.id==='mouse' ? () => drawMouse(n,t,stool) : n.id==='seal' ? () => drawSealPup(n,t) : n.id==='puffin' ? () => drawPuffin(n.x,n.y,1,-1,t,true) : () => drawOwl(n,t);
-  // a friend on the move bobs a little with each step (Digby draws his own waddle)
-  const walk = n.moving && n.id !== 'mole' ? () => { ctx.save(); ctx.translate(0, -Math.abs(Math.sin(n.walkT))*3); fn(); ctx.restore(); } : fn;
-  styled(n.x, n.y, st.box, walk, { ...st, key:'npc:'+n.id+(stool?':s':''), fps:12 });
+  // a friend on the move waddles a little, pivoting on their feet
+  const walk = n.moving && n.id !== 'mole' ? () => { ctx.save(); ctx.translate(n.x, n.y); ctx.rotate(Math.sin(n.walkT)*0.05); ctx.translate(-n.x, -n.y); fn(); ctx.restore(); } : fn;
+  styled(n.x, n.y, st.box, walk, { ...st, contact:true, key:'npc:'+n.id+(stool?':s':''), fps:12 });
 }
 function drawPipStyled(t){
   const p=S.player, k=swimDepth(p.x,p.y);
@@ -266,7 +272,7 @@ function drawPipSwim(t, k){
   if (k > 0.5) { const r2 = (t*0.8) % 1; ctx.strokeStyle = `rgba(255,255,255,${0.45*(1-r2)*(k-0.5)*2})`; ctx.lineWidth = 1.5;
     ctx.beginPath(); ctx.moveTo(P.x - w - 4 - r2*14, line + 1); ctx.lineTo(P.x - w - 12 - r2*14, line + 2); ctx.moveTo(P.x + w + 4 + r2*14, line + 1); ctx.lineTo(P.x + w + 12 + r2*14, line + 2); ctx.stroke(); }
 }
-const drawDucklingStyled = (d,t) => styled(d.x, d.y, [-18,-25,18,3], () => drawDuck(d.x,d.y,0.55,d.face||1,t,false), { shadow:10, h:18, key:'duckling:'+S.ducklings.indexOf(d), fps:12 });
+const drawDucklingStyled = (d,t) => styled(d.x, d.y, [-18,-25,18,3], () => drawDuck(d.x,d.y,0.55,d.face||1,t,false), { shadow:10, contact:true, h:18, key:'duckling:'+S.ducklings.indexOf(d), fps:12 });
 
 // ---------- Smooth shapes ----------
 // Land and rock outlines are smooth closed curves, not unions of circles. smoothPts turns a few control points

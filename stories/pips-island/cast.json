@@ -165,9 +165,9 @@
     "rate": 0.82
    },
    "fish": {
-    "reference_id": "e686ae649ee44f219a108aacba206c1a",
-    "voice": "PLACEHOLDER: reusing Bramble's calm storyteller male. Recast for a distinct, deeper stag elder.",
-    "speed": 0.92
+    "reference_id": "75759b91a7044f9999e8967b19895e15",
+    "voice": "Finlay (Fish Official: calm, low, gentle Scottish man in his seventies). A Highland elder.",
+    "speed": 0.9
    }
   },
   "juniper": {
@@ -178,9 +178,9 @@
     "rate": 0.9
    },
    "fish": {
-    "reference_id": "a2b1bd5223d14144bf330c4656c9dd30",
-    "voice": "PLACEHOLDER: reusing Pearl's gentle young girl (Molly). Recast for a distinct, timid fawn.",
-    "speed": 0.95
+    "reference_id": "3ddbbc599bc14f25b8e7430679737357",
+    "voice": "Rhona (Fish Official: soft, calm, friendly Scottish woman). Highland family with Willow; slowed a touch for a shy fawn.",
+    "speed": 0.94
    }
   },
   "pine": {
@@ -191,9 +191,9 @@
     "rate": 1.02
    },
    "fish": {
-    "reference_id": "5beea71587234eb6bc7b05a1ba9017af",
-    "voice": "PLACEHOLDER: reusing Digby's energetic voice (Lachie). Recast for a distinct, chattery squirrel.",
-    "speed": 1.08
+    "reference_id": "a3d56467a193409984ce245f8f371c9a",
+    "voice": "Noah (Fish Official: energetic, enthusiastic 8-year-old boy). Sped up for a chattery squirrel.",
+    "speed": 1.1
    }
   },
   "lark": {
@@ -204,9 +204,9 @@
     "rate": 0.96
    },
    "fish": {
-    "reference_id": "333bdc0a320a4cb3aa90d6ed9320e36e",
-    "voice": "PLACEHOLDER: reusing Mama Duck's bright playful voice (Kaia). Recast for a distinct, airy skylark.",
-    "speed": 1.05
+    "reference_id": "7c3f959457fd4e6886fa4534f1ae769c",
+    "voice": "Hailey (Fish Official: cheerful, bright, enthusiastic teenage girl). Alternative: Jade 81953f2b736a441bba2214d463cb07a1 (soft, whimsical).",
+    "speed": 1.03
    }
   },
   "marina": {
@@ -217,9 +217,9 @@
     "rate": 0.78
    },
    "fish": {
-    "reference_id": "08032f52a3674456acb058484485f70f",
-    "voice": "PLACEHOLDER: reusing Dorothy (warm storyteller in her seventies). Recast for a distinct, serene sea turtle elder.",
-    "speed": 0.88
+    "reference_id": "a4ec384641fe467fb80e56e6a25a35ef",
+    "voice": "Loretta (Fish Official: warm, gentle, soft, measured Southern grandmother in her mid-seventies). Slow, like the tide. Alternative: Rose 01f7cb7b18384446a4e13792c17aad5e (calm, smooth, early eighties).",
+    "speed": 0.86
    }
   }
  },

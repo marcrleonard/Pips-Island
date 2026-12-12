@@ -43,6 +43,12 @@ function caveWalkable(x,y){
 }
 
 // ---------- Scene switching ----------
+// Never leave Pip on a spot he can't walk off (an arrival point, or an old save): nudge him to the nearest ground.
+function unstickPlayer(){
+  const P = S.player, ok = { cave:caveWalkable, cove:coveWalkable, isle:isleWalkable, highland:highlandWalkable, deep:deepWalkable }[S.scene] || walkable;
+  if (ok(P.x,P.y)) return;
+  for (let r=10; r<=240; r+=10) for (let a=0; a<Math.PI*2; a+=Math.PI/12) { const x=P.x+Math.cos(a)*r, y=P.y+Math.sin(a)*r; if (ok(x,y)) { P.x=x; P.y=y; return; } }
+}
 function goTo(scene){
   if (!S.trans) {
     S.trans = { to: scene, from: S.scene, t: 0, swapped: false };
@@ -62,7 +68,7 @@ function updateTrans(dt){
     T.swapped = true; S.scene = T.to; S.trail = []; cam.snap = true;
     const P = S.player;
     if (T.sail) arriveBy(T); else
-    if (T.to==='cave' && T.from==='cove') { P.x = CAVE_LADDER2.x - 34; P.y = CAVE_LADDER2.y + 70; S.ladder2Armed = false; }
+    if (T.to==='cave' && T.from==='cove') { P.x = 995; P.y = 245; S.ladder2Armed = false; }
     else if (T.to==='cave') { P.x = shaft.x; P.y = shaft.y - 75; S.shaftArmed = false; }
     else if (T.to==='cove') { P.x = 255; P.y = 470; S.coveLadderArmed = false; }
     else if (T.to==='highland') { P.x = HILL_ENTRY.x; P.y = HILL_ENTRY.y; S.hExitArmed = false; }
@@ -70,6 +76,8 @@ function updateTrans(dt){
     else if (T.to==='deep') { P.x = SURFACE.x; P.y = SURFACE.y + 70; S.surfaceArmed = false; }
     else if (T.from==='deep') { P.x = DIVE_SPOT.x; P.y = DIVE_SPOT.y + 30; S.diveArmed = false; }
     else { P.x = burrow.x; P.y = burrow.y + 115; S.doorArmed = false; }
+    // never arrive on a spot Pip can't walk off: nudge to the nearest walkable ground
+    unstickPlayer();
     S.ducklings.forEach(d => { if (d.state==='follow') { d.x = P.x; d.y = P.y; } });
     chime(T.to==='cave' ? [392,330,262] : T.to==='deep' ? [659,523,392,330] : (T.to==='cove' || T.to==='highland') ? [523,659,784,1047] : [523,659,784], 0.12);
   }
@@ -130,7 +138,7 @@ function updateCave(dt){
   const ds = d2(P.x,P.y,shaft.x,shaft.y);
   if (ds > 60) S.shaftArmed = true;
   if (S.shaftArmed && ds < 30 && !S.dialog) goTo('island');
-  if (digStage()===2) { const dl = d2(P.x,P.y,CAVE_LADDER2.x,CAVE_LADDER2.y); if (dl > 60) S.ladder2Armed = true; if (S.ladder2Armed && dl < 28 && !S.dialog) goTo('cove'); }
+  if (digStage()===2) { const dl = d2(P.x,P.y,CAVE_LADDER2.x,CAVE_LADDER2.y); if (dl > 80) S.ladder2Armed = true; if (S.ladder2Armed && dl < 46 && !S.dialog) goTo('cove'); }
   // Digby walks to the end of his tunnel, then starts digging
   S.npcs.forEach(n => { if (n.walk) { if (!n.route) sendNpc(n, n.walk.x, n.walk.y, 'cave'); if (stepNpc(n, dt, 95)) { n.walk = null; n.face = 1; n.digging = true; for (const g in grids) delete grids[g]; } } });
   for (const g of S.glowcaps) {
@@ -154,7 +162,6 @@ function updateCave(dt){
   S.sparks.forEach(p => { p.t += dt; p.x += p.vx*dt; p.y += p.vy*dt; p.vy += 50*dt; });
   S.sparks = S.sparks.filter(p => p.t < p.life);
   S.moths.forEach(m => { m.a += dt*m.sp; m.f += dt*18; });
-  S.hop = Math.max(0, S.hop - dt);
 }
 
 // ---------- Lantern light show (Digby's reward) ----------
@@ -179,7 +186,7 @@ function updateShow(dt){
   }
   const doneAt = 1.6 + sh.order.length*0.34 + 0.3;
   if (sh.t > doneAt && !sh.moths) {
-    sh.moths = true; S.hop = 2.6;
+    sh.moths = true;
     chime([523,659,784,1047,1319,1568],0.09);
     LANTERNS.forEach((L,i) => { for (let k=0;k<2;k++) S.moths.push({ i, a: Math.random()*6.28, r: 16 + Math.random()*16, sp: (Math.random()<.5?-1:1)*(1.4+Math.random()), f: Math.random()*6 }); });
   }
@@ -233,10 +240,8 @@ function drawMoundFx(t){ const {x,y} = burrow; const glow = 0.6 + Math.sin(t*3)*
 function drawMole(n,t){
   const {x,y} = n; shadow(x,y+2,24);
   const lit = S.moleLantern;
-  const hop = S.hop > 0 ? -Math.abs(Math.sin(t*9))*8 : 0;
-  const step = n.moving ? -Math.abs(Math.sin(n.walkT))*3 : 0;
-  ctx.save(); ctx.translate(x, y + hop + step);
-  ctx.scale(n.face || 1, 1); if (n.moving) ctx.rotate(Math.sin(n.walkT)*0.06);
+  ctx.save(); ctx.translate(x, y);
+  ctx.scale(n.face || 1, 1);
   const painted = paintStorySprite('digby',0,0);
   // Keep Digby's moving lantern and digging effects in the original pose space.
   // lantern pole
@@ -271,9 +276,8 @@ function drawMouse(n,t,stool=true){
     const fl = Math.sin(t*9)*1.2;
     ell(x-30,y-2+fl*0.3,3.5,6,'#ffcf5a'); circ(x-30,y,1.6,'#fff6e8');
   } else shadow(x,y+2,16);
-  const bob = Math.sin(t*3)*1.2;
-  if (paintStorySprite('fern',x,y+bob+(stool ? -2 : 0),n.face||1)) return;
-  ctx.save(); ctx.translate(x, y + bob + (stool ? -2 : 0));
+  if (paintStorySprite('fern',x,y+(stool ? -2 : 0),n.face||1)) return;
+  ctx.save(); ctx.translate(x, y + (stool ? -2 : 0));
   ctx.strokeStyle='#e0a9a0'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(-10,-2); ctx.quadraticCurveTo(-28,0,-24,14); ctx.stroke();
   ell(0,-10,12,13,'#c9a27e'); ell(2,-8,7,8,'#efdcc2');
   circ(-4,-38,7,'#c9a27e'); circ(-4,-38,4,'#f2b8c0'); circ(13,-37,7,'#c9a27e'); circ(13,-37,4,'#f2b8c0');

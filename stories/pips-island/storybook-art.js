@@ -2,6 +2,11 @@
 const storyAtlases = {};
 const storyTerrain = {};
 let storyTerrainScene;
+let STORY_PAINTED = false;
+function artReady(name){
+  const image = loadStoryAtlas(STORY_ART.sprites[name].atlas);
+  return image.complete && image.naturalWidth > 0;
+}
 const sceneAtlases = {
   island: ['island-props', 'island-friends', 'island-extras', 'detail-props', 'sun-oak'],
   cave: ['island-friends', 'quest-items', 'cave-deep-extras', 'round3-props', 'regional-props', 'detail-props'],
@@ -58,6 +63,8 @@ function paintStorySprite(name, x, y, face = 1, scale = 1, angle = 0){
   if (!image?.complete || !image.naturalWidth) return false;
   const [dx,dy,w,h] = sprite.draw;
   ctx.save();
+  STORY_PAINTED = true;
+  ctx.imageSmoothingQuality = 'high';
   ctx.translate(x,y);
   ctx.scale(face*scale,scale);
   if (angle) ctx.rotate(angle);
@@ -86,4 +93,18 @@ function drawStoryGround(name, w, h, paint, options){
   const layer = loadStoryGround(name);
   if (layer.can.complete && layer.can.naturalWidth) blitGround(layer,w,h);
   else blitGround(bakedGround(name,w,h,paint,options),w,h);
+}
+// Cover something baked into a terrain painting (an old rock or patch) with a soft-edged copy of clean ground
+// taken from nearby in the same painting. src/dst are world-space centres; w,h the patch size in world units.
+const groundPatches = {};
+function patchGround(name, sx, sy, w, h, dsts){
+  const T = storyTerrain[name]; if (!T?.can.complete || !T.can.naturalWidth) return;
+  const key = [name,sx,sy,w,h].join(':');
+  let c = groundPatches[key];
+  if (!c) { const k = T.k, pw = Math.round(w*k), ph = Math.round(h*k); c = document.createElement('canvas'); c.width = pw; c.height = ph; const x = c.getContext('2d');
+    x.drawImage(T.can, (sx-w/2)*k, (sy-h/2)*k, pw, ph, 0, 0, pw, ph);
+    x.globalCompositeOperation = 'destination-in'; x.translate(pw/2, ph/2); x.scale(1, ph/pw);
+    const g = x.createRadialGradient(0,0,pw*0.2,0,0,pw/2); g.addColorStop(0,'rgba(0,0,0,1)'); g.addColorStop(1,'rgba(0,0,0,0)');
+    x.fillStyle = g; x.fillRect(-pw/2,-pw/2,pw,pw); groundPatches[key] = c; }
+  for (const [dx,dy] of dsts) ctx.drawImage(c, dx-w/2, dy-h/2, w, h);
 }

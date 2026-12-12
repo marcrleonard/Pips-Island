@@ -43,7 +43,7 @@ function drawIsland(t){
     if (wig===1) circ(s.x+4, s.y-36 - Math.sin(t*14)*2, 5, '#f6d55c');
   }, {shadow:20, h:30, key:'tuft:'+s.x, fps:12})}));
   ents.push({y:bigTree.y+20, f:() => faded(bigTree.x, bigTree.y+20, [-190,-270,190,50], () => cached('bigtree', bigTree.x, bigTree.y, [-190,-270,190,50], () => drawBigTree(0)))});
-  ents.push({y:house.y, f:() => { cached('house'+S.quests.berry.state, house.x, house.y, [-75,-114,74,20], () => seatInGrass(house.x,house.y,58,24,()=>drawHouse(0)), {shadow:56, shy:4, h:110}); drawHouseFx(t); }});
+  ents.push({y:house.y, f:() => { cached('house'+S.quests.berry.state, house.x, house.y, [-75,-114,74,20], () => seatInGrass(house.x,house.y+4,54,20,()=>drawHouse(0)), {shadow:50, shy:1, h:94}); drawHouseFx(t); }});
   ents.push({y:burrow.y+50, f:() => { cached('mound', burrow.x, burrow.y, [-94,-60,94,65], () => seatInGrass(burrow.x,burrow.y+46,73,24,()=>drawMound(0)), {shadow:80, shy:40, h:60}); drawMoundFx(t); }});
   if (!S.ending) drawNest();
   if (!S.shell.taken) ents.push({y:S.shell.y, f:() => styled(S.shell.x, S.shell.y, [-16,-40,34,6], () => drawShell(S.shell,t), {shadow:12, h:10, key:'shell', fps:8})});
@@ -96,8 +96,8 @@ function drawPops(){
   for (const p of S.pops) { if (p.scene !== S.scene) continue;
     const a = Math.min(1, 2 - p.t*1.1); ctx.globalAlpha = Math.max(0,a);
     const yy = p.y - p.t*30;
-    ctx.lineWidth = 5; ctx.strokeStyle = '#fffaf0'; ctx.strokeText(p.text, p.x, yy);
-    ctx.fillStyle = C.ink; ctx.fillText(p.text, p.x, yy);
+    ctx.lineWidth = 5; ctx.lineJoin = 'round'; ctx.strokeStyle = '#f7ecd3'; ctx.strokeText(p.text, p.x, yy);
+    ctx.fillStyle = '#4a3a28'; ctx.fillText(p.text, p.x, yy);
   }
   ctx.globalAlpha = 1;
 }

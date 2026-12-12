@@ -17,7 +17,7 @@ function init(){
     },
     hinted: new Set(), metOwl: false, day: 1, early: {}, tideT: 0, pools: [], wood: [], coveDecos: [], boat: false, boatT: 0, coveLadderArmed: false, ladder2Armed: false, visitedCove: false, endTimer: null,
     scene: 'island', trans: null, doorArmed: true, shaftArmed: false, visitedCave: false, lightT: 0,
-    lit: LANTERNS.map(() => 0), litOn: LANTERNS.map(() => false), show: null, sparks: [], moths: [], hasLantern: false, moleLantern: false, hop: 0,
+    lit: LANTERNS.map(() => 0), litOn: LANTERNS.map(() => false), show: null, sparks: [], moths: [], hasLantern: false, moleLantern: false,
     glowcaps: GLOWCAP_SPOTS.map(([x,y]) => ({x,y,taken:false})),
     crystals: CRYSTALS.map(c => ({...c, flash:0, armed:true})),
     ducklings: [ {x:500,y:1300,state:'hidden'}, {x:1250,y:320,state:'hidden'}, {x:1900,y:950,state:'hidden'} ],

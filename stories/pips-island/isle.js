@@ -240,8 +240,8 @@ function drawNana(n, t){
     ctx.strokeStyle = '#6d6474'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(8,-35,3.4,0,Math.PI*2); ctx.stroke();
     ctx.restore();
   }
-  if (S.fed) for (let i=0;i<2;i++){ const px = NANA_DOOR.x - 10 + i*20, py = NANA_DOOR.y + 2, b = Math.abs(Math.sin(t*4 + i))*3;
-    ell(px, py-8-b, 8, 9, '#9a958c'); circ(px+2, py-16-b, 6, '#a8a39a'); circ(px+4, py-17-b, 1.2, '#2e3138'); }
+  if (S.fed) for (let i=0;i<2;i++){ const px = NANA_DOOR.x - 10 + i*20, py = NANA_DOOR.y + 2;
+    ell(px, py-8, 8, 9, '#9a958c'); circ(px+2, py-16, 6, '#a8a39a'); circ(px+4, py-17, 1.2, '#2e3138'); }
 }
 const eelPhase = (e, t) => (t*0.9 + e.ph) % 3.4;
 // where the leaping eel is (k: 0 leaving the water, 1 back in), or null while it's under water
@@ -296,14 +296,16 @@ function drawIsle(t){
 
   const ents = [];
   THRIFT.forEach(([x,y,s]) => ents.push({y, f:() => drawThriftLive(x,y,s)}));
+  // the flat grey rocks baked into the painting get painted mossy boulders on top
+  if (artReady('mossy-rock')) ISLE_ROCKS.forEach(([rx,ry,r],i) => ents.push({y:ry, f:() => cached('isle-rock:'+i, rx, ry, [-r*1.2,-r*1.3,r*1.2,r*0.4], () => paintStorySprite('mossy-rock', rx, ry+r*0.25, i%2?-1:1, r/19), { shadow:r*0.9, h:r*0.6 })}));
   S.decoPuffins.forEach(d => ents.push({y:d.y, f:() => styled(d.x, d.y, [-26,-60,26,6], () => {
     const fl = d.flap > 0 ? Math.sin(d.flap*30)*0.5 : 0;
-    drawPuffin(d.x, d.y - (d.flap > 0 ? Math.abs(Math.sin(d.flap*8))*8 : 0), 0.85, d.f, t + d.i, false);
+    drawPuffin(d.x, d.y, 0.85, d.f, t + d.i, false);
     if (fl) { ctx.fillStyle = '#2e3138'; ctx.beginPath(); ctx.ellipse(d.x - 6*d.f, d.y - 30, 4, 12, fl*d.f, 0, Math.PI*2); ctx.fill(); }
-  }, { shadow:12, h:40, key:'deco-puffin:'+d.i, fps:12 })}));
+  }, { contact:true, shadow:12, h:40, key:'deco-puffin:'+d.i, fps:12 })}));
   S.npcs.forEach(n => { if (n.scene==='isle') ents.push({y:n.y + (n.hiding==='thrift' ? -8 : 0), f:() => {
-    if (n.id==='pebble') return styled(n.x, n.y, [-32,-69,52,10], () => drawPebble(n,t), n.hiding ? { key:'pebble', fps:15 } : { shadow:10, h:30, key:'pebble', fps:12 });
-    if (n.id==='nana') return styled(n.x, n.y, [-34,-64,34,8], () => drawNana(n,t), { shadow:16, h:52, key:'nana', fps:12 });
+    if (n.id==='pebble') return styled(n.x, n.y, [-32,-69,52,10], () => drawPebble(n,t), n.hiding ? { key:'pebble', fps:15 } : { contact:true, shadow:10, h:30, key:'pebble', fps:12 });
+    if (n.id==='nana') return styled(n.x, n.y, [-34,-64,34,8], () => drawNana(n,t), { contact:true, shadow:16, h:52, key:'nana', fps:12 });
     drawNpcStyled(n, t, false);
   }}); });
   ents.push({y:S.player.y, f:() => drawPipStyled(t)});

@@ -203,9 +203,9 @@ const drawPipDive = t => styled(S.player.x, S.player.y, [-50,-36,50,30], () => d
 
 // Marina the sea turtle (host): drifts with slow flipper strokes
 function drawTurtle(n,t){
-  const {x,y} = n; const row = Math.sin(t*1.4)*0.3, bob = Math.sin(t*1.4)*2;
-  if (paintStorySprite('marina',x,y+bob,n.face||1,1,row*0.24)) return;
-  ctx.save(); ctx.translate(x, y+bob); ctx.scale(n.face||1, 1);
+  const {x,y} = n; const row = Math.sin(t*1.4)*0.3;
+  if (paintStorySprite('marina',x,y,n.face||1,1,row*0.24)) return;
+  ctx.save(); ctx.translate(x, y); ctx.scale(n.face||1, 1);
   ctx.fillStyle='#5f8a6c';
   ctx.save(); ctx.rotate(-0.5+row*0.4); ell(-30,6,16,8,'#5f8a6c'); ctx.restore();
   ctx.save(); ctx.rotate(0.5-row*0.4); ell(28,6,16,8,'#5f8a6c'); ctx.restore();
@@ -222,8 +222,8 @@ function drawTurtle(n,t){
 // Pearl the seal, swimming here (reused character, swim pose)
 function drawSealSwim(n,t){
   const {x,y} = n; const u = Math.sin(t*1.8)*0.12;
-  if (paintStorySprite('pearl-seal-swim',x,y+Math.sin(t*1.8)*2,n.face||1,1,0.08+u)) return;
-  ctx.save(); ctx.translate(x, y+Math.sin(t*1.8)*2); ctx.scale(n.face||1,1); ctx.rotate(0.08+u);
+  if (paintStorySprite('pearl-seal-swim',x,y,n.face||1,1,0.08+u)) return;
+  ctx.save(); ctx.translate(x, y); ctx.scale(n.face||1,1); ctx.rotate(0.08+u);
   ctx.fillStyle='#b8b6a8'; ctx.beginPath(); ctx.moveTo(-30,0); ctx.lineTo(-44,-8-u*10); ctx.lineTo(-42,8); ctx.closePath(); ctx.fill();
   ell(-6,-6,26,14,'#cfcdc0'); ell(2,-3,9,4,'#d9d4c8');
   circ(16,-16,12,'#ebe7dd'); ell(22,-13,6,4.5,'#ffffff');
@@ -235,8 +235,8 @@ function drawSealSwim(n,t){
 // Captain Puff, diving (reused): wings become flippers, body tilted, little cap kept on
 function drawPuffinDive(n,t){
   const {x,y} = n; const stroke = Math.sin(t*3)*0.6;
-  if (paintStorySprite('captain-puff-dive',x,y+Math.sin(t*2)*2,n.face||-1,1,stroke*0.2)) return;
-  ctx.save(); ctx.translate(x, y+Math.sin(t*2)*2); ctx.scale(n.face||-1,1); ctx.rotate(0.25);
+  if (paintStorySprite('captain-puff-dive',x,y,n.face||-1,1,stroke*0.2)) return;
+  ctx.save(); ctx.translate(x, y); ctx.scale(n.face||-1,1); ctx.rotate(0.25);
   ctx.fillStyle='#2e3138'; ctx.save(); ctx.rotate(-0.6+stroke); ell(-12,-2,15,6,'#2e3138'); ctx.restore(); ctx.save(); ctx.rotate(0.6-stroke); ell(12,-2,15,6,'#2e3138'); ctx.restore();
   ell(0,0,13,16,'#2e3138'); ell(2,3,8,11,'#fbf8ef'); circ(3,-16,10,'#2e3138'); ell(5,-15,7,6.5,'#fbf8ef');
   ctx.fillStyle='#f08a3c'; ctx.beginPath(); ctx.moveTo(11,-18); ctx.quadraticCurveTo(22,-14,11,-10); ctx.closePath(); ctx.fill();
@@ -247,11 +247,11 @@ function drawPuffinDive(n,t){
   ctx.restore();
 }
 function drawDNpc(n,t){
-  const walk = fn => n.moving ? () => { ctx.save(); ctx.translate(0,-Math.abs(Math.sin(n.walkT||0))*2); fn(); ctx.restore(); } : fn;
+  const walk = fn => n.moving ? () => { ctx.save(); ctx.translate(n.x, n.y); ctx.rotate(Math.sin(n.walkT||0)*0.04); ctx.translate(-n.x, -n.y); fn(); ctx.restore(); } : fn;
   if (n.id==='marina') return styled(n.x, n.y, [-50,-48,50,40], walk(() => drawTurtle(n,t)), { key:'npc:marina', fps:12 });
   if (n.id==='seal')   return styled(n.x, n.y, [-48,-34,34,20], walk(() => drawSealSwim(n,t)), { key:'npc:seal:deep', fps:12 });
   if (n.id==='puffin') return styled(n.x, n.y, [-30,-34,30,22], walk(() => drawPuffinDive(n,t)), { key:'npc:puffin:deep', fps:12 });
-  if (n.id==='crab')   return styled(n.x, n.y, NPC_STYLE.crab.box, walk(() => drawCrab(n,t)), { shadow:24, h:8, key:'npc:crab:deep', fps:12 });
+  if (n.id==='crab')   return styled(n.x, n.y, NPC_STYLE.crab.box, walk(() => drawCrab(n,t)), { contact:true, shadow:24, h:8, key:'npc:crab:deep', fps:12 });
 }
 
 function drawDeep(t){
@@ -290,7 +290,7 @@ function drawDeep(t){
     ctx.save();
     const g = ctx.createRadialGradient(TRENCH.x0+300, DH-60, 60, TRENCH.x0+300, DH-60, 760);
     g.addColorStop(0, `rgba(5,12,22,${0.86*dk})`); g.addColorStop(1, 'rgba(5,12,22,0)');
-    ctx.fillStyle = g; ctx.fillRect(TRENCH.x0-220, TRENCH.y0-120, DW-(TRENCH.x0-220), DH-(TRENCH.y0-120));
+    ctx.fillStyle = g; ctx.fillRect(TRENCH.x0+300-760, DH-60-760, 1520, 1520);   // the whole gradient, so it has no edges
     ctx.restore();
   }
   // rising bubbles + sparkles

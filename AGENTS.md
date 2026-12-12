@@ -66,8 +66,7 @@ scene, day, dialog and effects. `startDay2(quiet)` in `cove.js` rewrites it for 
   Lark are physically gated behind Pine's quest. The slope is open to walk anywhere (the trail is a guide, not a wall);
   only rocks, pines, nooks, the gorge and the waterfall block. The bridge runs north-south across the gorge. There is no
   foreground foliage layer (Marc disliked it: it hid characters). The Day-4 picnic ending is on the crown (`startEnding` branches on
-  `S.day===4`). New-character voices in `cast.json` are **placeholders** reusing close existing Fish voices — recast
-  (`willow`, `juniper`, `pine`, `lark`).
+  `S.day===4`). Willow, Juniper, Pine and Lark have recorded voices in the audio manifest.
 - Day 5 (`stories/pips-island/deep.js`): The Deep, an underwater dive, reached by diving at the cove's glowing
   `DIVE_SPOT` (active on day >= 5). Underwater, the whole lagoon is "walkable" — Pip swims freely in 2D (`deepWalkable`
   is the lagoon polygon minus rocks/kelp roots; `swimDepth` returns 1 so he always swims, drawn in a dive pose by
@@ -77,7 +76,7 @@ scene, day, dialog and effects. `startDay2(quiet)` in `cove.js` rewrites it for 
   **sea-anemone lanterns** to clear the dark **trench**; `darkLevel()` fades as they light, like the highland's
   `mistLevel()`). Host is **Marina the sea turtle** (`marina.hint.<quest>`, closing). The dark trench is cosmetic, not a
   gate — all three quests are reachable from the start. The Day-5 ending gathers everyone over a sunlit patch of seabed
-  (`startEnding` branches on `S.day===5`). Marina's voice is a **placeholder** (reuses Dorothy) — recast.
+  (`startEnding` branches on `S.day===5`). Marina’s lines are recorded too.
 - The open High Path leads offscreen from Day 4. Use the scenery, map and dialogue for navigation on Days 4 and 5. Leave out floating route markers.
 - Shapes: coasts, beaches and rock shelves are smooth outlines (`smoothPts`, `polyPath`, `insidePoly`, `offsetPoly`
   in `style.js`). The same outline is drawn and used for walking. The main island's outline is traced once from the
@@ -220,12 +219,9 @@ move NPCs away or pre-set `near`.
 
 ## What's next (rough priority)
 
-1. **Publish the voices:** every line is recorded (`tools/fish_tts.py`, levelled to -19 LUFS). Publish the audio
-   alongside the game, or switch to serving the `dist/` folder.
-2. **Days 4 and 5 are built** (the Cloudtop Highlands and The Deep, above). Polish worth considering: recast the five
-   new voices in `cast.json` (Willow, Juniper, Pine, Lark, Marina — all placeholders reusing existing Fish voices) and
-   record every new line; the reused divers (Crab/Pearl/Puff) swim in roughly their land poses — bespoke swim cycles
-   would sell the underwater motion more. **Day 6** is unteased — Day 5's end card says "Sweet dreams!". Hooks left
+1. **Day 5 swim cycles:** the reused divers (Crab/Pearl/Puff) swim in roughly their land poses — bespoke swim cycles
+   would sell the underwater motion more.
+2. **Day 6** is unteased — Day 5's end card says "Sweet dreams!". Hooks left
    dangling: the far isles seen from the crown and from the cove, a cave behind the highland waterfall, and the
    still-planned evening/weather looks (dusk grade + fireflies, rain) that would make a lovely night or storm day.
 3. **Evening looks:**

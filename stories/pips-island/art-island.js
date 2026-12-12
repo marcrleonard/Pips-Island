@@ -125,7 +125,11 @@ function drawHouseFx(t){
 function drawHouse(t){
   const {x,y} = house;
   shadow(x,y+4,58);
-  if (paintStorySprite('hazel-cottage',x,y)) {
+  // Nest the threshold into the path and the planted edges into the turf.
+  groundContact(x-18,y+4,21,3,.31);
+  groundContact(x-40,y,18,5,.36);
+  groundContact(x+30,y+1,27,5,.36);
+  if (paintStorySprite('hazel-cottage',x,y+4)) {
     if (S.quests.berry.state==='done') {
       ell(x+24,y-29,9,4,'#d9a35c');
       ell(x+24,y-31,7,3,'#5a6fb8');
@@ -167,8 +171,9 @@ function drawNest(){
 function drawSeal(t){
   const {x,y} = sealRock;
   ctx.beginPath(); ctx.ellipse(x,y+6,70+Math.sin(t)*4,24,0,0,Math.PI*2); ctx.fillStyle='rgba(255,255,255,.4)'; ctx.fill();
-  ell(x,y,58,22,'#a9a79a'); ell(x-12,y-8,36,12,'#bdbbae');
   const lift = Math.max(0, Math.sin(t*0.6))*6;
+  if (paintStorySprite('mossy-rock',x,y+12,1,2.2)) { paintStorySprite('pearl-seal',x+6,y-14,1,1.15); return; }
+  ell(x,y,58,22,'#a9a79a'); ell(x-12,y-8,36,12,'#bdbbae');
   ell(x+4,y-18,30,12,'#8d9aa3');
   circ(x+30,y-26-lift,11,'#8d9aa3');
   circ(x+34,y-29-lift,1.8,C.ink); circ(x+40,y-24-lift,2,'#3b2a22');
@@ -329,17 +334,16 @@ function drawOtter(P,t){
   ctx.restore();
 }
 function drawDuck(x,y,s,face,t,mama){
-  if (paintStorySprite(mama ? 'mama-duck' : 'duckling',x,y+Math.sin(t*3+x)*1.2,face||1,mama ? s : s/0.55)) return;
+  if (paintStorySprite(mama ? 'mama-duck' : 'duckling',x,y,face||1,mama ? s : s/0.55)) return;
   ctx.save(); ctx.translate(x,y); ctx.scale(face||1,1);
   if (!mama || true) shadow(0,2,16*s);
   const body = mama ? '#fffdf6' : '#f6d55c', dark = mama ? '#e8e3d4' : '#e9bf3f';
-  const bob = Math.sin(t*3 + x)*1.2;
-  ell(0,-12*s+bob,18*s,12*s,body);
-  ell(-6*s,-12*s+bob,9*s,6*s,dark);
-  circ(10*s,-26*s+bob,9*s,body);
-  ctx.fillStyle='#f09a3e'; ctx.beginPath(); ctx.moveTo(17*s,-28*s+bob); ctx.lineTo(26*s,-25*s+bob); ctx.lineTo(17*s,-22*s+bob); ctx.fill();
-  if (blink(t, x*0.013)) { ctx.strokeStyle=C.ink; ctx.lineWidth=1.4; ctx.beginPath(); ctx.moveTo(10*s,-28*s+bob); ctx.lineTo(14*s,-28*s+bob); ctx.stroke(); } else circ(12*s,-28*s+bob,1.8*s+0.4,C.ink);
-  if (mama){ ctx.fillStyle='#f6c6d0'; ctx.beginPath(); ctx.arc(6*s,-34*s+bob,3*s,0,Math.PI*2); ctx.fill(); }
+  ell(0,-12*s,18*s,12*s,body);
+  ell(-6*s,-12*s,9*s,6*s,dark);
+  circ(10*s,-26*s,9*s,body);
+  ctx.fillStyle='#f09a3e'; ctx.beginPath(); ctx.moveTo(17*s,-28*s); ctx.lineTo(26*s,-25*s); ctx.lineTo(17*s,-22*s); ctx.fill();
+  if (blink(t, x*0.013)) { ctx.strokeStyle=C.ink; ctx.lineWidth=1.4; ctx.beginPath(); ctx.moveTo(10*s,-28*s); ctx.lineTo(14*s,-28*s); ctx.stroke(); } else circ(12*s,-28*s,1.8*s+0.4,C.ink);
+  if (mama){ ctx.fillStyle='#f6c6d0'; ctx.beginPath(); ctx.arc(6*s,-34*s,3*s,0,Math.PI*2); ctx.fill(); }
   ctx.restore();
 }
 function drawSwimDuck(x,y,face,t,s=1){
@@ -379,9 +383,12 @@ function drawPicnic(t){
 }
 function drawHog(n,t){
   const {x,y} = n; shadow(x,y+2,24);
-  const bob = Math.sin(t*2.2)*1;
-  if (paintStorySprite('hazel',x,y+bob,n.face||1)) return;
-  ctx.save(); ctx.translate(x,y+bob);
+  // The rear and front paws land on slightly different rows of the painting.
+  const face = n.face || 1;
+  groundContact(x-5*face,y+1,6,1.9,.66);
+  groundContact(x+7*face,y,5,1.8,.62);
+  if (paintStorySprite('hazel',x,y+1,face)) return;
+  ctx.save(); ctx.translate(x,y);
   ctx.fillStyle='#7a5a44';
   for (let i=0;i<9;i++){ const a = Math.PI*(0.95+i*0.11); ctx.beginPath(); ctx.moveTo(Math.cos(a)*16-2,-14+Math.sin(a)*14); ctx.lineTo(Math.cos(a)*30-2,-14+Math.sin(a)*26); ctx.lineTo(Math.cos(a+0.12)*16-2,-14+Math.sin(a+0.12)*14); ctx.fill(); }
   ell(-2,-14,22,16,'#8f6b50');
@@ -397,7 +404,7 @@ function drawHog(n,t){
 function drawCrab(n,t){
   const {x,y} = n; shadow(x,y+2,26);
   const sn = Math.sin(t*3)*0.25;
-  if (paintStorySprite(S.scene === 'deep' ? 'grandpa-crab-deep' : 'grandpa-crab',x,y,n.face||1,1,sn*0.14)) {
+  if (paintStorySprite(S.scene === 'deep' ? 'grandpa-crab-deep' : 'grandpa-crab',x,y,n.face||1)) {
     if (S.quests.shell.state==='done') paintStorySprite('spiral-shell',x-11,y-17,1,0.53);
     return;
   }
@@ -447,13 +454,26 @@ function sparkle(x,y,t){
   ctx.fillStyle = `rgba(255,255,255,${0.5+k*0.5})`;
   ctx.beginPath(); ctx.moveTo(x,y-s); ctx.lineTo(x+s*0.25,y-s*0.25); ctx.lineTo(x+s,y); ctx.lineTo(x+s*0.25,y+s*0.25); ctx.lineTo(x,y+s); ctx.lineTo(x-s*0.25,y+s*0.25); ctx.lineTo(x-s,y); ctx.lineTo(x-s*0.25,y-s*0.25); ctx.closePath(); ctx.fill();
 }
+// A little parchment speech bubble over a friend: "!" when they have something new, a painted star when a job is
+// ready to hand in. Paper, brown edge and ink to match the dialog card; it sways gently instead of bouncing.
 function marker(x,y,t,kind){
-  const by = y + Math.sin(t*3)*4;
-  ctx.fillStyle = '#fffaf0'; ctx.beginPath(); ctx.roundRect(x-14,by-30,28,26,10); ctx.fill();
-  ctx.beginPath(); ctx.moveTo(x-5,by-5); ctx.lineTo(x,by+3); ctx.lineTo(x+5,by-5); ctx.fill();
-  ctx.fillStyle = kind==='ready' ? '#6f9e55' : '#e0904a';
-  ctx.font = '800 20px Grandstander, system-ui, sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
-  ctx.fillText(kind==='ready' ? '★' : '!', x, by-16);
+  const by = y - 2 + Math.sin(t*2.2)*1.5, tilt = Math.sin(t*1.6 + x)*0.04;
+  ctx.save(); ctx.translate(x, by); ctx.rotate(tilt); ctx.scale(1.3, 1.3);
+  const bubble = () => { ctx.beginPath(); ctx.moveTo(-6,-6); ctx.quadraticCurveTo(-15,-6,-15,-17); ctx.quadraticCurveTo(-15,-31,0,-31);
+    ctx.quadraticCurveTo(15,-31,15,-17); ctx.quadraticCurveTo(15,-6,5,-6); ctx.lineTo(1,1); ctx.lineTo(-2,-6); ctx.closePath(); };
+  ctx.fillStyle = 'rgba(60,44,22,.22)'; ctx.save(); ctx.translate(1.5,2.5); bubble(); ctx.fill(); ctx.restore();   // soft drop
+  const g = ctx.createLinearGradient(0,-31,0,-4); g.addColorStop(0,'#fbf3df'); g.addColorStop(1,'#ecdcb5');
+  ctx.fillStyle = g; bubble(); ctx.fill();
+  ctx.strokeStyle = '#b08a55'; ctx.lineWidth = 1.6; ctx.lineJoin = 'round'; bubble(); ctx.stroke();
+  if (kind === 'ready') {   // a five-point star, moss green with a darker rim and a warm highlight
+    ctx.beginPath(); for (let i=0;i<10;i++){ const a = -Math.PI/2 + i*Math.PI/5, r = i%2 ? 4.2 : 9.5; ctx.lineTo(Math.cos(a)*r, -18 + Math.sin(a)*r); } ctx.closePath();
+    ctx.fillStyle = '#7f9a4a'; ctx.fill(); ctx.strokeStyle = '#4f6a2c'; ctx.lineWidth = 1.3; ctx.stroke();
+    ctx.fillStyle = 'rgba(255,246,200,.55)'; ctx.beginPath(); ctx.ellipse(-2.5,-21,2.6,1.6,-0.5,0,Math.PI*2); ctx.fill();
+  } else {
+    ctx.fillStyle = '#c9772e'; ctx.font = '800 19px Grandstander, system-ui, sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,248,230,.9)'; ctx.strokeText('!', 0, -17); ctx.fillText('!', 0, -17);
+  }
+  ctx.restore();
 }
 function npcMarker(n){
   const q = S.quests;
@@ -535,23 +555,27 @@ function groundContact(x,y,rx,ry,opacity=.44){
 }
 function seatInGrass(x,y,r,opening,paint){
   const R=rng(Math.round(x*73+y*5));
-  const depth=Math.min(11,4+r*.13);
-  groundContact(x,y-2,r*1.15,depth*1.45,.19);
-  groundContact(x,y-1,r,depth,.42);
+  const depth=Math.min(7,2+r*.11);
+  groundContact(x,y-2,r*1.15,depth*1.45,.12);
+  groundContact(x,y-1,r,depth,.29);
   paint();
   ctx.save();
   ctx.lineCap='round';
-  for(let i=0;i<Math.round(r*.6+8);i++){
-    const dx=(R()*2-1)*r*1.12;
-    if(Math.abs(dx)<opening) continue;
-    const bx=x+dx, by=y+2+R()*3-4*(dx/r)**2;
-    const h=(2+R()*6)*(Math.abs(dx)>r*.6?1.2:.68);
-    ctx.strokeStyle=['#697038','#929339','#b1ae4d','#d1bb62','#6c773a'][i%5];
-    ctx.lineWidth=.65+R()*.85;
-    ctx.globalAlpha=.58+R()*.34;
-    ctx.beginPath(); ctx.moveTo(bx,by);
-    ctx.quadraticCurveTo(bx+.6,by-h*.65,bx+R()*6-1.5,by-h);
-    ctx.stroke();
+  // Short, slanted tufts follow the brushwork of the meadow. Cluster them
+  // across the bottom edge, leaving the path to the door clear.
+  for (let i=0; i<Math.ceil(r*.44); i++){
+    const dx=(R()*2-1)*r;
+    if (Math.abs(dx)<opening) continue;
+    const bx=x+dx, by=y-1-3*(dx/r)**2+R()*1.5;
+    for (let j=0; j<3; j++){
+      const px=bx+R()*4-2, h=1.4+R()*3.2;
+      ctx.strokeStyle=['#777b32','#a2a03f','#c6b450'][j];
+      ctx.lineWidth=.55+R()*.65;
+      ctx.globalAlpha=.37+R()*.42;
+      ctx.beginPath(); ctx.moveTo(px,by);
+      ctx.quadraticCurveTo(px+h*.5,by-h*.8,px+h*1.45,by-h);
+      ctx.stroke();
+    }
   }
   ctx.restore();
 }
