@@ -20,7 +20,6 @@ function drawIsland(t){
 
   // y-sorted entities
   const ents = [];
-  addMeadowPlants(ents,t);
   trees.forEach((tr,i) => ents.push({y:tr.y, f:() => faded(tr.x, tr.y, treeBox(tr), () => cached('tree'+i, tr.x, tr.y, treeBox(tr), () => drawTree(tr), {shadow:30*tr.s, shy:4, h:(tr.kind==='pine' ? 100 : 110)*tr.s}))}));
   rocks.forEach((r,i) => ents.push({y:r.y, f:() => cached('rock'+i, r.x, r.y, [-r.s-2,-r.s*1.1,r.s+2,r.s*0.45+2], () => drawRock(r), {shadow:r.s, shy:4, h:r.s*0.8})}));
   S.bushes.forEach((b,i) => ents.push({y:b.y, f:() => cached('bush'+i+b.berry, b.x, b.y, [-34,-50,34,6], () => drawBush(b,0), {shadow:28, h:40})}));

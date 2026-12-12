@@ -36,4 +36,4 @@ async function compile(name) {
   ctx.putImageData(pixels,0,0);
   fs.writeFileSync(file,await canvas.encode('webp',94));
 }
-(async()=>{for(const name of ['island-terrain','sun-oak','meadow']) await compile(name)})();
+(async()=>{for(const name of ['island-terrain','sun-oak']) await compile(name)})();

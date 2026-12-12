@@ -1320,81 +1320,6 @@
         160
       ]
     },
-    "mist-puff-1": {
-      "atlas": "round3-mist",
-      "rect": [
-        5,
-        5,
-        600,
-        300
-      ],
-      "draw": [
-        -200,
-        -100,
-        400,
-        200
-      ]
-    },
-    "mist-puff-2": {
-      "atlas": "round3-mist",
-      "rect": [
-        615,
-        5,
-        600,
-        300
-      ],
-      "draw": [
-        -200,
-        -100,
-        400,
-        200
-      ]
-    },
-    "mist-puff-3": {
-      "atlas": "round3-mist",
-      "rect": [
-        5,
-        315,
-        600,
-        300
-      ],
-      "draw": [
-        -200,
-        -100,
-        400,
-        200
-      ]
-    },
-    "mist-puff-4": {
-      "atlas": "round3-mist",
-      "rect": [
-        615,
-        315,
-        600,
-        300
-      ],
-      "draw": [
-        -200,
-        -100,
-        400,
-        200
-      ]
-    },
-    "mist-band": {
-      "atlas": "round3-mist-band",
-      "rect": [
-        5,
-        5,
-        1200,
-        200
-      ],
-      "draw": [
-        -600,
-        -100,
-        1200,
-        200
-      ]
-    },
     "tide-sign": {
       "atlas": "round3-icons",
       "rect": [
@@ -1454,51 +1379,6 @@
         96,
         96
       ]
-    },
-    "flora-0": {
-      "atlas": "meadow",
-      "rect": [
-        0,
-        0,
-        362,
-        362
-      ],
-      "draw": [
-        -50,
-        -78,
-        100,
-        100
-      ]
-    },
-    "flora-1": {
-      "atlas": "meadow",
-      "rect": [
-        362,
-        0,
-        362,
-        362
-      ],
-      "draw": [
-        -50,
-        -78,
-        100,
-        100
-      ]
-    },
-    "flora-2": {
-      "atlas": "meadow",
-      "rect": [
-        724,
-        0,
-        362,
-        362
-      ],
-      "draw": [
-        -50,
-        -78,
-        100,
-        100
-      ]
     }
   },
   "atlases": {
@@ -1544,20 +1424,11 @@
     "round3-props": {
       "file": "round3-props.webp"
     },
-    "round3-mist": {
-      "file": "round3-mist.webp"
-    },
-    "round3-mist-band": {
-      "file": "round3-mist-band.webp"
-    },
     "round3-icons": {
       "file": "round3-icons.webp"
     },
     "sun-oak": {
       "file": "sun-oak.webp"
-    },
-    "meadow": {
-      "file": "meadow.webp"
     }
   },
   "terrain": {

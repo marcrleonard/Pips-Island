@@ -372,7 +372,6 @@ function drawHighlandStream(t){
   }
   ctx.restore();
 }
-const mistSprite = i => 'mist-puff-'+(1+i%4);
 // The rope bridge runs the way the path does: north-south across the gorge. Planks lie across it, ropes run
 // down both sides, and a post stands at each corner. Its walkable strip (onBridge) is exactly the drawn deck.
 function drawBridgeHighland(t){
@@ -565,15 +564,10 @@ function drawHNpc(n,t){
 
 function drawHighland(t){
   drawStoryGround('highland', HW, HH, drawHighlandStatic);
-  // Keep the sea of clouds low and let two repeating strips drift downwind.
+  // drifting sea of clouds at the base, over the baked static clouds
   ctx.save();
-  ctx.globalAlpha=0.85;
-  const drift=(t*11)%1200;
-  for (let x=600-drift; x<HW+600; x+=1200) paintStorySprite('mist-band',x,HH-77);
-  for (let i=0;i<11;i++){
-    const x=(i*331+t*12)%(HW+400)-200, y=2270+i*137%320;
-    paintStorySprite(mistSprite(i),x,y,1,0.67+(i%4)*0.16);
-  }
+  for (let i=0;i<22;i++){ const bx=(i*331 + t*12)%(HW+400)-200, by=2240+(i*137)%360, w=120+(i%4)*60;
+    ctx.fillStyle=`rgba(250,251,250,${0.5+(i%3)*0.15})`; ctx.beginPath(); ctx.ellipse(bx,by,w,w*0.34,0,0,Math.PI*2); ctx.fill(); }
   ctx.restore();
   drawHighlandStream(t);
   drawBridgeHighland(t);
@@ -601,12 +595,10 @@ function drawHighland(t){
   if (m > 0.02) {
     ctx.save();
     const R = rng(55);
-    for (let i=0;i<26;i++){
-      const x=R()*HW, y=1300+R()*1100, scale=0.65+R()*0.72;
-      ctx.globalAlpha=(0.28+R()*0.32)*m;
-      paintStorySprite(mistSprite(i),x+Math.sin(t*0.3+i)*20,y,1,scale);
-    }
-    ctx.globalAlpha=1;
+    for (let i=0;i<26;i++){ const x=R()*HW, y=1300+R()*1100, w=140+R()*220, h=w*0.26;
+      const al = (0.3+R()*0.3)*m; ctx.save(); ctx.translate(x + Math.sin(t*0.3+i)*20, y); ctx.scale(1, h/w);
+      const g = ctx.createRadialGradient(0,0,4,0,0,w); g.addColorStop(0,`rgba(234,241,239,${al})`); g.addColorStop(1,'rgba(234,241,239,0)');
+      ctx.fillStyle=g; ctx.beginPath(); ctx.arc(0,0,w,0,Math.PI*2); ctx.fill(); ctx.restore(); }
     // a soft veil over the very bottom
     const vg = ctx.createLinearGradient(0,1900,0,HH); vg.addColorStop(0,'rgba(226,236,234,0)'); vg.addColorStop(1,`rgba(226,236,234,${0.5*m})`);
     ctx.fillStyle=vg; ctx.fillRect(0,1900,HW,HH-1900);
