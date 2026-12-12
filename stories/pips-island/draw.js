@@ -10,6 +10,9 @@ function draw(){
 }
 function drawIsland(t){
   drawStoryGround('island', W, H, drawGroundStatic);
+  cached('cottage-path',house.x,house.y,[-52,-10,182,94],()=>{ doorTrack(house.x-15,house.y,165,70,-23,21); cottageStones(); });
+  cached('burrow-path',burrow.x,burrow.y,[-50,28,50,122],()=>doorTrack(burrow.x,burrow.y+43,-18,52,3,22));
+  if (S.day>=4 && cam.y<240) paintStorySprite('north-link',NORTH_PATH.x,0);
   drawBigTreeShadow();
   drawOrchardLight(t);
   if (S.day >= 2) drawPicnic(t);
@@ -20,7 +23,7 @@ function drawIsland(t){
 
   // y-sorted entities
   const ents = [];
-  trees.forEach((tr,i) => ents.push({y:tr.y, f:() => faded(tr.x, tr.y, treeBox(tr), () => cached('tree'+i, tr.x, tr.y, treeBox(tr), () => drawTree(tr), {shadow:30*tr.s, shy:4, h:(tr.kind==='pine' ? 100 : 110)*tr.s}))}));
+  trees.forEach((tr,i) => ents.push({y:tr.y, f:() => faded(tr.x, tr.y, treeBox(tr), () => cached('tree'+i, tr.x, tr.y, treeBox(tr), () => seatInGrass(tr.x,tr.y+3*tr.s,(tr.kind==='birch'?10:16)*tr.s,0,()=>drawTree(tr)), {shadow:30*tr.s, shy:4, h:(tr.kind==='pine' ? 100 : 110)*tr.s}))}));
   rocks.forEach((r,i) => ents.push({y:r.y, f:() => cached('rock'+i, r.x, r.y, [-r.s-2,-r.s*1.1,r.s+2,r.s*0.45+2], () => drawRock(r), {shadow:r.s, shy:4, h:r.s*0.8})}));
   S.bushes.forEach((b,i) => ents.push({y:b.y, f:() => cached('bush'+i+b.berry, b.x, b.y, [-34,-50,34,6], () => drawBush(b,0), {shadow:28, h:40})}));
   tuftSpots.forEach(s => ents.push({y:s.y, f:() => styled(s.x, s.y, [-40,-50,40,4], () => {
@@ -29,8 +32,8 @@ function drawIsland(t){
     if (wig===1) circ(s.x+4, s.y-36 - Math.sin(t*14)*2, 5, '#f6d55c');
   }, {shadow:20, h:30, key:'tuft:'+s.x, fps:12})}));
   ents.push({y:bigTree.y+20, f:() => faded(bigTree.x, bigTree.y+20, [-190,-270,190,50], () => cached('bigtree', bigTree.x, bigTree.y, [-190,-270,190,50], () => drawBigTree(0)))});
-  ents.push({y:house.y, f:() => { cached('house'+S.quests.berry.state, house.x, house.y, [-62,-114,64,8], () => drawHouse(0), {shadow:56, shy:4, h:110}); drawHouseFx(t); }});
-  ents.push({y:burrow.y+50, f:() => { cached('mound', burrow.x, burrow.y, [-92,-60,92,58], () => drawMound(0), {shadow:80, shy:40, h:60}); drawMoundFx(t); }});
+  ents.push({y:house.y, f:() => { cached('house'+S.quests.berry.state, house.x, house.y, [-75,-114,74,20], () => seatInGrass(house.x,house.y,58,24,()=>drawHouse(0)), {shadow:56, shy:4, h:110}); drawHouseFx(t); }});
+  ents.push({y:burrow.y+50, f:() => { cached('mound', burrow.x, burrow.y, [-94,-60,94,65], () => seatInGrass(burrow.x,burrow.y+46,73,24,()=>drawMound(0)), {shadow:80, shy:40, h:60}); drawMoundFx(t); }});
   if (!S.ending) drawNest();
   if (!S.shell.taken) ents.push({y:S.shell.y, f:() => styled(S.shell.x, S.shell.y, [-16,-40,34,6], () => drawShell(S.shell,t), {shadow:12, h:10, key:'shell', fps:8})});
   S.ducklings.forEach(d => {
@@ -96,7 +99,6 @@ function drawOverlays(t){
   const vg = ctx.createRadialGradient(innerWidth/2,innerHeight/2,Math.min(innerWidth,innerHeight)*0.45,innerWidth/2,innerHeight/2,Math.max(innerWidth,innerHeight)*0.75);
   vg.addColorStop(0,'rgba(52,67,58,0)'); vg.addColorStop(1,'rgba(52,67,58,.14)');
   ctx.fillStyle = vg; ctx.fillRect(0,0,innerWidth,innerHeight);
-  drawGuide(t);
   drawMap(t);
   drawTideGauge(t);
   if (S.trans) {

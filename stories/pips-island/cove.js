@@ -40,6 +40,7 @@ function drawNewTunnel(t){
     // daylight from the sea cave above, and a ladder up
     const L = CAVE_LADDER2;
     ell(L.x, L.y+8, 40, 16, 'rgba(255,240,190,.3)');
+    groundContact(L.x,L.y+10,22,5);
     if (!paintStorySprite('cave-ladder',L.x,L.y+10)) {
       ctx.strokeStyle='#a07c58'; ctx.lineWidth=5;
       ctx.beginPath(); ctx.moveTo(L.x-16,L.y+10); ctx.lineTo(L.x-16,L.y-60); ctx.moveTo(L.x+16,L.y+10); ctx.lineTo(L.x+16,L.y-60); ctx.stroke();
@@ -234,7 +235,7 @@ function drawTideWater(t){
 // ---------- Cove drawing ----------
 function drawPuffin(x,y,s,face,t,captain){
   const sprite = captain ? 'captain-puff' : s < 0.7 ? 'pebble' : 'adult-puffin';
-  if (paintStorySprite(sprite,x,y+Math.sin(t*2.6+x*0.01)*1.2,face||1,sprite === 'pebble' ? s/0.62 : s)) return;
+  if (paintStorySprite(sprite,x,y,face||1,sprite === 'pebble' ? s/0.62 : s)) return;
   ctx.save(); ctx.translate(x,y); ctx.scale((face||1)*s, s);
   const bob = Math.sin(t*2.6 + x*0.01)*1.2;
   ell(-4,0,5,2.5,'#f08a3c'); ell(6,0,5,2.5,'#f08a3c');
@@ -453,6 +454,7 @@ function drawCove(t){
   S.wood.forEach(w => ents.push({y:w.y, f:() => (w.state==='beach' || w.state==='float') && styled(w.x, w.y, [-30,-30,34,36], () => drawWood(w,t), w.state==='beach' ? {shadow:20, h:8} : {})}));
   ents.push({y:COVE_LADDER.y, f:() => {
     const L = COVE_LADDER;
+    groundContact(L.x,L.y+6,28,6);
     if (paintStorySprite('cove-ladder',L.x,L.y+6)) return;
     ell(L.x, L.y+6, 34, 12, 'rgba(30,24,20,.5)');
     ctx.strokeStyle='#a07c58'; ctx.lineWidth=5; ctx.beginPath(); ctx.moveTo(L.x-14,L.y+6); ctx.lineTo(L.x-14,L.y-40); ctx.moveTo(L.x+14,L.y+6); ctx.lineTo(L.x+14,L.y-40); ctx.stroke();

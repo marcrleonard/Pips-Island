@@ -225,7 +225,7 @@ function drawMole(n,t){
   const lit = S.moleLantern;
   const hop = S.hop > 0 ? -Math.abs(Math.sin(t*9))*8 : 0;
   const step = n.moving ? -Math.abs(Math.sin(n.walkT))*3 : 0;
-  ctx.save(); ctx.translate(x, y + Math.sin(t*2)*1 + hop + step);
+  ctx.save(); ctx.translate(x, y + hop + step);
   ctx.scale(n.face || 1, 1); if (n.moving) ctx.rotate(Math.sin(n.walkT)*0.06);
   const painted = paintStorySprite('digby',0,0);
   // Keep Digby's moving lantern and digging effects in the original pose space.
@@ -402,7 +402,7 @@ function drawCave(t){
   drawPoolFish(t);
 
   const ents = [];
-  STALAGS.forEach((st,i) => ents.push({y:st.y, f:() => cached('stalag'+i, st.x, st.y, [-st.r-2,-st.r*2.7,st.r+2,4], () => drawStalag(st), {ink:'#3a2c25'})}));
+  STALAGS.forEach((st,i) => ents.push({y:st.y, f:() => cached('stalag'+i, st.x, st.y, [-st.r-2,-st.r*2.7,st.r+2,4], () => { groundContact(st.x,st.y,st.r*.84,4); drawStalag(st); }, {ink:'#3a2c25'})}));
   LANTERNS.forEach((L,i) => ents.push({y:L.y, f:() => drawLantern(L,t,i)}));
   S.glowcaps.forEach(g => ents.push({y:g.y, f:() => drawGlowcap(g,t)}));
   S.crystals.forEach(c => ents.push({y:c.y, f:() => { styled(c.x, c.y, [-24,-52,24,4], () => drawCrystal(c,t), {shadow:22, key:'crystal:'+c.i, fps:20}); drawCrystalFx(c); }}));

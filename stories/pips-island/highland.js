@@ -459,7 +459,7 @@ function drawCairn(){
   }, { shadow:30, h:48, shy:12 });
 }
 function drawHPine(x,y,s,i){
-  cached('h-pine'+i, x, y, [-50*s,-104*s,50*s,6], () => drawPine(x,y,s), { shadow:26*s, shy:4, h:100*s });
+  cached('h-pine'+i, x, y, [-50*s,-112*s,50*s,10*s], () => seatInGrass(x,y+3*s,16*s,0,()=>drawPine(x,y,s)), { shadow:26*s, shy:4, h:100*s });
 }
 function drawHRock(x,y,r,i){
   cached('h-rock'+i, x, y, [-r-2,-r*1.1,r+2,r*0.5+2], () => {
@@ -704,18 +704,22 @@ function updateNorthPath(){
   if (!S.dialog && !S.northWondered) { S.northWondered = true; setTimeout(() => { if (!S.dialog) speak('pip.north.locked'); }, 350); }
 }
 // The trailhead on the island: a path that narrows as it climbs north between two grassy mounds, a signpost
-// beside it, and beyond the gap either a wall of mist (Days 1-3) or the far misty peak (Day 4 on).
+// beside it, and beyond the gap either a wall of mist (Days 1-3) or the open trail (Day 4 on).
 const NP_MOUNDS = [[-82,-20],[82,-20]];                 // offsets from NORTH_PATH
 const NP_SIGN = { dx: 52, dy: 70 };
 function drawNorthPassEffects(t){
-  const {x,y} = NORTH_PATH, open = S.day >= 4;
-  if (!open) {  // a bank of mist fills the gap until the north wind clears it
-    const R = rng(123); ctx.save();
-    for (let i=0;i<12;i++){ const cx = x - 90 + R()*180, cy = y - 70 + Math.sin(t*0.4+i)*5 + R()*36, w = 40 + R()*46;
-      const g = ctx.createRadialGradient(cx,cy,4,cx,cy,w); g.addColorStop(0,`rgba(244,248,247,${0.78+R()*0.18})`); g.addColorStop(1,'rgba(244,248,247,0)');
-      ctx.fillStyle=g; ctx.beginPath(); ctx.ellipse(cx,cy,w,w*0.6,0,0,Math.PI*2); ctx.fill(); }
-    ctx.restore();
-  }
+  if (S.day >= 4) return;
+  const {x,y} = NORTH_PATH;
+  // Use the Highlands' painted mist. Keep the front wisp below the cloud
+  // crest and clear of the sign so the route stays legible.
+  ctx.save();
+  ctx.globalAlpha = .74;
+  paintStorySprite('mist-puff-3',x-6+Math.sin(t*.23)*7,y-74,1,.77);
+  ctx.globalAlpha = .81;
+  paintStorySprite('mist-puff-4',x+3+Math.sin(t*.32+1)*5,y-57,1,.56);
+  ctx.globalAlpha = .43;
+  paintStorySprite('mist-puff-2',x+Math.sin(t*.44+2)*11,y-37,-1,.45);
+  ctx.restore();
 }
 function drawNorthSign(){
   const sx = NORTH_PATH.x + NP_SIGN.dx, sy = NORTH_PATH.y + NP_SIGN.dy;

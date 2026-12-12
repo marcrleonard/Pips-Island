@@ -77,9 +77,7 @@ scene, day, dialog and effects. `startDay2(quiet)` in `cove.js` rewrites it for 
   `mistLevel()`). Host is **Marina the sea turtle** (`marina.hint.<quest>`, closing). The dark trench is cosmetic, not a
   gate — all three quests are reachable from the start. The Day-5 ending gathers everyone over a sunlit patch of seabed
   (`startEnding` branches on `S.day===5`). Marina's voice is a **placeholder** (reuses Dorothy) — recast.
-- Way-finding: on Days 4 and 5, until Pip reaches the new place, `guideTarget()`/`drawGuide()` (in `deep.js`) float a
-  beacon over the next doorway on the route (North Path; burrow door → tunnel → dive spot), or an edge arrow when it is
-  off screen. Marc found Day 5's route unclear without it.
+- The open High Path leads offscreen from Day 4. Use the scenery, map and dialogue for navigation on Days 4 and 5. Leave out floating route markers.
 - Shapes: coasts, beaches and rock shelves are smooth outlines (`smoothPts`, `polyPath`, `insidePoly`, `offsetPoly`
   in `style.js`). The same outline is drawn and used for walking. The main island's outline is traced once from the
   old layout circles in `island-world.js` (`ISLAND`, `edgeD`).

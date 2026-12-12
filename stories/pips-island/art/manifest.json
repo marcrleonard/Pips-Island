@@ -1454,6 +1454,36 @@
         96,
         96
       ]
+    },
+    "pip-hand-lantern": {
+      "atlas": "pip-poses",
+      "rect": [
+        145,
+        347,
+        50,
+        55
+      ],
+      "draw": [
+        -7.5,
+        3,
+        15,
+        16.5
+      ]
+    },
+    "north-link": {
+      "atlas": "north-link",
+      "rect": [
+        0,
+        0,
+        1424,
+        1104
+      ],
+      "draw": [
+        -320,
+        -185,
+        640,
+        560
+      ]
     }
   },
   "atlases": {
@@ -1510,6 +1540,9 @@
     },
     "sun-oak": {
       "file": "sun-oak.webp"
+    },
+    "north-link": {
+      "file": "north-link.webp"
     }
   },
   "terrain": {

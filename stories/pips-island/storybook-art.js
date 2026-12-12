@@ -7,6 +7,7 @@ function loadStoryAtlases(){
   for (const [group, asset] of Object.entries(STORY_ART.atlases)) {
     const image = storyAtlases[group] = new Image();
     image.onload = () => {
+      loadPictures(group,image);
       poseCache.clear();
       spriteCache.clear();
     };

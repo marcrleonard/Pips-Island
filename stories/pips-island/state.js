@@ -28,7 +28,7 @@ function init(){
       { id:'duck', name:'Mama Duck', x:1450, y:790, near:false },
       { id:'hog', name:'Hazel Hedgehog', x:700, y:1050, near:false },
       { id:'crab', name:'Grandpa Crab', x:2040, y:1250, near:false },
-      { id:'mole', name:'Digby Mole', x:930, y:890, near:false, scene:'cave' },
+      { id:'mole', name:'Digby Mole', x:870, y:918, near:false, scene:'cave' },
       { id:'mouse', name:'Fern Mouse', x:1215, y:560, near:false, scene:'cave' },
     ],
     pops: [],

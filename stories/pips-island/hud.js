@@ -1,6 +1,6 @@
 // Quest pills at the top of the screen.
 // ---------- Quest HUD ----------
-const ICONS = STORY.icons;
+const ICONS = { ...STORY.icons };
 
 function renderQuests(){
   if (!S) return;

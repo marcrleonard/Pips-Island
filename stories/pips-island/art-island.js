@@ -273,15 +273,26 @@ function drawTuft(x,y,t,wig){
 }
 
 function drawOtter(P,t){
-  const bob = P.moving ? Math.abs(Math.sin(P.walk))*3 : Math.sin(t*2)*1;
   const x=P.x, y=P.y;
-  shadow(x,y+2,22);
-  const pose = S.hasLantern && S.scene === 'cave' ? 'pip-with-lantern'
-    : P.moving ? (Math.sin(P.walk) >= 0 ? 'pip-walk-a' : 'pip-walk-b')
-    : S.dialog?.lines[S.dialog.i]?.speaker === 'pip' ? 'pip-talking' : 'pip-idle-pose';
-  if (paintStorySprite(pose,x,y-bob,P.face||1)) return;
-  const sq = P.moving ? Math.sin(P.walk*2)*0.05 : Math.sin(t*2.2)*0.018;
-  ctx.save(); ctx.translate(x,y-bob); ctx.scale(P.face*(1-sq*0.6),1+sq);
+  const carrying=S.hasLantern && S.scene==='cave';
+  const stride=Math.sin(P.walk);
+  const stepping=P.moving && Math.abs(stride)>.39;
+  const pose=stepping ? (stride>=0 ? 'pip-walk-a' : 'pip-walk-b')
+    : !carrying && S.dialog?.lines[S.dialog.i]?.speaker==='pip' ? 'pip-talking' : 'pip-idle-pose';
+  // All land poses share the same sole line. Only the lantern swings.
+  if (paintStorySprite(pose,x,y,P.face||1)){
+    if (carrying){
+      const [px,py]=!stepping ? [10,-22] : stride>=0 ? [17,-22] : [16,-23];
+      ctx.save(); ctx.translate(x,y); ctx.scale(P.face||1,1); ctx.translate(px,py);
+      ctx.rotate(P.moving ? Math.sin(P.walk-.55)*.14 : 0);
+      ctx.strokeStyle='#935828'; ctx.lineWidth=1.2;
+      ctx.beginPath();ctx.ellipse(0,2,2.8,3.2,0,0,Math.PI*2);ctx.stroke();
+      paintStorySprite('pip-hand-lantern',0,0);
+      ctx.restore();
+    }
+    return;
+  }
+  ctx.save(); ctx.translate(x,y); ctx.scale(P.face,1);
   // tail
   ctx.fillStyle='#8a5a3c'; ctx.beginPath(); ctx.moveTo(-14,-8); ctx.quadraticCurveTo(-36,-4+Math.sin(t*4)*3,-34,6); ctx.quadraticCurveTo(-24,0,-10,0); ctx.fill();
   // feet
@@ -512,4 +523,69 @@ function drawOrchardLight(t){
   ctx.globalAlpha=.52+.10*Math.sin(t*.87);
   ctx.drawImage(orchardLight,bigTree.x-250+7*Math.sin(t*.55),bigTree.y-89+3*Math.sin(t*.82));
   ctx.restore();
+}
+
+// Footprints are baked into the prop's cached image, under the painting.
+// A thin rim of grass crosses the silhouette at the soil line.
+function groundContact(x,y,rx,ry,opacity=.44){
+  ctx.save();
+  ctx.globalAlpha *= opacity;
+  ctx.drawImage(AO_BLOB,x-rx*1.3,y-ry*1.5,rx*2.6,ry*3);
+  ctx.restore();
+}
+function seatInGrass(x,y,r,opening,paint){
+  const R=rng(Math.round(x*73+y*5));
+  const depth=Math.min(11,4+r*.13);
+  groundContact(x,y-2,r*1.15,depth*1.45,.19);
+  groundContact(x,y-1,r,depth,.42);
+  paint();
+  ctx.save();
+  ctx.lineCap='round';
+  for(let i=0;i<Math.round(r*.6+8);i++){
+    const dx=(R()*2-1)*r*1.12;
+    if(Math.abs(dx)<opening) continue;
+    const bx=x+dx, by=y+2+R()*3-4*(dx/r)**2;
+    const h=(2+R()*6)*(Math.abs(dx)>r*.6?1.2:.68);
+    ctx.strokeStyle=['#697038','#929339','#b1ae4d','#d1bb62','#6c773a'][i%5];
+    ctx.lineWidth=.65+R()*.85;
+    ctx.globalAlpha=.58+R()*.34;
+    ctx.beginPath(); ctx.moveTo(bx,by);
+    ctx.quadraticCurveTo(bx+.6,by-h*.65,bx+R()*6-1.5,by-h);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+// A tapered worn track connects the painted threshold to the main trail.
+function doorTrack(x,y,dx,dy,bend,width){
+  const R=rng(679);
+  ctx.save();
+  for(let i=0;i<70;i++){
+    const t=i/69, u=1-t, cx=x+dx*t+bend*4*t*u, cy=y+dy*t;
+    const w=width*(.88+.12*Math.cos(t*7));
+    ctx.globalAlpha=.22*(1-t**5);
+    ctx.fillStyle=i%2?'#eac483':'#b68b56';
+    ctx.beginPath();ctx.ellipse(cx+R()*5-2,cy,w,6,0,0,Math.PI*2);ctx.fill();
+    ctx.globalAlpha=.46;
+    ctx.fillStyle=i%3?'#f4d9a1':'#85623e';
+    ctx.beginPath();ctx.ellipse(cx+(R()-.5)*w*2,cy,1+R()*2,.45+R(),-.3,0,Math.PI*2);ctx.fill();
+  }
+  ctx.restore();
+}
+
+function cottageStones(){
+  const R=rng(39);
+  for(const [dx,dy,w] of [[-13,9,13],[2,21,11],[19,32,12],[42,40,9],[64,50,8],[90,56,7]]){
+    const x=house.x+dx,y=house.y+dy;
+    groundContact(x+1,y+1,w+1,5,.32);
+    const rim=[];
+    for(let j=0;j<10;j++){
+      const a=j*Math.PI/5;
+      rim.push([x+Math.cos(a)*w*(.82+R()*.22),y+Math.sin(a)*5*(.72+R()*.35)]);
+    }
+    ctx.fillStyle='#92734e'; polyPath(rim,0,1.8);ctx.fill();
+    ctx.fillStyle=dx%2?'#d5b381':'#cfa875';polyPath(rim);ctx.fill();
+    ctx.strokeStyle='#efd2a2';ctx.lineWidth=1.2;
+    ctx.beginPath();ctx.moveTo(...rim[6]);ctx.lineTo(...rim[7]);ctx.lineTo(...rim[8]);ctx.stroke();
+  }
 }

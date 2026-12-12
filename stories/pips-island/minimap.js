@@ -19,6 +19,11 @@ function drawMap(t){
   const c = (x,y,r,f) => { mctx.beginPath(); mctx.arc(x,y,r,0,Math.PI*2); mctx.fillStyle=f; mctx.fill(); };
   const poly = (pts, f) => { mctx.beginPath(); pts.forEach(([x,y],i) => i ? mctx.lineTo(x,y) : mctx.moveTo(x,y)); mctx.closePath(); mctx.fillStyle = f; mctx.fill(); };
   poly(offsetPoly(ISLAND, 46), C.sand); poly(ISLAND, C.grass);
+  if (S.day>=4){
+    const x=NORTH_PATH.x;
+    poly([[x-150,0],[x+150,0],[x+240,200],[x-240,200]],C.grass);
+    mctx.fillStyle='#e3d3a6'; mctx.fillRect(x-16,0,32,330);
+  }
   mctx.beginPath(); mctx.ellipse(pond.x,pond.y,pond.r,pond.r*0.6,0,0,Math.PI*2); mctx.fillStyle=C.pond; mctx.fill();
   mctx.strokeStyle='#e3d3a6'; mctx.lineWidth=34; mctx.lineCap='round';
   for (const [a,cc,b] of PATHS){ mctx.beginPath(); mctx.moveTo(a[0],a[1]); mctx.quadraticCurveTo(cc[0],cc[1],b[0],b[1]); mctx.stroke(); }

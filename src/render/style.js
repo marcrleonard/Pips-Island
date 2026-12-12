@@ -216,7 +216,7 @@ function behind(x, y, box){
   return P.y < y - 6 && P.y - 50 > y + T && P.x > x + L + 6 && P.x < x + Rr - 6;
 }
 function faded(x, y, box, draw){ const f = behind(x,y,box); if (f) ctx.globalAlpha = 0.5; draw(); ctx.globalAlpha = 1; }
-const treeBox = tr => { const s = tr.s; return tr.kind==='pine' ? [-50*s,-104*s,50*s,6] : tr.kind==='birch' ? [-40*s,-112*s,40*s,6] : [-50*s,-108*s,50*s,6]; };
+const treeBox = tr => { const s = tr.s; return tr.kind==='pine' ? [-50*s,-112*s,50*s,10*s] : tr.kind==='birch' ? [-40*s,-112*s,40*s,10*s] : [-53*s,-108*s,53*s,10*s]; };
 const NPC_STYLE = {
   duck:  { box:[-32,-44,32,4], shadow:18, h:34 },
   hog:   { box:[-36,-44,36,4], shadow:24, h:34 },
@@ -236,8 +236,13 @@ function drawNpcStyled(n, t, stool){
   const walk = n.moving && n.id !== 'mole' ? () => { ctx.save(); ctx.translate(0, -Math.abs(Math.sin(n.walkT))*3); fn(); ctx.restore(); } : fn;
   styled(n.x, n.y, st.box, walk, { ...st, key:'npc:'+n.id+(stool?':s':''), fps:12 });
 }
-const drawPipStyled = t => { const k = swimDepth(S.player.x, S.player.y);
-  return k > 0.03 ? drawPipSwim(t, k) : styled(S.player.x, S.player.y, [-44,-70,44,8], () => drawOtter(S.player,t), { shadow:22, h:62, key:'pip', fps:24 }); };
+function drawPipStyled(t){
+  const p=S.player, k=swimDepth(p.x,p.y);
+  if(k>.03) return drawPipSwim(t,k);
+  const stepping=p.moving && Math.abs(Math.sin(p.walk))>.39;
+  groundContact(p.x+(stepping?-9:1)*p.face,p.y+4,stepping?8:12,3,.49);
+  styled(p.x,p.y,[-44,-70,44,8],()=>drawOtter(p,t),{shadow:18,shy:4,h:58,key:'pip',fps:24});
+}
 // Wading and swimming: a waterline crosses Pip and climbs his body as the water gets deeper (k: 0 dry, 1 swimming).
 // Below the line he shows faintly through the water.
 function drawPipSwim(t, k){

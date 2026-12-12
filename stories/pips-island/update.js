@@ -35,7 +35,8 @@ function update(dt){
     }
     if (!moved && P.goal) { if (!P.repathed) { const g = P.goal; setGoal(g.x, g.y); P.repathed = true; } else clearGoal(); }
     if (Math.abs(vx) > 0.15) P.face = vx>0?1:-1;
-    P.walk += dt*12;
+    P.moving = moved;
+    if (moved) P.walk += dt*12;
     const last = S.trail[S.trail.length-1];
     if (!last || d2(last.x,last.y,P.x,P.y) > 3) { S.trail.push({x:P.x,y:P.y,f:P.face}); if (S.trail.length>220) S.trail.shift(); }
   }
@@ -123,7 +124,7 @@ function update(dt){
   const showing = !!S.show && S.show.t < 5.0;
   const fitZ = Math.min(innerWidth/(CW*0.95), (innerHeight-90)/(CH*0.95));
   // the climb is framed tighter so there's less in the frame and it feels like a path, not a map
-  const sceneZoom = S.scene==='highland' ? 1.5 : 1;
+  const sceneZoom = S.scene==='highland' ? 1.2 : 1;
   const zT = (showing ? Math.min(cam.baseZ, fitZ) : cam.baseZ) * sceneZoom;
   if (Math.abs(cam.z - zT) > 0.0005) { cam.z += (zT - cam.z)*Math.min(1, dt*2.4); cam.vw = innerWidth/cam.z; cam.vh = innerHeight/cam.z; }
   // When a dialog is open, frame Pip in the space between the top HUD and the dialog card.
@@ -132,7 +133,8 @@ function update(dt){
   const freeH = Math.max(120, innerHeight - topPad - botPad);
   const screenY = S.dialog ? topPad + freeH*0.62 : innerHeight*0.55;
   let tx = Math.max(0, Math.min(SW - cam.vw, P.x - cam.vw/2));
-  let ty = Math.max(-topPad/cam.z, Math.min(SH - cam.vh + botPad/cam.z, P.y - screenY/cam.z));
+  const topLimit = S.scene==='island' && S.day>=4 ? 0 : -topPad/cam.z;
+  let ty = Math.max(topLimit, Math.min(SH - cam.vh + botPad/cam.z, P.y - screenY/cam.z));
   if (cam.vw > SW) tx = (SW-cam.vw)/2;
   if (cam.vh > SH && !S.dialog) ty = (SH-cam.vh)/2;
   if (showing) { tx = CW/2 - cam.vw/2; ty = CH/2 + 30 - cam.vh/2; }

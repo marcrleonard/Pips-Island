@@ -95,7 +95,7 @@ function talkDay3(npc){
     const h = q.hide;
     if (h.state==='done') return speak('pebble.after'), true;
     if (h.state==='new') return speak('pebble.ask', () => { h.state='active'; h.found = 0; hidePebble(npc, 0); }), true;
-    // he's hiding and Pip just walked up to him: found!
+    // Pip reached Pebble's hiding spot.
     h.found++; chime([784,988,1175,1568],0.08); pop(npc.x, npc.y-50, 'Found me!'); renderQuests();
     if (h.found >= 3) { npc.x = 1250; npc.y = 470; npc.hiding = null; return speak(['pebble.found.3', goTell('pebble')], () => { h.state='done'; chime([523,659,784,1046],0.12); }), true; }
     npc.hiding = null;
@@ -148,7 +148,7 @@ function drawBurrow(x,y){
   ctx.fillStyle = '#3a2e28'; ctx.beginPath(); ctx.moveTo(x-16, y); ctx.quadraticCurveTo(x-16, y-24, x, y-24); ctx.quadraticCurveTo(x+16, y-24, x+16, y); ctx.closePath(); ctx.fill();
   ctx.fillStyle = '#c9b48e'; ctx.beginPath(); ctx.ellipse(x, y+3, 20, 5, 0, 0, Math.PI*2); ctx.fill();
 }
-function drawThrift(x,y,s){
+function drawIsleThrift(x,y,s){
   if (paintStorySprite('sea-thrift',x,y,1,s)) return;
   const R = rng(Math.round(x*7+y));
   ctx.fillStyle = '#6f9e55'; ctx.beginPath(); ctx.ellipse(x, y, 30*s, 12*s, 0, Math.PI, 0); ctx.fill();
@@ -199,18 +199,40 @@ function drawNanaHome(){
   circ(x+44, y-15, 4, '#f2a3c4'); circ(x+50, y-17, 4, '#f6d55c');
 }
 // thrift and the near side of a rock are drawn over Pebble when he hides there
-function drawThriftLive(x,y,s){ cached('thrift'+x+','+y, x, y, [-40*s,-40*s,40*s,8], () => drawThrift(x,y,s)); }
+function drawThriftLive(x,y,s){ cached('thrift'+x+','+y, x, y, [-40*s,-40*s,40*s,8], () => { groundContact(x,y,19*s,4*s,.31); drawIsleThrift(x,y,s); }); }
 function drawPebble(n, t){
   const h = n.hiding;
   if (!h) return drawPuffin(n.x, n.y, 0.62, Math.sin(t*0.7) > 0 ? 1 : -1, t, false);
-  // hiding: only a wiggling bit of him shows
-  const wig = (t % 4.5) < 0.35 ? Math.sin(t*20)*1.5 : 0;
-  if (h==='thrift') { ell(n.x+14+wig, n.y+2, 5, 2.5, '#f08a3c'); ell(n.x+22+wig, n.y+2, 5, 2.5, '#f08a3c'); }
-  else if (h==='rock') { ctx.fillStyle = '#2e3138'; ctx.beginPath(); ctx.moveTo(n.x+4, n.y-14); ctx.lineTo(n.x+18+wig, n.y-22); ctx.lineTo(n.x+14, n.y-8); ctx.closePath(); ctx.fill(); }
-  else { circ(n.x-5, n.y-10, 3, '#fbf8ef'); circ(n.x+5, n.y-10, 3, '#fbf8ef'); circ(n.x-5+wig*0.4, n.y-10, 1.4, '#2e3138'); circ(n.x+5+wig*0.4, n.y-10, 1.4, '#2e3138'); }
+  if (h==='burrow'){
+    const wig = (t % 4.5) < 0.35 ? Math.sin(t*20)*1.5 : 0;
+    circ(n.x-5,n.y-10,3,'#fbf8ef'); circ(n.x+5,n.y-10,3,'#fbf8ef');
+    circ(n.x-5+wig*.4,n.y-10,1.4,'#2e3138'); circ(n.x+5+wig*.4,n.y-10,1.4,'#2e3138');
+    return;
+  }
+  // Show a cheek and beak at rest. Lean out twice in each peek.
+  const flowers=h==='thrift', phase=(t%2.8)/2.8;
+  const peek=Math.sin(Math.PI*phase)**4;
+  const tilt=Math.sin(phase*4*Math.PI)*peek;
+  const x=n.x+(flowers?21:1)+peek*6, y=n.y-(flowers?32:17)-peek*8;
+  ctx.save();
+  ctx.translate(x,y);
+  ctx.rotate(.13+.14*tilt);
+  // The bank of flowers draws over her body. At the rock, clip below the cheek.
+  ctx.beginPath();ctx.ellipse(0,-2,17,13,0,0,Math.PI*2);ctx.clip();
+  paintStorySprite('pebble',0,22,1,1.33);
+  ctx.restore();
+  if (peek>.33){
+    ctx.save();ctx.globalAlpha*=peek;
+    ctx.lineCap='round';ctx.lineWidth=2.4;ctx.strokeStyle='#fff4c3';
+    for (const a of [-1.7,-1.15,-.62]){
+      ctx.beginPath();ctx.moveTo(x+19*Math.cos(a),y+19*Math.sin(a));
+      ctx.lineTo(x+25*Math.cos(a),y+25*Math.sin(a));ctx.stroke();
+    }
+    ctx.restore();
+  }
 }
 function drawNana(n, t){
-  if (!paintStorySprite('nana-puff',n.x,n.y+Math.sin(t*1.6)*1.2,n.face||-1)) {
+  if (!paintStorySprite('nana-puff',n.x,n.y,n.face||-1)) {
     drawPuffin(n.x, n.y, 1.05, -1, t*0.6, false);
     // a knitted shawl and little glasses
     ctx.save(); ctx.translate(n.x, n.y); ctx.scale(-1.05, 1.05);
@@ -245,15 +267,30 @@ function drawEel(e, t){
   if (air) drawEelBody(air.x, air.y, air.ang);   // a silver eel leaps out in an arc and dives back in
   else sparkle(e.x + 10, e.y - 12, t + e.ph);
 }
+// Short, broken crests just beyond the painted sand. Leave the dock clear.
+function drawIsleSurf(t){
+  ctx.save();
+  ctx.lineJoin='round'; ctx.lineCap='round';
+  const reach=12+Math.sin(t*1.2)*3;
+  for (const [width,a] of [[reach*3,.14],[reach*1.7,.24],[reach,.38]]){
+    ctx.strokeStyle='rgba(231,252,242,'+a+')';
+    ctx.lineWidth=width; polyPath(ISLE_LAND); ctx.stroke();
+  }
+  ctx.setLineDash([12,6,3,9,32,16,5,4,8,32]);
+  ctx.lineDashOffset=-t*5;
+  ctx.strokeStyle='rgba(253,255,243,.69)';
+  ctx.lineWidth=2.2; polyPath(offsetPoly(ISLE_LAND,reach*.66)); ctx.stroke();
+  ctx.restore();
+}
 function drawIsle(t){
   drawStoryGround('isle-back', IW, IH, drawIsleSea);
   ctx.strokeStyle = 'rgba(255,255,255,.25)'; ctx.lineWidth = 3; ctx.lineCap='round';
   for (let i=0;i<50;i++){ const x=(i*397)%IW, y=(i*233)%IH, o=Math.sin(t*0.8+i)*10; if (insidePoly(ISLE_LAND, x, y)) continue; ctx.beginPath(); ctx.moveTo(x+o,y); ctx.quadraticCurveTo(x+o+14,y-6,x+o+28,y); ctx.stroke(); }
-  ctx.lineJoin = 'round'; ctx.strokeStyle = C.foam; ctx.lineWidth = 34 + Math.sin(t*1.2)*6; polyPath(ISLE_LAND); ctx.stroke();
+  drawIsleSurf(t);
   drawStoryGround('isle-top', IW, IH, drawIsleTop, {transparent:true});
-  BURROWS.forEach(([x,y],i) => cached('isle-burrow:'+i,x,y,[-34,-29,34,10],() => drawBurrow(x,y)));
-  cached('nana-cottage',NANA_DOOR.x,NANA_DOOR.y,[-74,-70,74,14],drawNanaHome);
-  cached('isle-lighthouse',LIGHTHOUSE.x,LIGHTHOUSE.y,[-40,-145,40,21],() => drawLighthouse(null));
+  BURROWS.forEach(([x,y],i) => cached('isle-burrow:'+i,x,y,[-44,-33,44,18],() => seatInGrass(x,y+5,29,10,()=>drawBurrow(x,y)),{shadow:22,shy:4,h:25}));
+  cached('nana-cottage',NANA_DOOR.x,NANA_DOOR.y,[-74,-74,74,66],()=>{ doorTrack(NANA_DOOR.x+9,NANA_DOOR.y+5,-39,38,1,13); seatInGrass(NANA_DOOR.x,NANA_DOOR.y+5,41,16,drawNanaHome); },{shadow:35,shy:4,h:50});
+  cached('isle-lighthouse',LIGHTHOUSE.x,LIGHTHOUSE.y,[-40,-145,40,21],() => { groundContact(LIGHTHOUSE.x,LIGHTHOUSE.y+4,31,8); drawLighthouse(null); },{shadow:26,h:80});
   S.eels.forEach(e => drawEel(e, t));
   if (S.boatAt==='isle') drawBoatAt(BOAT_ISLE.bx, BOAT_ISLE.by, t);
 
@@ -264,8 +301,8 @@ function drawIsle(t){
     drawPuffin(d.x, d.y - (d.flap > 0 ? Math.abs(Math.sin(d.flap*8))*8 : 0), 0.85, d.f, t + d.i, false);
     if (fl) { ctx.fillStyle = '#2e3138'; ctx.beginPath(); ctx.ellipse(d.x - 6*d.f, d.y - 30, 4, 12, fl*d.f, 0, Math.PI*2); ctx.fill(); }
   }, { shadow:12, h:40, key:'deco-puffin:'+d.i, fps:12 })}));
-  S.npcs.forEach(n => { if (n.scene==='isle') ents.push({y:n.y + (n.hiding==='thrift' ? -1 : 0), f:() => {
-    if (n.id==='pebble') return styled(n.x, n.y, [-30,-44,34,8], () => drawPebble(n,t), n.hiding ? { key:'pebble', fps:15 } : { shadow:10, h:30, key:'pebble', fps:12 });
+  S.npcs.forEach(n => { if (n.scene==='isle') ents.push({y:n.y + (n.hiding==='thrift' ? -8 : 0), f:() => {
+    if (n.id==='pebble') return styled(n.x, n.y, [-32,-69,52,10], () => drawPebble(n,t), n.hiding ? { key:'pebble', fps:15 } : { shadow:10, h:30, key:'pebble', fps:12 });
     if (n.id==='nana') return styled(n.x, n.y, [-34,-64,34,8], () => drawNana(n,t), { shadow:16, h:52, key:'nana', fps:12 });
     drawNpcStyled(n, t, false);
   }}); });

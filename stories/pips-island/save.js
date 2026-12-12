@@ -78,6 +78,8 @@ function restoreSave(d){
   (w.anems || []).forEach((on, i) => { if (S.anems && S.anems[i]) S.anems[i].lit = on; });
   for (const n of S.npcs) {
     const s = p.npcs[n.id]; if (!s) continue;
+    // Older saves placed Digby against the eastern wall.
+    if (n.id==='mole' && s.scene==='cave' && s.x===930 && s.y===890 && !s.digging) continue;
     n.x = s.x; n.y = s.y; n.scene = s.scene; n.digging = s.digging; if ('hiding' in s) n.hiding = s.hiding;
   }
   S.scene = p.scene; P.x = p.player.x; P.y = p.player.y; P.face = p.player.face;

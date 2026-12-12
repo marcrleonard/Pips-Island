@@ -47,6 +47,7 @@ body {
 @media (max-width: 560px) { .quest .label { display: none; } .quest { padding-right: 10px; } }
 .quest.done { background: #e4f1d3; }
 .quest .dot { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--sand); }
+.quest .dot img { width: 22px; height: 22px; }
 .quest.done .dot { background: var(--meadow); }
 .quest .n { font-variant-numeric: tabular-nums; }
 .voice {
@@ -83,7 +84,7 @@ body {
   flex: none; width: 84px; height: 84px; border-radius: 20px; background: var(--sand);
   display: grid; place-items: center; position: relative; animation: pop .35s ease-out;
 }
-.dialog .item svg { width: 64px; height: 64px; }
+.dialog .item svg, .dialog .item img { width: 64px; height: 64px; }
 .dialog .item .count {
   position: absolute; right: -6px; bottom: -6px; min-width: 30px; height: 30px; padding: 0 6px; border-radius: 999px;
   background: var(--moss); color: var(--paper); font: 800 17px/30px var(--display); text-align: center;
@@ -99,7 +100,7 @@ body {
 .dialog.last .arrow .check { display: inline; }
 .dialog.last .arrow { animation: none; }
 @keyframes nudge { 50% { transform: translateX(4px); } }
-@media (max-width: 420px) { .dialog .item { width: 64px; height: 64px; border-radius: 16px; } .dialog .item svg { width: 48px; height: 48px; } .dialog { gap: 12px; } }
+@media (max-width: 420px) { .dialog .item { width: 64px; height: 64px; border-radius: 16px; } .dialog .item svg, .dialog .item img { width: 48px; height: 48px; } .dialog { gap: 12px; } }
 @media (prefers-reduced-motion: reduce) { .dialog .arrow, .dialog .item { animation: none; } }
 
 .card {

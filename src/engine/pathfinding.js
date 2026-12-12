@@ -79,6 +79,10 @@ function findPath(scene, sx, sy, tx, ty){
   return out;
 }
 function setGoal(x, y){
+  // A tap up the exposed trail should enter through the gap between the rocks.
+  if (S.scene==='island' && S.day>=4 && y<NORTH_PATH.y && Math.abs(x-NORTH_PATH.x)<60){
+    x=NORTH_PATH.x; y=NORTH_PATH.y;
+  }
   const P = S.player;
   const path = S.scene==='cove' ? findCovePath(P.x,P.y,x,y) : findPath(S.scene,P.x,P.y,x,y);
   P.repathed = false;

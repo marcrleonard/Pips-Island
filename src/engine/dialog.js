@@ -3,14 +3,17 @@
 const dlg = document.getElementById('dialog'), whoEl = document.getElementById('who'), lineEl = document.getElementById('line');
 const itemEl = document.getElementById('item'), moreText = document.getElementById('moreText');
 let shownItem = null;
+function renderMessageItem(item){
+  itemEl.hidden = !item;
+  if (item) itemEl.innerHTML = ITEM_ART[item.k] + (item.n ? '<span class="count">×'+item.n+'</span>' : '');
+}
 function showLine(){
   const D = S.dialog, L = D.lines[D.i];
   lineEl.textContent = L.text;
   const key = L.item ? L.item.k + ':' + (L.item.n||'') : null;
   if (key !== shownItem) {
     shownItem = key;
-    itemEl.hidden = !L.item;
-    if (L.item) itemEl.innerHTML = ITEM_ART[L.item.k] + (L.item.n ? `<span class="count">×${L.item.n}</span>` : '');
+    renderMessageItem(L.item);
   }
   const last = D.i === D.lines.length - 1;
   dlg.classList.toggle('last', last);
