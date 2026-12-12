@@ -24,7 +24,7 @@ function init(){
     bushes: [[550,800],[920,520],[1030,1130],[1330,1260],[1800,1500],[620,1460]].map(([x,y]) => ({x,y,berry:true})),
     shell: { x:300, y:720, taken:false },
     npcs: [
-      { id:'owl', name:'Bramble the Owl', x:bigTree.x+4, y:bigTree.y-78, near:false, perch:true },
+      { id:'owl', name:'Bramble the Owl', x:bigTree.x+112, y:bigTree.y-100, talkAt:{x:bigTree.x+4,y:bigTree.y,r:78}, near:false, perch:true },
       { id:'duck', name:'Mama Duck', x:1450, y:790, near:false },
       { id:'hog', name:'Hazel Hedgehog', x:700, y:1050, near:false },
       { id:'crab', name:'Grandpa Crab', x:2040, y:1250, near:false },

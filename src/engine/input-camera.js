@@ -12,7 +12,19 @@ cvs.addEventListener('pointerdown', e => {
   if (S.dialog) { advance(); return; }
   if (S.ending) return;
   dragging = true; const p = toWorld(e);
-  for (const n of S.npcs) if (n.scene===S.scene && d2(p.x,p.y,n.x,n.y) < 50) { n.near = false; n.tapped = true; }
+  for (const n of S.npcs) {
+    if (n.scene !== S.scene) continue;
+    // The branch and its hint bubble sit well away from the walkable trunk.
+    const perch = n.perch && n.talkAt;
+    if (d2(p.x,p.y,n.x,n.y - (perch ? 25 : 0)) >= 50) continue;
+    n.near = false;
+    n.tapped = true;
+    if (perch) {
+      p.x = n.talkAt.x;
+      p.y = n.talkAt.y + 55;
+      break;
+    }
+  }
   setGoal(p.x, p.y); lastRepath = performance.now();
 });
 let lastRepath = 0;

@@ -11,6 +11,7 @@ function draw(){
 function drawIsland(t){
   drawStoryGround('island', W, H, drawGroundStatic);
   drawBigTreeShadow();
+  drawOrchardLight(t);
   if (S.day >= 2) drawPicnic(t);
   drawGroundLive(t);
 
@@ -19,6 +20,7 @@ function drawIsland(t){
 
   // y-sorted entities
   const ents = [];
+  addMeadowPlants(ents,t);
   trees.forEach((tr,i) => ents.push({y:tr.y, f:() => faded(tr.x, tr.y, treeBox(tr), () => cached('tree'+i, tr.x, tr.y, treeBox(tr), () => drawTree(tr), {shadow:30*tr.s, shy:4, h:(tr.kind==='pine' ? 100 : 110)*tr.s}))}));
   rocks.forEach((r,i) => ents.push({y:r.y, f:() => cached('rock'+i, r.x, r.y, [-r.s-2,-r.s*1.1,r.s+2,r.s*0.45+2], () => drawRock(r), {shadow:r.s, shy:4, h:r.s*0.8})}));
   S.bushes.forEach((b,i) => ents.push({y:b.y, f:() => cached('bush'+i+b.berry, b.x, b.y, [-34,-50,34,6], () => drawBush(b,0), {shadow:28, h:40})}));
@@ -27,7 +29,7 @@ function drawIsland(t){
     drawTuft(s.x,s.y,t,wig);
     if (wig===1) circ(s.x+4, s.y-36 - Math.sin(t*14)*2, 5, '#f6d55c');
   }, {shadow:20, h:30, key:'tuft:'+s.x, fps:12})}));
-  ents.push({y:bigTree.y+20, f:() => faded(bigTree.x, bigTree.y+20, [-122,-222,122,30], () => cached('bigtree', bigTree.x, bigTree.y, [-122,-222,122,30], () => drawBigTree(0)))});
+  ents.push({y:bigTree.y+20, f:() => faded(bigTree.x, bigTree.y+20, [-190,-270,190,50], () => cached('bigtree', bigTree.x, bigTree.y, [-190,-270,190,50], () => drawBigTree(0)))});
   ents.push({y:house.y, f:() => { cached('house'+S.quests.berry.state, house.x, house.y, [-62,-114,64,8], () => drawHouse(0), {shadow:56, shy:4, h:110}); drawHouseFx(t); }});
   ents.push({y:burrow.y+50, f:() => { cached('mound', burrow.x, burrow.y, [-92,-60,92,58], () => drawMound(0), {shadow:80, shy:40, h:60}); drawMoundFx(t); }});
   if (!S.ending) drawNest();

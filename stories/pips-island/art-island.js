@@ -491,3 +491,55 @@ function npcMarker(n){
   if (n.id==='crab') return q.shell.state==='new' ? 'new' : (q.shell.state==='active' && q.shell.have ? 'ready' : null);
 }
 
+
+// Grounded clumps along the verge. Leave openings for the nest and berry bushes.
+const meadowBeds = [
+  [695,1275,0,2.45],[788,1290,1,1.7],[897,1260,2,.88],
+  [1580,1280,0,2.7],[1470,1295,1,1.65],[1640,1240,2,.95],
+  [635,1008,1,.65],[550,1020,0,.84],[760,942,2,.56],
+  [1040,877,1,.68],[1315,864,2,.62],[1003,828,2,.49],
+  [1317,689,0,.93],[1357,725,2,.55],[1556,716,1,.8],[1596,672,0,.97],
+  [1634,649,2,.72],[1510,545,2,.65],[1235,602,1,.62],
+  [870,1107,1,.64],[912,1110,2,.49],[1210,1165,2,.52],
+  [470,898,0,1.28],[510,914,1,.84],[693,637,2,.78],[730,653,1,.59],
+  [890,467,0,1.35],[937,480,2,.8],[1334,410,1,.86],
+  [1729,553,0,1.24],[1770,560,1,.7],[1915,635,2,.92],
+  [1830,1110,1,.97],[1879,1124,2,.64],[1710,1450,0,1.56],
+  [745,1510,2,1.03],[705,1505,1,.8],[1120,1554,0,1.3]
+];
+function addMeadowPlants(ents,t){
+  for (const [x,y,type,s] of meadowBeds){
+    if(x<cam.x-55*s || x>cam.x+cam.vw+55*s || y<cam.y || y>cam.y+cam.vh+65*s) continue;
+    ents.push({y,f:()=>{
+      const p=S.player;
+      const distance=Math.hypot(p.x-x,(p.y-y+18*s)*1.25);
+      const bend=Math.max(0,1-distance/(48*s+20));
+      ctx.save();
+      ctx.globalAlpha=1-.8*bend;
+      paintStorySprite('flora-'+type,x,y,x%2?1:-1,s,.025*Math.sin(t*1.7+x*.03)+.13*bend);
+      ctx.restore();
+    }});
+  }
+}
+
+// A single cached patch of broken light drifts slowly under the canopy.
+let orchardLight;
+function drawOrchardLight(t){
+  if(!orchardLight){
+    orchardLight=document.createElement('canvas');
+    orchardLight.width=560; orchardLight.height=250;
+    const g=orchardLight.getContext('2d'), random=rng(158);
+    for(let i=0;i<58;i++){
+      const a=random()*Math.PI*2,r=Math.sqrt(random());
+      const x=280+235*Math.cos(a)*r,y=125+102*Math.sin(a)*r;
+      for(let j=0;j<6;j++){
+        g.fillStyle=j<4?'rgba(23,66,66,.11)':'rgba(255,239,153,.29)';
+        g.beginPath();g.ellipse(x+random()*48-24,y+random()*24-12,5+random()*17,2+random()*5,-.32,0,Math.PI*2);g.fill();
+      }
+    }
+  }
+  ctx.save();
+  ctx.globalAlpha=.76+.15*Math.sin(t*.87);
+  ctx.drawImage(orchardLight,bigTree.x-250+7*Math.sin(t*.55),bigTree.y-89+3*Math.sin(t*.82));
+  ctx.restore();
+}
