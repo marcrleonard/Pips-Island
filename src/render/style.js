@@ -227,7 +227,7 @@ const NPC_STYLE = {
   duck:  { box:[-32,-44,32,4], shadow:18, h:34 },
   hog:   { box:[-36,-44,36,4], shadow:24, h:34 },
   crab:  { box:[-36,-46,36,8], shadow:26, h:30 },
-  mole:  { box:[-36,-82,48,6], shadow:24, h:44 },
+  mole:  { box:[-48,-64,48,6], shadow:24, h:44 },
   seal:  { box:[-46,-40,44,6], shadow:24, h:8 },
   puffin:{ box:[-30,-62,30,6], shadow:16, h:50 },
   mouse: { box:[-28,-50,28,6], shadow:16, h:40 },

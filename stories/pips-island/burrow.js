@@ -178,7 +178,12 @@ function startLightShow(n){
 function updateShow(dt){
   const sh = S.show; if (!sh) return;
   sh.t += dt;
-  if (sh.t > 1.0 && !S.moleLantern) { S.moleLantern = true; chime([392,523],0.2); burst(sh.n.x-24, sh.n.y-56, '255,224,138', 18); }
+  if (sh.t > 1.0 && !S.moleLantern) {
+    S.moleLantern = true;
+    chime([392,523],0.2);
+    const lamp = digbyLight(sh.n);
+    burst(lamp.x, lamp.y, '255,224,138', 18);
+  }
   while (sh.next < sh.order.length && sh.t > 1.6 + sh.next*0.34) {
     const i = sh.order[sh.next], L = LANTERNS[i];
     S.litOn[i] = true; chime([SHOW_NOTES[sh.next % SHOW_NOTES.length]], 0.25); burst(L.x+9, L.y-24, '255,206,120', 20);
@@ -237,18 +242,24 @@ function drawMound(t){
 function drawMoundStones(){ const {x,y} = burrow; [[0,72],[-10,94],[6,114]].forEach(([dx,dy]) => { ell(x+dx+1,y+dy+2,12,6,'rgba(52,67,58,.14)'); ell(x+dx,y+dy,12,6,'#cfcdc0'); ell(x+dx-3,y+dy-2,6,2.5,'#e2e0d6'); }); }
 function drawMoundFx(t){ const {x,y} = burrow; const glow = 0.6 + Math.sin(t*3)*0.15; circ(x+40,y+24,16,`rgba(255,224,138,${glow*0.35})`); }
 
+// Mirror the painted cave lantern behind Digby, with its hook facing out.
+// The lower end of the staff disappears behind his coat, above the stone base.
+const DIGBY_STAFF = { x:-14, y:7, scale:1.24 };
+function digbyLight(n){
+  const {x,y,scale} = DIGBY_STAFF;
+  return {x:n.x+(n.face || 1)*(x-16*scale), y:n.y+y-30*scale};
+}
 function drawMole(n,t){
   const {x,y} = n; shadow(x,y+2,24);
-  const lit = S.moleLantern;
   ctx.save(); ctx.translate(x, y);
   ctx.scale(n.face || 1, 1);
+  ctx.save();
+  ctx.beginPath(); ctx.rect(-48,-64,56,58); ctx.clip();
+  const staff = DIGBY_STAFF;
+  paintStorySprite(S.moleLantern ? 'trail-lantern' : 'trail-lantern-unlit',
+    staff.x, staff.y, -1, staff.scale);
+  ctx.restore();
   const painted = paintStorySprite('digby',0,0);
-  // Keep Digby's moving lantern and digging effects in the original pose space.
-  // lantern pole
-  ctx.strokeStyle='#8c6a4d'; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(-18,-4); ctx.lineTo(-24,-56); ctx.stroke();
-  ctx.fillStyle = lit ? '#ffe08a' : '#4a4038'; ctx.beginPath(); ctx.roundRect(-32,-64,16,18,3); ctx.fill();
-  ctx.strokeStyle='#3a2a22'; ctx.lineWidth=2; ctx.strokeRect(-32,-64,16,18);
-  if (lit) { circ(-24,-55,4,'#7ff0dc'); }
   if (!painted) {
     ell(0,-18,22,20,'#5c5463'); ell(2,-12,13,10,'#6d6474');
     ell(10,-32,13,11,'#5c5463');
@@ -437,7 +448,7 @@ function drawCave(t){
   S.crystals.forEach(c => lights.push({x:c.x, y:c.y-24, r:70 + c.flash*90, c:c.col[2], a:0.85, g:0.25 + c.flash*0.35}));
   S.npcs.forEach(n => { if (n.scene!=='cave') return;
     if (n.id==='mouse') lights.push({x:n.x-30, y:n.y-4, r:120, c:'255,200,110', g:0.3});
-    if (n.id==='mole') lights.push(S.moleLantern ? {x:n.x-24, y:n.y-56, r:150, c:'255,224,138', g:0.3} : {x:n.x, y:n.y-20, r:60, a:0.5}); });
+    if (n.id==='mole') lights.push(S.moleLantern ? {...digbyLight(n), r:150, c:'255,224,138', g:0.3} : {x:n.x, y:n.y-20, r:60, a:0.5}); });
   drawGrain(0.45);
   drawFog(lights, 0.54 - 0.27*lt);
   ctx.setTransform(DPR*cam.z,0,0,DPR*cam.z,-cam.x*DPR*cam.z,-cam.y*DPR*cam.z);
