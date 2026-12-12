@@ -1564,7 +1564,7 @@
     "island": {
       "file": "island-terrain.webp",
       "scale": 1.6,
-      "edge": "rgb(46,134,142)"
+      "edge": "rgb(104,152,146)"
     },
     "cave": {
       "file": "cave-terrain.webp",

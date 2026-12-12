@@ -539,7 +539,7 @@ function drawOrchardLight(t){
     }
   }
   ctx.save();
-  ctx.globalAlpha=.76+.15*Math.sin(t*.87);
+  ctx.globalAlpha=.52+.10*Math.sin(t*.87);
   ctx.drawImage(orchardLight,bigTree.x-250+7*Math.sin(t*.55),bigTree.y-89+3*Math.sin(t*.82));
   ctx.restore();
 }
