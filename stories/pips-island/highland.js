@@ -707,18 +707,31 @@ function updateNorthPath(){
 // beside it, and beyond the gap either a wall of mist (Days 1-3) or the open trail (Day 4 on).
 const NP_MOUNDS = [[-82,-20],[82,-20]];                 // offsets from NORTH_PATH
 const NP_SIGN = { dx: 52, dy: 70 };
+// Puff index (zero-based), offsets from the pass, scale, facing, opacity.
+const NORTH_CLOUDS = [
+  [0,-262,-201,1.56,1,.76], [3,2,-216,1.8,-1,.90],
+  [2,268,-215,1.65,1,.83], [0,461,-164,1.26,-1,.64],
+  [2,-498,-31,1.19, 1,.62], [0,-335,-77,1.42,-1,.85],
+  [3,-146,-112,1.53,1,.94], [2,93,-141,1.68,-1,.97],
+  [0,309,-112,1.55,1,.92], [3,520,-63,1.38,-1,.78],
+  [2,684,-22,1.14,-1,.53],
+  [1,-324,-4,1.07,-1,.64], [2,-116,-57,1.03,1,.86],
+  [3,35,-58,1.04,-1,.91], [1,245,-65,1.23,1,.72],
+  [2,462,-37,1.12,-1,.71], [1,605,6,.95,1,.46],
+];
 function drawNorthPassEffects(t){
   if (S.day >= 4) return;
   const {x,y} = NORTH_PATH;
-  // Use the Highlands' painted mist. Keep the front wisp below the cloud
-  // crest and clear of the sign so the route stays legible.
+  // Follow the northern headland with overlapping banks. The low wisps
+  // reach the trailhead while the taller layer hides the shore behind it.
+  if (cam.y > y+110) return;
   ctx.save();
-  ctx.globalAlpha = .74;
-  paintStorySprite('mist-puff-3',x-6+Math.sin(t*.23)*7,y-74,1,.77);
-  ctx.globalAlpha = .81;
-  paintStorySprite('mist-puff-4',x+3+Math.sin(t*.32+1)*5,y-57,1,.56);
-  ctx.globalAlpha = .43;
-  paintStorySprite('mist-puff-2',x+Math.sin(t*.44+2)*11,y-37,-1,.45);
+  for (const [i,dx,dy,scale,face,alpha] of NORTH_CLOUDS) {
+    const cx = x+dx+Math.sin(t*.18+dx*.014)*12;
+    if (Math.abs(cx-cam.x-cam.vw/2) > cam.vw/2+200*scale) continue;
+    ctx.globalAlpha = alpha;
+    paintStorySprite(mistSprite(i),cx,y+dy,face,scale);
+  }
   ctx.restore();
 }
 function drawNorthSign(){
