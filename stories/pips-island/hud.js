@@ -29,6 +29,7 @@ function renderQuests(){
     ['glow', 'Glowcaps', `${Math.min(q.glow.have,4)}/4`, q.glow.state],
     ['song', 'Song', q.song.state==='done' ? 'learned' : `${q.song.round}/2`, q.song.state],
   ];
+  for (const [key] of rows) loadPictureAtlas(questPictures[key]);
   document.getElementById('quests').innerHTML = rows.map(([k,label,val,st]) =>
     `<div class="quest ${st==='new'?'locked':''} ${st==='done'?'done':''}"><span class="dot">${ICONS[k]}</span><span class="label">${label}</span><span class="n">${val}</span></div>`).join('');
 }

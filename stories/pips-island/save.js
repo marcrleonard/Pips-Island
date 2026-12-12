@@ -7,7 +7,7 @@ function saveSnapshot(){
   // A finished day saves as the start of the next one (the last day starts over from its morning).
   if (S.ending || S.finished) return { day: Math.min(S.day + 1, LAST_DAY), progress: null };
   // Skip busy moments (talking, scene fades, the light show, Fern playing her tune); the next calm moment saves.
-  if (S.dialog || S.trans || S.show || (S.quests.song && S.quests.song.playing)) return null;
+  if (pendingDialogue === S || S.dialog || S.trans || S.show || (S.quests.song && S.quests.song.playing)) return null;
   const P = S.player, q = S.quests;
   const quests = {};
   for (const id in q) { const { input, playing, ...rest } = q[id]; quests[id] = rest; }

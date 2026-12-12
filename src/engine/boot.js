@@ -1,14 +1,36 @@
 // Main loop and start buttons.
 // ---------- Loop ----------
-let last = performance.now(), running = false;
+let last = performance.now(), running = false, sceneLoad, sceneDay;
+const loadingPanel = document.getElementById('loading');
+const loadingLabel = document.getElementById('loading-label');
+const loadingBar = document.getElementById('loading-progress');
+
+function showSceneLoading(load){
+  const waiting = load && load.done < load.total;
+  loadingPanel.hidden = !waiting;
+  if (!waiting) return;
+  const label = 'Loading ' + sceneLabels[load.scene];
+  if (loadingLabel.textContent !== label) loadingLabel.textContent = label;
+  loadingBar.max = load.total;
+  loadingBar.value = load.done;
+}
 function frame(now){
   const dt = Math.min(0.05, (now-last)/1000); last = now;
-  if (running) { update(dt); autosave(dt); }
+  if (running && (sceneLoad?.scene !== S.scene || sceneDay !== S.day)) {
+    sceneLoad = S.trans?.swapped ? S.trans.load : prepareScene(S.scene);
+    sceneDay = S.day;
+  }
+  if (running && pendingDialogue !== S && (S.trans || sceneLoad.done === sceneLoad.total)) {
+    update(dt); autosave(dt);
+  }
+  const transition = S.trans;
+  showSceneLoading(transition ? (!transition.swapped && transition.t >= (transition.half || 0.4) && transition.load)
+                               : running && sceneLoad);
   draw();
   requestAnimationFrame(frame);
 }
 
-function begin(){ document.getElementById('title').hidden = true; running = true; chime([523,659,784],0.1); preloadAllVoices(); }
+function begin(){ document.getElementById('title').hidden = true; running = true; chime([523,659,784],0.1); }
 const saved = readSave();
 if (saved) {
   document.getElementById('start').textContent = 'Keep playing';
@@ -40,5 +62,4 @@ document.getElementById('again').addEventListener('click', () => {
   setTimeout(() => speak('pip.again'), 300);
 });
 
-loadStoryAtlases();
 resize(); init(); requestAnimationFrame(frame);

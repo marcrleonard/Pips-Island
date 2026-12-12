@@ -136,6 +136,6 @@ function showEndCard(){
   document.getElementById('again').textContent = more ? 'Start over' : 'Play from the start';
   document.getElementById('again').classList.toggle('ghost', more);
   document.getElementById('end').hidden = false;
-  voiceLine(convo(STORY.endCards[S.day].voice)[0]);
+  playConversationVoice(STORY.endCards[S.day].voice);
 }
 

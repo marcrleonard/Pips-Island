@@ -1,6 +1,6 @@
 # Storybook runtime art
 
-These WebP files are the game-sized exports from the Pip’s Island storybook art pack. The build embeds them in the playable HTML. The full-resolution illustrations and individual transparent files are in the original pack.
+These WebP files are the game-sized exports from the Pip’s Island storybook art pack. The standalone build embeds them in the playable HTML. Hosted builds load terrain and atlases as scenes need them. The full-resolution illustrations and individual transparent files are in the original pack.
 
 The manifest maps each sprite to an atlas rectangle in source pixels and a draw rectangle in world units relative to its existing gameplay anchor. For example, Pip’s standing pose is about 55 × 67 world units including transparent padding. The camera converts world units to the same CSS pixel sizes as the rest of the game, while device pixel ratio controls canvas sharpness.
 
@@ -14,4 +14,4 @@ Round 3 adds painted construction and tunnel props, four cloud puffs, a horizont
 
 The sunlit main island uses a 3840 × 2880 WebP (1.6 pixels per world unit) compiled from nine overlapping paintings. The renderer samples the joined image at camera coordinates. The oak uses its own transparent atlas. The meadow flowers are part of the terrain. The owl now perches to the right of the trunk and uses a separate conversation point.
 
-Run `python3 tools/offline.py` from the project root to build dist/Pips-Island-Sunlit.html with the voice recordings embedded. The standard build keeps its external recordings.
+Run `python3 tools/offline.py` from the project root to build dist/Pips-Island-Sunlit.html with the voice recordings embedded. The standard build keeps its external recordings. Use `--hosted` to emit separate scene assets for a web server.

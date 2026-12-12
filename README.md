@@ -3,7 +3,7 @@
 <p align="center"><b>A cozy little island adventure about a curious otter and the friends he helps.</b></p>
 
 <p align="center">
-  <a href="https://marcrleonard.github.io/Pips-Island/"><b>▶ Play it in your browser</b></a>
+  <a href="https://pipsisland.marcrleonard.com/"><b>▶ Play it in your browser</b></a>
   &nbsp;·&nbsp; works on phones, tablets and computers
 </p>
 
@@ -44,13 +44,14 @@ works for players who are still learning to read.
 - **Tap to walk.** Pip finds his own way around trees, ponds and rocks. Arrow keys and WASD work too.
 - **Picks up where you left off.** Progress saves automatically in the browser.
 - **Storybook art.** Painted cast, props and textured terrain, with Canvas 2D lighting, water and effects.
-- **One file.** The game and artwork build into a single HTML page. Hosted builds load recorded voices separately.
+- **Play offline.** A single HTML file can include the game, artwork and all 377 recordings. The hosted game loads each area as you reach it.
 
 ## Quick start
 
 ```sh
 python3 tools/build.py          # writes dist/pips-island.html (open it in a browser)
-python3 tools/watch.py          # rebuild on every save + serve at http://localhost:8000/pips-island.html
+python3 tools/offline.py        # writes dist/Pips-Island-Sunlit.html with all recordings
+python3 tools/watch.py          # rebuild the hosted edition and serve it at http://localhost:8000/pips-island.html
 ```
 
 Open the game with `#day2`, `#day3`, `#day4` or `#day5` at the end of the URL to skip straight to that day.
@@ -67,6 +68,7 @@ src/render/style.js         the art style: shaded volumes, shadows, color grade,
 stories/pips-island/        everything specific to this story
   story.json                quests (order, day, owner, HUD label), item pictures, end cards
   script.json               every spoken line, with stable ids and voice directions
+  dialogue-scenes.json      assigns conversations to scene bundles in the hosted build
   cast.json                 speakers: names, browser-voice tuning, Fish Audio voice ids, acting notes
   *.js                      scene layouts, quest logic and art (island, burrow, cove, characters)
 audio/                      voice files and the manifest the game reads
@@ -130,5 +132,9 @@ direction plus a color-grading LUT.
 
 ## Hosting
 
-Every push to `main` builds the game and publishes it with its voice files to GitHub Pages
-(`.github/workflows/pages.yml`): https://marcrleonard.github.io/Pips-Island/
+Every push to `main` builds the hosted edition with `python3 tools/build.py --hosted site/index.html` and
+publishes it to [GitHub Pages](https://pipsisland.marcrleonard.com/). Serve the HTML alongside its generated
+`assets/` directory and `audio/voice/`. Each area loads its terrain, artwork and dialogue on arrival, and
+recordings load as conversations occur.
+
+Run `python3 tools/screenshots.py` on macOS with Chrome installed to refresh the gallery.

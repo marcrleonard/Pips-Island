@@ -48,7 +48,7 @@ function update(dt){
       const at = n.talkAt || { x: n.x, y: n.y + (n.perch?78:0), r: 78 };
       const d = d2(P.x,P.y,at.x,at.y) - (at.r - 78);
       const auto = !(n.id==='mouse' && S.quests.song.state==='active') || n.tapped;
-      if (d < 78 && !n.near && auto) { n.near = true; n.tapped = false; talk(n); break; }
+      if (d < 78 && !n.near && auto) { n.near = true; n.tapped = false; talk(n); if (pendingDialogue === S) return; break; }
       if (d > 120) n.near = false;
     }
   }

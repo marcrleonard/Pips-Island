@@ -103,6 +103,13 @@ body {
 @media (max-width: 420px) { .dialog .item { width: 64px; height: 64px; border-radius: 16px; } .dialog .item svg, .dialog .item img { width: 48px; height: 48px; } .dialog { gap: 12px; } }
 @media (prefers-reduced-motion: reduce) { .dialog .arrow, .dialog .item { animation: none; } }
 
+#loading {
+  position: fixed; inset: 0; z-index: 5; display: grid; place-content: end center;
+  justify-items: center; gap: 8px; padding: 24px 24px max(36px, env(safe-area-inset-bottom));
+  background: rgba(20,16,24,.43); color: var(--paper); text-align: center;
+}
+#loading-label { font: 800 20px/1.2 var(--display); }
+#loading-progress { width: min(240px, 72vw); height: 12px; accent-color: var(--sun); }
 .card {
   position: fixed; inset: 0; display: grid; place-items: center; padding-block: 24px;
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
@@ -150,6 +157,11 @@ body {
       <svg class="arrow" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#f4b85a"/><path class="chev" d="M10 7l5 5-5 5" fill="none" stroke="#34433a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path class="check" d="M7.5 12.5l3 3 6-7" fill="none" stroke="#34433a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </div>
   </div>
+</div>
+
+<div id="loading" hidden>
+  <div id="loading-label" role="status"></div>
+  <progress id="loading-progress" aria-labelledby="loading-label"></progress>
 </div>
 
 <div class="card" id="title">

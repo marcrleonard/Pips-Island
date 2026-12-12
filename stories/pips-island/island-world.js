@@ -90,3 +90,6 @@ const trees = [], rocks = [], flowers = [], specks = [], patches = [], decos = [
   for (let i=0;i<260;i++){ const x=R()*W, y=R()*H; if (grassAt(x,y,30)&&d2(x,y,pond.x,pond.y)>pond.r+20) flowers.push({x,y,c:['#fff6e8','#f6c6d0','#ffe08a','#d9c8f2'][i%4]}); }
   for (let i=0;i<500;i++){ const x=R()*W, y=R()*H; if (grassAt(x,y,10)) specks.push({x,y}); }
 })();
+
+// The highest round tree grows into the North Path cloud bank.
+const northernAppleTree = trees.filter(tree => tree.kind === 'round').sort((a, b) => a.y - b.y)[0];

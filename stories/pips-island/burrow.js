@@ -43,11 +43,21 @@ function caveWalkable(x,y){
 }
 
 // ---------- Scene switching ----------
-function goTo(scene){ if (!S.trans) S.trans = { to: scene, from: S.scene, t: 0, swapped: false }; clearGoal(); }
+function goTo(scene){
+  if (!S.trans) {
+    S.trans = { to: scene, from: S.scene, t: 0, swapped: false };
+    S.trans.load = prepareScene(scene);
+  }
+  clearGoal();
+}
 function updateTrans(dt){
   const T = S.trans; if (!T) return;
-  T.t += dt;
   const half = T.half || 0.4;
+  T.t += dt;
+  if (!T.swapped && T.t >= half && T.load.done < T.load.total) {
+    T.t = half;
+    return;
+  }
   if (!T.swapped && T.t >= half) {
     T.swapped = true; S.scene = T.to; S.trail = []; cam.snap = true;
     const P = S.player;
@@ -89,7 +99,7 @@ function playSequence(){
   songTimers.push(setTimeout(() => { sg.playing = false; fernSays('mouse.song.turn', 'Your turn!'); }, 700 + seq.length*700 + 150));
 }
 // Fern talks during the song game without opening the dialog box: her line plays and floats up as a pop.
-function fernSays(id, text){ pop(1215, 470, text); if (!S.dialog) voiceLine(convo(id)[0]); }
+function fernSays(id, text){ pop(1215, 470, text); if (!S.dialog) playConversationVoice(id); }
 function touchCrystal(i){
   ring(i);
   const sg = S.quests.song;
@@ -393,7 +403,7 @@ function drawCaveStatic(){
     ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(r.x+r.bend*0.4, r.y+r.len*0.5); ctx.lineTo(r.x+r.bend*0.4+10, r.y+r.len*0.65); ctx.stroke(); }
 }
 function drawCave(t){
-  const ground = ['cave', 'cave-digging', 'cave-open'][digStage()];
+  const ground = caveGround();
   drawStoryGround(ground, CW, CH, drawCaveStatic);
   drawNewTunnel(t);
   caveShrooms.forEach((m,i) => cached('cave-sprig:'+i,m.x,m.y,[-21,-24,21,8],() => drawCaveShroom(m,0)));  ctx.strokeStyle='rgba(180,230,240,.35)'; ctx.lineWidth=1.5;

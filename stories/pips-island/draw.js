@@ -8,6 +8,12 @@ function draw(){
   if (S.scene==='cave') drawCave(t); else if (S.scene==='cove') drawCove(t); else if (S.scene==='isle') drawIsle(t); else if (S.scene==='highland') drawHighland(t); else if (S.scene==='deep') drawDeep(t); else drawIsland(t);
   drawOverlays(t);
 }
+function drawIslandTree(tree, index){
+  const {x, y, s, kind} = tree, box = treeBox(tree);
+  faded(x, y, box, () => cached('tree'+index, x, y, box,
+    () => seatInGrass(x,y+3*s,(kind==='birch'?10:16)*s,0,() => drawTree(tree)),
+    {shadow:30*s, shy:4, h:(kind==='pine' ? 100 : 110)*s}));
+}
 function drawIsland(t){
   drawStoryGround('island', W, H, drawGroundStatic);
   cached('cottage-path',house.x,house.y,[-52,-10,182,94],()=>{ doorTrack(house.x-15,house.y,165,70,-23,21); cottageStones(); });
@@ -23,7 +29,12 @@ function drawIsland(t){
 
   // y-sorted entities
   const ents = [];
-  trees.forEach((tr,i) => ents.push({y:tr.y, f:() => faded(tr.x, tr.y, treeBox(tr), () => cached('tree'+i, tr.x, tr.y, treeBox(tr), () => seatInGrass(tr.x,tr.y+3*tr.s,(tr.kind==='birch'?10:16)*tr.s,0,()=>drawTree(tr)), {shadow:30*tr.s, shy:4, h:(tr.kind==='pine' ? 100 : 110)*tr.s}))}));
+  trees.forEach((tree, i) => {
+    const paint = () => drawIslandTree(tree, i);
+    if (S.day < 4 && tree === northernAppleTree) paint();
+    else ents.push({y:tree.y, f:paint});
+  });
+  if (S.day < 4) drawNorthClouds(t, NORTH_CLOUDS);
   rocks.forEach((r,i) => ents.push({y:r.y, f:() => cached('rock'+i, r.x, r.y, [-r.s-2,-r.s*1.1,r.s+2,r.s*0.45+2], () => drawRock(r), {shadow:r.s, shy:4, h:r.s*0.8})}));
   S.bushes.forEach((b,i) => ents.push({y:b.y, f:() => cached('bush'+i+b.berry, b.x, b.y, [-34,-50,34,6], () => drawBush(b,0), {shadow:28, h:40})}));
   tuftSpots.forEach(s => ents.push({y:s.y, f:() => styled(s.x, s.y, [-40,-50,40,4], () => {
@@ -46,12 +57,16 @@ function drawIsland(t){
     ents.push({y:n.y, f:() => drawNpcStyled(n,t,false)});
   });
   ents.push({y:S.player.y, f:() => drawPipStyled(t)});
-  ents.push({y:NORTH_PATH.y-14, f:() => drawNorthPassEffects(t)});
-  ents.push({y:NORTH_PATH.y+NP_SIGN.dy, f:drawNorthSign});
+  if (S.day >= 4) ents.push({y:NORTH_PATH.y+NP_SIGN.dy, f:drawNorthSign});
   // swimming ducklings sit on pond, draw before entities sorted (pond is ground)
   S.ducklings.forEach(d => { if (d.state==='swim') styled(d.x, d.y, [-26,-24,26,8], () => drawSwimDuck(d.x,d.y,d.face||1,t, S.day>=2 ? 1.35 : 1), {key:'swim:'+S.ducklings.indexOf(d), fps:12}); });
   if (S.day>=2 && !S.ending) { const m = S.npcs.find(n => n.id==='duck'); styled(m.x, m.y, [-36,-40,36,10], () => drawMamaSwim(m, t), {key:'mamaswim', fps:12}); }
   ents.sort((a,b) => a.y-b.y).forEach(e => e.f());
+  if (S.day < 4) {
+    // Low wisps cross Pip at the trailhead while the heavier bank stays behind him.
+    drawNorthClouds(t, NORTH_WISPS);
+    drawNorthSign();
+  }
   if (S.ending) drawNpcStyled({id:'owl', x:bigTree.x+70, y:bigTree.y+150}, t);
 
   // markers

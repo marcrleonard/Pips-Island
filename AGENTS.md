@@ -17,18 +17,19 @@ the owner already made, and what's next.
 ## Build and run
 
 ```sh
-python3 tools/build.py      # -> dist/pips-island.html (single file, ~175 KB)
+python3 tools/build.py      # -> dist/pips-island.html (embedded art and dialogue)
+python3 tools/offline.py    # -> dist/Pips-Island-Sunlit.html (embedded art, dialogue and recordings)
 python3 tools/watch.py      # rebuild on save + serve http://localhost:8000/pips-island.html
 ```
 
 - Sources are plain scripts concatenated in the order of `tools/order.txt` inside one IIFE. Every file shares one
   scope. Function declarations hoist, but top-level `const`/`let` and code that runs at load must come after
   what it uses, so keep the order.
-- The build embeds `story.json`, `script.json`, `cast.json` and `audio/manifest.json` as the constants `STORY`,
-  `SCRIPT`, `CAST` and `AUDIO_MANIFEST`.
+- The build embeds story data, cast and the audio manifest. The hosted build keeps WebP images and scene dialogue
+  bundles in `assets/`. `dialogue-scenes.json` assigns conversation IDs to bundles by longest matching prefix.
 - `#day2`, `#day3` or `#day4` on the URL starts on that day (testing shortcut, handled in `src/engine/boot.js`).
 - The game is published to GitHub Pages on every push to `main` (`.github/workflows/pages.yml`), with the recorded
-  voices: https://marcrleonard.github.io/Pips-Island/. The older claude.ai artifact has no audio files, so it uses
+  voices: https://pipsisland.marcrleonard.com/. The older claude.ai artifact has no audio files, so it uses
   browser voices.
 
 ## Architecture
@@ -84,8 +85,8 @@ scene, day, dialog and effects. `startDay2(quiet)` in `cove.js` rewrites it for 
 - Friends can walk: `sendNpc(n, x, y)` then `stepNpc(n, dt)` each frame (pathfinding.js).
 - Voices play through Web Audio (one context unlocked by the first tap), so lines that start without a tap still play
   on iPhone.
-  After Start, every recording downloads in the background (`preloadAllVoices`, four at a time, Pip and Bramble
-  first). They stay compressed in memory and are decoded only when about to play (24 most recent kept).
+  Recordings download as conversations open. They stay compressed in memory and are decoded only when about
+  to play (24 most recent kept).
 - `goTo(scene)` fades between scenes. `updateTrans` positions the player per entry point (in `burrow.js`).
 - Each scene has its own walkable test (`walkable`, `caveWalkable`, `coveWalkable`), update and draw functions.
 

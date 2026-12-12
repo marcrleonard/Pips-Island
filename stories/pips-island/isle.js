@@ -44,7 +44,7 @@ function updateBoatStop(stop, to){
 }
 function sail(to, then){
   S.boatArmed = false; clearGoal();
-  S.trans = { to, from: S.scene, t: 0, swapped: false, half: 1.3, sail: true, then,
+  S.trans = { to, from: S.scene, t: 0, swapped: false, half: 1.3, sail: true, then, load: prepareScene(to),
     label: to==='isle' ? 'Sailing to Puffin Isle...' : 'Sailing home...' };
   chime([392,494,587,784],0.16);
 }

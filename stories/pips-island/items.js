@@ -15,6 +15,10 @@ const questPictures = {
   bridge:'bridge-plank-icon', seeds:'thistle-seed-icon', pearls:'loose-pearl',
   jellies:'glow-jelly', anemones:'anemone-lantern'
 };
+function loadPictureAtlas(name){
+  const sprite = STORY_ART.sprites[name];
+  if (sprite) loadStoryAtlas(sprite.atlas);
+}
 function loadPictures(group,image){
   const crops = new Map();
   function fill(mapping, target){

@@ -19,7 +19,7 @@ voiceBtn.addEventListener('click', e => {
   e.stopPropagation(); voiceOn = !voiceOn;
   voiceBtn.classList.toggle('off', !voiceOn);
   voiceBtn.setAttribute('aria-label', voiceOn ? 'Read aloud on' : 'Read aloud off');
-  if (!voiceOn) stopVoice(); else if (S.dialog) voiceLine(S.dialog.lines[S.dialog.i]);
+  if (!voiceOn) stopVoice(); else if (S.dialog?.voiced) voiceLine(S.dialog.lines[S.dialog.i]);
 });
 // Voice lines. A recorded file is used when audio/manifest.json lists it (tools/voice_lines.py
 // writes that list); otherwise the browser's built-in voice reads the line, pitched per speaker.
@@ -34,14 +34,14 @@ try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } ca
 ['pointerdown','touchend','click','keydown'].forEach(ev => addEventListener(ev, () => {
   try { const a = ac(); if (a.state !== 'running') a.resume(); } catch(e){}
 }, { capture: true, passive: true }));
-// Recordings are downloaded once and kept compressed (all of them together are a few MB); each is decoded only
+// Recordings are downloaded as conversations occur and kept compressed; each is decoded only
 // when it is about to play, and only the most recent decodes are kept, so phones don't run out of memory.
 const AUDIO_VERSIONS = AUDIO_MANIFEST.versions || {};
 const voiceRaw = new Map(), voiceDec = new Map();
 let voiceSrc = null, voiceTok = 0;
 function fetchVoice(path){
   const url = AUDIO_VERSIONS[path] ? `${path}?v=${AUDIO_VERSIONS[path]}` : path;
-  if (!voiceRaw.has(path)) voiceRaw.set(path, fetch(url)
+  if (!voiceRaw.has(path)) voiceRaw.set(path, fetch(OFFLINE_VOICES[path] || url)
     .then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
     .catch(e => { voiceRaw.delete(path); throw e; }));
   return voiceRaw.get(path);
@@ -52,18 +52,14 @@ function loadVoice(path){
     .then(b => new Promise((ok, no) => ac().decodeAudioData(b.slice(0), ok, no)))   // decoding consumes its buffer
     .then(buf => { voiceDec.set(path, buf); if (voiceDec.size > 24) voiceDec.delete(voiceDec.keys().next().value); return buf; });
 }
-// Once the game starts, download every recording in the background, a few at a time, so lines play straight away.
-// Pip and Bramble talk the most, so theirs come first.
-let voicesPreloading = false;
-function preloadAllVoices(){
-  if (voicesPreloading || !AUDIO_FILES.size) return; voicesPreloading = true;
-  const first = p => /\/(pip|owl)\//.test(p) ? 0 : 1;
-  const list = [...AUDIO_FILES].sort((a, b) => first(a) - first(b));
-  let i = 0;
-  const next = () => { if (i < list.length) fetchVoice(list[i++]).catch(() => {}).finally(next); };
-  for (let k = 0; k < 4; k++) next();
+function preloadVoices(lines){
+  if (!voiceOn) return;
+  for (const line of lines) {
+    if (!line.id) continue;
+    const path = lineAudioPath(line);
+    if (AUDIO_FILES.has(path)) fetchVoice(path).catch(() => {});
+  }
 }
-function preloadVoices(lines){ for (const l of lines) if (l.id && AUDIO_FILES.has(lineAudioPath(l))) loadVoice(lineAudioPath(l)).catch(() => {}); }
 function stopVoice(){
   voiceTok++;
   try { speechSynthesis.cancel(); } catch(e){}

@@ -1,65 +1,80 @@
 #!/usr/bin/env python3
-"""Take the README screenshots with headless Chrome.
+"""Regenerate the README gallery with headless Chrome and macOS sips."""
+import os
+import subprocess
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from urllib.parse import quote
 
-Usage:  python3 tools/screenshots.py      (needs tools/watch.py running, or any server for dist/ on :8000)
-Writes docs/screenshots/<name>.jpg. Each shot sets up a scene in a copy of the built game (dist/shot.html):
-the day, where Pip stands, the camera zoom, and optionally a conversation on screen.
-"""
-import os, subprocess, sys
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+from build import ROOT, build
+
 CHROME = os.environ.get('CHROME', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome')
-OUT = os.path.join(ROOT, 'docs', 'screenshots')
+OUT = ROOT / 'docs/screenshots'
 
-# name: (width, height, setup JS run once the game has started; `d` is the debug hook)
+# Day, scene, Pip's position and camera zoom. Extra setup changes the scene state.
 SHOTS = {
-  'island':  (1280, 800,  "d.at('island', 1200, 900);"),
-  'cove':    (1280, 800,  "d.day(2); S.tideT = 3; d.zoom(0.8); d.at('cove', 980, 760);"),
-  'isle':    (1280, 800,  "d.day(3); d.zoom(0.85); d.at('isle', 980, 520); S.boatAt = 'isle';"),
+    'island': (1, 'island', 1295, 922, 0.96, ''),
+    'burrow': (1, 'cave', 774, 921, 1.12, 'S.hasLantern = true;'),
+    'cove': (2, 'cove', 1080, 755, 0.73, 'S.tideT = 3;'),
+    'isle': (3, 'isle', 1020, 600, 0.85, "S.boat = true; S.boatAt = 'isle';"),
+    'high-path': (4, 'island', 960, 365, 1.08, ''),
+    'highland': (4, 'highland', 856, 2360, 1.15, ''),
+    'deep': (5, 'deep', 805, 675, 0.9, ''),
 }
 
 HOOK = r"""
-window.__shot = (() => {
-  const d = {
-    // a resize (headless Chrome sends one after load) resets the zoom, so keep re-applying it
-    zoom(z){ const set = () => { cam.baseZ = z; cam.z = z; cam.vw = innerWidth/z; cam.vh = innerHeight/z; }; set(); setInterval(() => { set(); cam.snap = true; }, 50); },
-    at(scene, x, y){ S.scene = scene; S.player.x = x; S.player.y = y; S.npcs.forEach(n => n.near = true); cam.snap = true; },
-    day(n){ if (n >= 3) startDay3(true); else if (n >= 2) startDay2(true); },
-    speak(id){ speak(id); },
-  };
-  return setup => {
-    document.getElementById('start').click();
-    setTimeout(() => {
-      stopVoice(); if (S.dialog) { S.dialog = null; document.getElementById('dialog').hidden = true; }
-      voiceOn = false;
-      new Function('d', 'S', setup)(d, S);
-      for (let i = 0; i < 4; i++) update(1/60);
-    }, 900);
-  };
-})();
-const __setup = decodeURIComponent((location.hash.match(/shot=(.*)$/) || [])[1] || '');
-if (__setup) addEventListener('load', () => window.__shot(__setup));
+const setup = new URLSearchParams(location.hash.slice(1));
+if (setup.has('scene')) {
+  const day = +setup.get('day');
+  const start = [null, null, startDay2, startDay3, startDay4, startDay5][day];
+  if (start) start(true);
+  document.getElementById('title').hidden = true;
+  document.querySelector('.hud').hidden = true;
+  S.scene = setup.get('scene');
+  S.player.x = +setup.get('x');
+  S.player.y = +setup.get('y');
+  S.npcs.forEach(n => n.near = true);
+  new Function('S', setup.get('extra'))(S);
+  prepareScene(S.scene);
+  function frameShot(){
+    const zoom = +setup.get('zoom');
+    cam.baseZ = cam.z = zoom;
+    cam.vw = innerWidth / zoom;
+    cam.vh = innerHeight / zoom;
+    cam.snap = true;
+    update(0);
+    // Keep the subject and the scene's effects fixed while the paintings decode.
+    running = false;
+    draw();
+  }
+  addEventListener('resize', frameShot);
+  frameShot();
+}
 """
 
+
 def main():
-    subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'build.py')], check=True)
-    page = open(os.path.join(ROOT, 'dist', 'pips-island.html'), encoding='utf-8').read()
-    marker = 'resize(); init(); requestAnimationFrame(frame);'
-    assert marker in page
-    open(os.path.join(ROOT, 'dist', 'shot.html'), 'w', encoding='utf-8').write(page.replace(marker, marker + HOOK, 1))
-    os.makedirs(OUT, exist_ok=True)
-    from urllib.parse import quote
-    for name, (w, h, setup) in SHOTS.items():
-        out = os.path.join(OUT, name + '.png')
-        url = 'http://localhost:8000/shot.html#shot=' + quote(setup)
-        subprocess.run([CHROME, '--headless=new', '--hide-scrollbars', '--mute-audio', f'--window-size={w},{h}',
-                        '--force-device-scale-factor=1', '--virtual-time-budget=6000', f'--screenshot={out}', url],
-                       check=True, capture_output=True)
-        # the paper grain makes PNGs heavy; JPEG keeps them small for the README (sips ships with macOS)
-        jpg = out[:-4] + '.jpg'
-        if subprocess.run(['sips', '-s', 'format', 'jpeg', '-s', 'formatOptions', '82', out, '--out', jpg], capture_output=True).returncode == 0:
-            os.remove(out); out = jpg
-        print('wrote', os.path.relpath(out, ROOT))
-    os.remove(os.path.join(ROOT, 'dist', 'shot.html'))
+    OUT.mkdir(exist_ok=True, parents=True)
+    with TemporaryDirectory(prefix='pips-screenshots-') as directory:
+        page = Path(directory) / 'shot.html'
+        build(page)
+        marker = 'resize(); init(); requestAnimationFrame(frame);'
+        html = page.read_text(encoding='utf-8')
+        assert html.count(marker) == 1
+        page.write_text(html.replace(marker, marker + HOOK), encoding='utf-8')
+        for name, (day, scene, x, y, zoom, extra) in SHOTS.items():
+            png = page.with_name(name + '.png')
+            fragment = f'day={day}&scene={scene}&x={x}&y={y}&zoom={zoom}&extra={quote(extra)}'
+            subprocess.run([
+                CHROME, '--headless=new', '--hide-scrollbars', '--mute-audio',
+                '--window-size=1280,800', '--force-device-scale-factor=1',
+                '--virtual-time-budget=6000', f'--screenshot={png}', page.as_uri() + '#' + fragment,
+            ], check=True, capture_output=True)
+            jpg = OUT / (name + '.jpg')
+            subprocess.run(['sips', '-s', 'format', 'jpeg', '-s', 'formatOptions', '82',
+                            str(png), '--out', str(jpg)], check=True, capture_output=True)
+            print('wrote', jpg.relative_to(ROOT), flush=True)
+
 
 if __name__ == '__main__':
     main()

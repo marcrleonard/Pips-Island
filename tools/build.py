@@ -1,38 +1,81 @@
 #!/usr/bin/env python3
-"""Bundle the game into one self-contained HTML file.
+"""Build the game. Use --hosted to emit scene assets beside the HTML."""
+import argparse
+import base64
+import json
+import shutil
+from pathlib import Path
 
-Source files are concatenated in the order listed in tools/order.txt inside a single
-function scope, so files share names without leaking globals. JSON data files in the story
-folder are embedded as constants (STORY, SCRIPT, CAST, AUDIO_MANIFEST).
+ROOT = Path(__file__).resolve().parent.parent
+STORY_DIR = ROOT / 'stories/pips-island'
 
-Usage:  python3 tools/build.py [output.html]
-"""
-import base64, json, os, sys
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-def read(p): return open(os.path.join(ROOT, p), encoding='utf-8').read()
-def jsonc(p, default):
-    full = os.path.join(ROOT, p)
-    return json.dumps(json.load(open(full, encoding='utf-8')) if os.path.exists(full) else default, ensure_ascii=False)
-def story_art(folder):
-    art = json.loads(read(folder + '/manifest.json'))
+
+def read_json(path):
+    return json.loads(path.read_text(encoding='utf-8'))
+
+
+def encode(value):
+    return json.dumps(value, ensure_ascii=False, separators=(',', ':')).replace('<', r'\u003c')
+
+
+def data_url(path, mime):
+    return f'data:{mime};base64,' + base64.b64encode(path.read_bytes()).decode('ascii')
+
+
+def build(out, hosted=False, include_voices=False):
+    out.parent.mkdir(parents=True, exist_ok=True)
+    asset_dir = out.parent / 'assets'
+    art_dir = STORY_DIR / 'art'
+    art = read_json(art_dir / 'manifest.json')
     for group in ('atlases', 'terrain'):
         for entry in art[group].values():
-            with open(os.path.join(ROOT, folder, entry.pop('file')), 'rb') as source:
-                entry['src'] = 'data:image/webp;base64,' + base64.b64encode(source.read()).decode('ascii')
-    return json.dumps(art, separators=(',', ':'))
+            source = art_dir / entry.pop('file')
+            if hosted:
+                asset_dir.mkdir(exist_ok=True)
+                shutil.copyfile(source, asset_dir / source.name)
+                entry['src'] = f'assets/{source.name}'
+            else:
+                entry['src'] = data_url(source, 'image/webp')
 
-story_dir = 'stories/pips-island'
-data = '\n'.join([
-    f"const STORY_ART = {story_art(story_dir + '/art')};",
-    f"const STORY = {jsonc(story_dir + '/story.json', {})};",
-    f"const SCRIPT = {jsonc(story_dir + '/script.json', {})};",
-    f"const CAST = {jsonc(story_dir + '/cast.json', {})};",
-    f"const AUDIO_MANIFEST = {jsonc('audio/manifest.json', {'files': []})};",
-])
-files = [l.strip() for l in read('tools/order.txt').splitlines() if l.strip() and not l.startswith('#')]
-body = '\n'.join(f'// ===== {f} =====\n' + read(f) for f in files)
-html = read('src/shell.html').replace('<!--SCRIPTS-->', '<script>\n(() => {\n' + data + '\n' + body + '\n})();\n</script>')
-out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, 'dist', 'pips-island.html')
-os.makedirs(os.path.dirname(out), exist_ok=True)
-open(out, 'w', encoding='utf-8').write(html)
-print(f'built {out} ({len(html)//1024} KB, {len(files)} source files)')
+    conversations = read_json(STORY_DIR / 'script.json')['conversations']
+    dialogue_scenes = read_json(STORY_DIR / 'dialogue-scenes.json')
+    chunks = {scene: {} for scene in dialogue_scenes}
+    index = {}
+    for name, conversation in conversations.items():
+        matches = [(len(prefix), scene) for scene, prefixes in dialogue_scenes.items()
+                   for prefix in prefixes if name == prefix or name.startswith(prefix + '.')]
+        scene = max(matches, default=(0, 'island'))[1]
+        chunks[scene][name] = conversation
+        index[name] = scene
+    if hosted:
+        for scene, chunk in chunks.items():
+            (asset_dir / f'dialogue-{scene}.json').write_text(encode(chunk), encoding='utf-8')
+
+    manifest = read_json(ROOT / 'audio/manifest.json')
+    data = {
+        'STORY_ART': art,
+        'STORY': read_json(STORY_DIR / 'story.json'),
+        'DIALOGUE_INDEX': index if hosted else {},
+        'EMBEDDED_DIALOGUE': {} if hosted else conversations,
+        'CAST': read_json(STORY_DIR / 'cast.json'),
+        'AUDIO_MANIFEST': manifest,
+        'OFFLINE_VOICES': {path: data_url(ROOT / path, 'audio/mpeg') for path in manifest['files']}
+                          if include_voices else {},
+    }
+    files = [line for line in (ROOT / 'tools/order.txt').read_text().splitlines()
+             if line.strip() and not line.startswith('#')]
+    body = '\n'.join(f'const {name} = {encode(value)};' for name, value in data.items())
+    body += '\n' + '\n'.join(f'// ===== {file} =====\n' + (ROOT / file).read_text(encoding='utf-8')
+                             for file in files)
+    shell = (ROOT / 'src/shell.html').read_text(encoding='utf-8')
+    html = shell.replace('<!--SCRIPTS-->', '<script>\n(() => {\n' + body + '\n})();\n</script>')
+    out.write_text(html, encoding='utf-8')
+    print(f'built {out} ({out.stat().st_size // 1024} KB, {len(files)} source files)')
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('output', nargs='?', type=Path, default=ROOT / 'dist/pips-island.html')
+    parser.add_argument('--hosted', action='store_true')
+    args = parser.parse_args()
+    build(args.output, hosted=args.hosted)

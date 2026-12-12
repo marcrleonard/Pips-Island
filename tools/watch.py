@@ -6,7 +6,7 @@ Reload the page after a change (or use a live-reload browser extension).
 """
 import http.server, os, subprocess, sys, threading, time
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-WATCH = ['src', 'stories', 'audio/manifest.json', 'tools/order.txt']
+WATCH = ['src', 'stories', 'audio/manifest.json', 'tools/order.txt', 'tools/build.py']
 def snapshot():
     out = {}
     for w in WATCH:
@@ -15,7 +15,7 @@ def snapshot():
         for d, _, fs in os.walk(p):
             for f in fs: out[os.path.join(d, f)] = os.path.getmtime(os.path.join(d, f))
     return out
-def build(): subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'build.py')])
+def build(): subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'build.py'), '--hosted'])
 def serve():
     os.chdir(os.path.join(ROOT, 'dist'))
     # audio files live outside dist; link them in so recorded voices play locally

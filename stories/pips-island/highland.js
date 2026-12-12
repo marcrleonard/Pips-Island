@@ -715,18 +715,19 @@ const NORTH_CLOUDS = [
   [3,-146,-112,1.53,1,.94], [2,93,-141,1.68,-1,.97],
   [0,309,-112,1.55,1,.92], [3,520,-63,1.38,-1,.78],
   [2,684,-22,1.14,-1,.53],
-  [1,-324,-4,1.07,-1,.64], [2,-116,-57,1.03,1,.86],
-  [3,35,-58,1.04,-1,.91], [1,245,-65,1.23,1,.72],
-  [2,462,-37,1.12,-1,.71], [1,605,6,.95,1,.46],
 ];
-function drawNorthPassEffects(t){
-  if (S.day >= 4) return;
+const NORTH_WISPS = [
+  [1,-324,-4,1.07,-1,.55], [2,-116,-57,1.03,1,.43],
+  [3,35,-58,1.04,-1,.46], [1,245,-65,1.23,1,.48],
+  [2,407,-17,1.12,-1,.78], [1,605,6,.95,1,.46],
+];
+function drawNorthClouds(t, clouds){
   const {x,y} = NORTH_PATH;
   // Follow the northern headland with overlapping banks. The low wisps
   // reach the trailhead while the taller layer hides the shore behind it.
   if (cam.y > y+110) return;
   ctx.save();
-  for (const [i,dx,dy,scale,face,alpha] of NORTH_CLOUDS) {
+  for (const [i,dx,dy,scale,face,alpha] of clouds) {
     const cx = x+dx+Math.sin(t*.18+dx*.014)*12;
     if (Math.abs(cx-cam.x-cam.vw/2) > cam.vw/2+200*scale) continue;
     ctx.globalAlpha = alpha;
