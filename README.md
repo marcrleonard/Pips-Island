@@ -7,7 +7,7 @@
   &nbsp;·&nbsp; works on phones, tablets and computers
 </p>
 
-<p align="center"><img src="docs/screenshots/island.jpg" alt="Pip the otter under Bramble the Owl's big tree, with the pond and Mama Duck nearby" width="820"></p>
+<p align="center"><img src="docs/screenshots/island.jpg" alt="Pip and Mama Duck beside the pond near Bramble’s oak" width="820"></p>
 
 Pip the otter wakes up on a sunny island where every friend has something small they need: lost ducklings,
 blueberries for a pie, a shell that went missing. Wander, explore, chat, and help out. There's nothing to lose,
@@ -19,17 +19,23 @@ works for players who are still learning to read.
 - **Day 1:** help friends around the island, then light up Digby Mole's burrow.
 - **Day 2:** follow Digby's new tunnel to Seagrass Cove and play with the tide.
 - **Day 3:** sail with Captain Puff to Puffin Isle.
-- **Day 4:** the north wind clears the mist — climb the North Path up into the Cloudtop Highlands, above the clouds.
+- **Day 4:** the north wind clears the mist — climb the High Path up into the Cloudtop Highlands, above the clouds.
 - **Day 5:** dive from the cove into the Deep — a sunlit kelp lagoon that drops into a glowing trench, with Marina the sea turtle.
 
 <p align="center">
-  <img src="docs/screenshots/cove.jpg" alt="Seagrass Cove at low tide, with Pearl the seal pup and tide pools" width="49%">
-  <img src="docs/screenshots/isle.jpg" alt="Puffin Isle, with puffins, their burrows and Nana Puff's red door" width="49%">
+  <img src="docs/screenshots/burrow.jpg" alt="Pip meets Digby by the ladder in a softly lit cavern" width="49%">
+  <img src="docs/screenshots/cove.jpg" alt="Pip explores the tide pools at Seagrass Cove at low tide" width="49%">
 </p>
 
-<p align="center"><img src="docs/screenshots/highland.jpg" alt="The Cloudtop Highlands: Pip on the grassy crown above the clouds with Willow the stag, Juniper the fawn, Pine the squirrel and Lark the skylark, a rope bridge crossing the gorge below" width="820"></p>
+<p align="center">
+  <img src="docs/screenshots/isle.jpg" alt="Puffins and grassy burrows along the path to Nana Puff’s red door" width="49%">
+  <img src="docs/screenshots/high-path.jpg" alt="The open High Path winds north between two beaches" width="49%">
+</p>
 
-<p align="center"><img src="docs/screenshots/deep.jpg" alt="The Deep: Pip diving through a sunlit kelp forest with Marina the sea turtle, Pearl the seal, Captain Puff and Grandpa Crab, glow-jellies and anemones lighting the water" width="820"></p>
+<p align="center">
+  <img src="docs/screenshots/highland.jpg" alt="Pip and Willow stand in the mist above the clouds in the Cloudtop Highlands" width="49%">
+  <img src="docs/screenshots/deep.jpg" alt="Pip swims among kelp and glowing jellyfish with Marina the sea turtle" width="49%">
+</p>
 
 ## What makes it nice
 
