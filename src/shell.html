@@ -2,6 +2,7 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!--PWA-->
 <title>Pip's Island</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -171,6 +172,9 @@ body {
 .btn { background: linear-gradient(#f2b860, #e09a3e); color: #3f2e1a; box-shadow: 0 0 0 2px #b9772c, 0 4px 0 #a9692a; }
 .btn:active { box-shadow: 0 0 0 2px #b9772c, 0 2px 0 #a9692a; }
 .btn.ghost { background: transparent; box-shadow: none; color: var(--ink-soft); }
+#offline { font-size: 15px; padding: 8px; }
+#offline:disabled { text-decoration: none; cursor: default; color: var(--moss); }
+#title { overflow-y: auto; }
 </style>
 
 <canvas id="game" aria-label="Pip's Island game world"></canvas>
@@ -211,6 +215,7 @@ body {
     <p>Pip the little otter wakes up on a sunny island. Friends need help today!</p>
     <div class="end-actions">
       <button class="btn" id="start">Let's go</button>
+      <!--OFFLINE-->
       <button class="btn ghost" id="newgame" hidden>Start a new game</button>
     </div>
     <p class="tip">Tap where you want Pip to walk. Arrow keys work too.</p>

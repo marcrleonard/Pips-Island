@@ -46,6 +46,17 @@ works for players who are still learning to read.
 - **Storybook art.** Painted cast, props and textured terrain, with Canvas 2D lighting, water and effects.
 - **Play offline.** A single HTML file can include the game, artwork and all 377 recordings. The hosted game loads each area as you reach it.
 
+## Play on a tablet
+
+Open [Pip’s Island](https://pipsisland.marcrleonard.com/) in the profile that will play the game.
+If the browser offers **Install app** or **Add to Home Screen**, use it to launch Pip from the home screen.
+For Amazon Kids, a parent can approve the site in the child’s web settings. Browser features vary by profile.
+
+For trips, tap **Save for offline play** on the title screen while connected to Wi-Fi. Wait for
+**Ready to play offline**, then try reopening the game in airplane mode. The download includes all five
+days and the recorded voices. The button appears in browsers that support service workers and storage.
+Clearing site data removes both the download and saved progress.
+
 ## Quick start
 
 ```sh
@@ -133,8 +144,8 @@ direction plus a color-grading LUT.
 ## Hosting
 
 Every push to `main` builds the hosted edition with `python3 tools/build.py --hosted site/index.html` and
-publishes it to [GitHub Pages](https://pipsisland.marcrleonard.com/). Serve the HTML alongside its generated
-`assets/` directory and `audio/voice/`. Each area loads its terrain, artwork and dialogue on arrival, and
+publishes it to [GitHub Pages](https://pipsisland.marcrleonard.com/). Serve the generated directory over HTTPS with `audio/voice/` alongside the HTML.
+The build writes the web app manifest, icons and a versioned service worker into that directory. Each area loads its terrain, artwork and dialogue on arrival, and
 recordings load as conversations occur.
 
 Run `python3 tools/screenshots.py` on macOS with Chrome installed to refresh the gallery.

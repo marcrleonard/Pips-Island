@@ -2,6 +2,7 @@
 """Build the game. Use --hosted to emit scene assets beside the HTML."""
 import argparse
 import base64
+import hashlib
 import json
 import shutil
 from pathlib import Path
@@ -20,6 +21,17 @@ def encode(value):
 
 def data_url(path, mime):
     return f'data:{mime};base64,' + base64.b64encode(path.read_bytes()).decode('ascii')
+
+
+PWA = ROOT / 'src/pwa'
+
+
+def write_worker(out, resources):
+    hashes = {url: hashlib.sha256(path.read_bytes()).hexdigest() for url, path in resources.items()}
+    worker = (PWA / 'worker.js').read_text(encoding='utf-8')
+    release = hashlib.sha256((encode(hashes) + worker).encode()).hexdigest()[:20]
+    constants = f'const GAME_PAGE = {encode(out.name)}, RELEASE = "{release}", FILES = {encode(hashes)};\n'
+    (out.parent / 'sw.js').write_text(constants + worker, encoding='utf-8')
 
 
 def build(out, hosted=False, include_voices=False):
@@ -68,8 +80,33 @@ def build(out, hosted=False, include_voices=False):
     body += '\n' + '\n'.join(f'// ===== {file} =====\n' + (ROOT / file).read_text(encoding='utf-8')
                              for file in files)
     shell = (ROOT / 'src/shell.html').read_text(encoding='utf-8')
+    if hosted:
+        resources = {entry['src']: out.parent / entry['src']
+                     for group in ('atlases', 'terrain') for entry in art[group].values()}
+        for scene in chunks:
+            url = f'assets/dialogue-{scene}.json'
+            resources[url] = out.parent / url
+        for path in manifest['files']:
+            version = manifest.get('versions', {}).get(path)
+            resources[path + ('?v=' + version if version else '')] = ROOT / path
+        for icon in ('pip-192.png', 'pip-512.png'):
+            resources[icon] = out.parent / icon
+            shutil.copyfile(PWA / icon, resources[icon])
+        name = 'manifest.webmanifest'
+        resources[name] = out.parent / name
+        web_manifest = (PWA / name).read_text().replace('GAME_PAGE', out.name)
+        resources[name].write_text(web_manifest, encoding='utf-8')
+        shell = shell.replace('<!--PWA-->', """<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./pip-192.png">
+<link rel="apple-touch-icon" href="./pip-192.png">
+<meta name="theme-color" content="#426c56">""")
+        shell = shell.replace('<!--OFFLINE-->', '<button class="btn ghost" id="offline" hidden></button>')
+        size = sum(path.stat().st_size for path in resources.values())
+        body += '\n' + (PWA / 'register.js').read_text().replace('GAME_SIZE', str(round(size / 1_000_000)))
     html = shell.replace('<!--SCRIPTS-->', '<script>\n(() => {\n' + body + '\n})();\n</script>')
     out.write_text(html, encoding='utf-8')
+    if hosted:
+        write_worker(out, {out.name: out, **resources})
     print(f'built {out} ({out.stat().st_size // 1024} KB, {len(files)} source files)')
 
 

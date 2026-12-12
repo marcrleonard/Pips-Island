@@ -1,0 +1,14 @@
+{
+  "name": "Pip's Island",
+  "short_name": "Pip's Island",
+  "id": "./",
+  "start_url": "./GAME_PAGE",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#8cc8d4",
+  "theme_color": "#426c56",
+  "icons": [
+    {"src": "pip-192.png", "type": "image/png", "sizes": "192x192"},
+    {"src": "pip-512.png", "type": "image/png", "sizes": "512x512"}
+  ]
+}
