@@ -23,6 +23,7 @@ function frame(now){
   }
   if (running && pendingDialogue !== S && (S.trans || sceneLoad.done === sceneLoad.total)) {
     update(dt); autosave(dt);
+    if (!S.trans) warmGrid(S.scene, 3);
   }
   const transition = S.trans;
   showSceneLoading(transition ? (!transition.swapped && transition.t >= (transition.half || 0.4) && transition.load)

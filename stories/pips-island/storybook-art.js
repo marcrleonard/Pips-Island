@@ -4,8 +4,35 @@ const storyTerrain = {};
 let storyTerrainScene;
 let STORY_PAINTED = false;
 function artReady(name){
-  const image = loadStoryAtlas(STORY_ART.sprites[name].atlas);
-  return image.complete && image.naturalWidth > 0;
+  return !!loadStoryAtlas(STORY_ART.sprites[name].atlas).bmp;
+}
+// Art is decoded once, off the main thread, into a bitmap that stays decoded. Drawing a plain <img> lets the browser
+// throw its pixels away and decode them again mid-frame, which is a visible hitch on slower tablets.
+// The fetch runs in a worker too: the offline builds embed art as data: URLs, which the page would otherwise unpack
+// on the main thread (a third of a second for a big painting on a tablet).
+const artWorker = (() => {
+  try {
+    const code = 'onmessage = async e => { const { id, src } = e.data; try { const bmp = await createImageBitmap(await (await fetch(src)).blob()); postMessage({ id, bmp }, [bmp]); } catch (err) { postMessage({ id }); } };';
+    const worker = new Worker(URL.createObjectURL(new Blob([code], { type: 'text/javascript' })));
+    const waiting = new Map();
+    let next = 0, broken = false;
+    worker.onmessage = e => { const w = waiting.get(e.data.id); waiting.delete(e.data.id); e.data.bmp ? w.resolve(e.data.bmp) : w.reject(); };
+    worker.onerror = () => { broken = true; waiting.forEach(w => w.reject()); waiting.clear(); };
+    return src => broken ? Promise.reject() : new Promise((resolve, reject) => {
+      const id = next++; waiting.set(id, { resolve, reject });
+      worker.postMessage({ id, src: new URL(src, location.href).href });
+    });
+  } catch (e) { return null; }
+})();
+function decodeOnPage(src){
+  return fetch(src).then(r => r.blob()).then(b => createImageBitmap(b))
+    .catch(() => { const img = new Image(); img.src = src; return img.decode().then(() => img); });
+}
+function residentImage(src, ready){
+  const art = { bmp: null };
+  art.ready = (artWorker ? artWorker(src).catch(() => decodeOnPage(src)) : decodeOnPage(src))
+    .then(bmp => { art.bmp = bmp; ready?.(bmp); return bmp; });
+  return art;
 }
 const sceneAtlases = {
   island: ['island-props', 'island-friends', 'island-extras', 'detail-props', 'sun-oak'],
@@ -35,8 +62,8 @@ function prepareScene(scene){
   }
   if (scene === 'cove' && S.day >= 3) groups.push('travel-friends');
   const requests = [
-    ...groups.map(group => loadStoryAtlas(group).decode()),
-    ...terrainForScene(scene).map(name => loadStoryGround(name).can.decode()),
+    ...groups.map(group => loadStoryAtlas(group).ready),
+    ...terrainForScene(scene).map(name => loadStoryGround(name).ready),
     loadSceneDialogue(scene),
   ];
   const load = { scene, done: 0, total: requests.length };
@@ -46,21 +73,18 @@ function prepareScene(scene){
 
 function loadStoryAtlas(group){
   if (storyAtlases[group]) return storyAtlases[group];
-  const image = storyAtlases[group] = new Image();
-  image.onload = () => {
+  return storyAtlases[group] = residentImage(STORY_ART.atlases[group].src, image => {
     loadPictures(group, image);
     poseCache.clear();
     spriteCache.clear();
     clearGround();
-  };
-  image.src = STORY_ART.atlases[group].src;
-  return image;
+  });
 }
 
 function paintStorySprite(name, x, y, face = 1, scale = 1, angle = 0){
   const sprite = STORY_ART.sprites[name];
-  const image = loadStoryAtlas(sprite.atlas);
-  if (!image?.complete || !image.naturalWidth) return false;
+  const image = loadStoryAtlas(sprite.atlas).bmp;
+  if (!image) return false;
   const [dx,dy,w,h] = sprite.draw;
   ctx.save();
   STORY_PAINTED = true;
@@ -76,9 +100,12 @@ function paintStorySprite(name, x, y, face = 1, scale = 1, angle = 0){
 function loadStoryGround(name){
   if (storyTerrain[name]) return storyTerrain[name];
   const asset = STORY_ART.terrain[name];
-  const layer = storyTerrain[name] = { can: new Image(), k: asset.scale, edge: asset.edge };
-  layer.can.onload = () => { delete GROUND[name]; };
-  layer.can.src = asset.src;
+  const layer = storyTerrain[name] = { can: null, k: asset.scale, edge: asset.edge };
+  layer.ready = residentImage(asset.src, bmp => {
+    if (storyTerrain[name] !== layer) return bmp.close?.();   // the scene was left before it finished
+    layer.can = bmp; delete GROUND[name];
+  }).ready;
+  layer.ready.catch(() => { layer.failed = true; });
   return layer;
 }
 
@@ -86,19 +113,21 @@ function loadStoryGround(name){
 function drawStoryGround(name, w, h, paint, options){
   if (storyTerrainScene !== S.scene) {
     const keep = new Set([...terrainForScene(S.scene), ...(S.trans ? terrainForScene(S.trans.to) : [])]);
-    for (const id in storyTerrain) if (!keep.has(id)) delete storyTerrain[id];
+    for (const id in storyTerrain) if (!keep.has(id)) { storyTerrain[id].can?.close?.(); delete storyTerrain[id]; }
     clearGround();
     storyTerrainScene = S.scene;
   }
   const layer = loadStoryGround(name);
-  if (layer.can.complete && layer.can.naturalWidth) blitGround(layer,w,h);
-  else blitGround(bakedGround(name,w,h,paint,options),w,h);
+  if (layer.can) blitGround(layer,w,h);
+  else if (layer.failed) blitGround(bakedGround(name,w,h,paint,options),w,h);
+  // still loading (the loading card is up): a plain fill rather than baking the old painter's ground for a moment
+  else if (layer.edge) { ctx.fillStyle = layer.edge; ctx.fillRect(0,0,w,h); }
 }
 // Cover something baked into a terrain painting (an old rock or patch) with a soft-edged copy of clean ground
 // taken from nearby in the same painting. src/dst are world-space centres; w,h the patch size in world units.
 const groundPatches = {};
 function patchGround(name, sx, sy, w, h, dsts){
-  const T = storyTerrain[name]; if (!T?.can.complete || !T.can.naturalWidth) return;
+  const T = storyTerrain[name]; if (!T?.can) return;
   const key = [name,sx,sy,w,h].join(':');
   let c = groundPatches[key];
   if (!c) { const k = T.k, pw = Math.round(w*k), ph = Math.round(h*k); c = document.createElement('canvas'); c.width = pw; c.height = ph; const x = c.getContext('2d');

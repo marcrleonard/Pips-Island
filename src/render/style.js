@@ -86,7 +86,8 @@ const scratch = document.createElement('canvas'); scratch.width = scratch.height
 const scx = scratch.getContext('2d');
 const tmpC = document.createElement('canvas'); tmpC.width = tmpC.height = 1024;
 const tmpX = tmpC.getContext('2d');
-const renderScale = () => Math.round(Math.min(3, Math.max(1.25, DPR*cam.z)) * 4) / 4;
+// From the zoom the camera is heading to, so sprites are drawn once for it, not again at each step of the ease.
+const renderScale = () => Math.round(Math.min(3, Math.max(1.25, DPR*(cam.zT || cam.z))) * 4) / 4;
 const PAD = 4;
 // apply the look's grade to the first w×h pixels of a canvas without touching transparent pixels
 function gradeCanvas(c2, can, w, h){
@@ -288,15 +289,16 @@ function smoothPts(pts, steps = 8){
 function polyPath(poly, dx = 0, dy = 0){ ctx.beginPath(); poly.forEach(([x,y],i) => i ? ctx.lineTo(x+dx,y+dy) : ctx.moveTo(x+dx,y+dy)); ctx.closePath(); }
 function inPoly(poly, x, y){
   let c = false;
-  for (let i=0, j=poly.length-1; i<poly.length; j=i++){ const [xi,yi] = poly[i], [xj,yj] = poly[j];
+  for (let i=0, j=poly.length-1; i<poly.length; j=i++){ const p = poly[i], q = poly[j], xi = p[0], yi = p[1], xj = q[0], yj = q[1];
     if ((yi > y) !== (yj > y) && x < (xj-xi)*(y-yi)/(yj-yi) + xi) c = !c; }
   return c;
 }
 function polyEdgeD(poly, x, y){
-  let m = 1e9;
-  for (let i=0, j=poly.length-1; i<poly.length; j=i++){ const [ax,ay] = poly[j], [bx,by] = poly[i], dx = bx-ax, dy = by-ay, l = dx*dx+dy*dy;
-    const t = l ? Math.max(0, Math.min(1, ((x-ax)*dx+(y-ay)*dy)/l)) : 0; m = Math.min(m, Math.hypot(x-ax-dx*t, y-ay-dy*t)); }
-  return m;
+  let m = Infinity;   // squared distance; one square root at the end (Math.hypot is slow and this runs a lot)
+  for (let i=0, j=poly.length-1; i<poly.length; j=i++){ const a = poly[j], b = poly[i], ax = a[0], ay = a[1], dx = b[0]-ax, dy = b[1]-ay, l = dx*dx+dy*dy;
+    let t = l ? ((x-ax)*dx+(y-ay)*dy)/l : 0; t = t < 0 ? 0 : t > 1 ? 1 : t;
+    const ex = x-ax-dx*t, ey = y-ay-dy*t, e = ex*ex+ey*ey; if (e < m) m = e; }
+  return Math.sqrt(m);
 }
 // inside the outline and at least `margin` away from its edge
 const insidePoly = (poly, x, y, margin = 0) => inPoly(poly, x, y) && (!margin || polyEdgeD(poly, x, y) > margin);

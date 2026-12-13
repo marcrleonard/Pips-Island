@@ -108,12 +108,23 @@ const MARK_Y = { owl:55, duck:48, hog:52, crab:52, mole:62, mouse:56, seal:50, p
 function drawMarkers(t){
   S.npcs.forEach(n => { if (n.scene!==S.scene) return; const k = npcMarker(n); if (k) marker(n.x, n.y - MARK_Y[n.id], t, k); });
 }
+// The soft storybook vignette, painted once per screen size at quarter resolution (it is only a smooth gradient).
+let vignetteCache = null;
+function vignette(){
+  const w = innerWidth, h = innerHeight;
+  if (vignetteCache?.w === w && vignetteCache.h === h) return vignetteCache.can;
+  const can = document.createElement('canvas'); can.width = Math.ceil(w/4); can.height = Math.ceil(h/4);
+  const x = can.getContext('2d'); x.scale(can.width/w, can.height/h);
+  const vg = x.createRadialGradient(w/2,h/2,Math.min(w,h)*0.45,w/2,h/2,Math.max(w,h)*0.75);
+  vg.addColorStop(0,'rgba(52,67,58,0)'); vg.addColorStop(1,'rgba(52,67,58,.14)');
+  x.fillStyle = vg; x.fillRect(0,0,w,h);
+  vignetteCache = { w, h, can };
+  return can;
+}
 function drawOverlays(t){
   // soft storybook vignette
   ctx.setTransform(DPR,0,0,DPR,0,0);
-  const vg = ctx.createRadialGradient(innerWidth/2,innerHeight/2,Math.min(innerWidth,innerHeight)*0.45,innerWidth/2,innerHeight/2,Math.max(innerWidth,innerHeight)*0.75);
-  vg.addColorStop(0,'rgba(52,67,58,0)'); vg.addColorStop(1,'rgba(52,67,58,.14)');
-  ctx.fillStyle = vg; ctx.fillRect(0,0,innerWidth,innerHeight);
+  ctx.drawImage(vignette(), 0, 0, innerWidth, innerHeight);
   drawMap(t);
   drawTideGauge(t);
   if (S.trans) {

@@ -130,7 +130,7 @@ function update(dt){
   const fitZ = Math.min(innerWidth/(CW*0.95), (innerHeight-90)/(CH*0.95));
   // the climb is framed tighter so there's less in the frame and it feels like a path, not a map
   const sceneZoom = S.scene==='highland' ? 1.2 : 1;
-  const zT = (showing ? Math.min(cam.baseZ, fitZ) : cam.baseZ) * sceneZoom;
+  const zT = cam.zT = (showing ? Math.min(cam.baseZ, fitZ) : cam.baseZ) * sceneZoom;
   if (Math.abs(cam.z - zT) > 0.0005) { cam.z += (zT - cam.z)*Math.min(1, dt*2.4); cam.vw = innerWidth/cam.z; cam.vh = innerHeight/cam.z; }
   // When a dialog is open, frame Pip in the space between the top HUD and the dialog card.
   const topPad = S.dialog ? 70 : Math.min(innerHeight*0.32, 240);   // lean past the top edge so the HUD and map never hide the top of a scene

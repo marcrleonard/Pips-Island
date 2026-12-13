@@ -58,8 +58,20 @@ function drawMap(t){
 // Highlands climb) show a window of the same shape that follows Pip up and down.
 const MAP_DOT = { owl:'#a58467', duck:'#fffdf6', hog:'#8f6b50', crab:'#e07355', mole:'#6b5e58', mouse:'#c9a27a', seal:'#b8c2c6',
   puffin:'#2e3138', nana:'#8a6fb0', pebble:'#2e3138', willow:'#b58a5a', juniper:'#cb9f67', pine:'#cf6b40', lark:'#b79a6e', marina:'#7f9a5a' };
+// The terrain shrunk to map size once, so each frame copies a small image instead of scaling the whole painting.
+let mapGroundCache = null;
+function mapGround(layers, SW, SH, k){
+  const c = mapGroundCache;
+  if (c && c.k === k && c.layers.length === layers.length && c.layers.every((L, i) => L === layers[i].can)) return c.can;
+  const can = c?.can || document.createElement('canvas');
+  can.width = Math.ceil(SW*k); can.height = Math.ceil(SH*k);
+  const x = can.getContext('2d'); x.imageSmoothingQuality = 'high';
+  for (const L of layers) x.drawImage(L.can, 0, 0, can.width, can.height);
+  mapGroundCache = { can, k, layers: layers.map(L => L.can) };
+  return can;
+}
 function paintedMap(t, w, h){
-  const layers = terrainForScene(S.scene).map(name => storyTerrain[name]).filter(L => L?.can.complete && L.can.naturalWidth);
+  const layers = terrainForScene(S.scene).map(name => storyTerrain[name]).filter(L => L?.can);
   if (!layers.length) return false;
   const [SW, SH] = sceneDims(S.scene), aspect = w / h;
   let vx = 0, vy = 0, vw = SW, vh = SH;
@@ -67,8 +79,7 @@ function paintedMap(t, w, h){
   else { vw = SW; vh = SW / aspect; vy = Math.max(0, Math.min(SH - vh, S.player.y - vh/2)); }
   const k = w / vw, u = 1/k, R = (w > 200 ? 5.5 : 4.5)*u;
   mctx.setTransform(DPR*k,0,0,DPR*k,-vx*DPR*k,-vy*DPR*k);
-  mctx.imageSmoothingQuality = 'high';
-  for (const L of layers) mctx.drawImage(L.can, 0, 0, SW, SH);
+  mctx.drawImage(mapGround(layers, SW, SH, DPR*k), 0, 0, SW, SH);
   const c = (x,y,r,f) => { mctx.beginPath(); mctx.arc(x,y,r,0,Math.PI*2); mctx.fillStyle=f; mctx.fill(); };
   for (const n of S.npcs) {
     if (n.scene !== S.scene) continue;

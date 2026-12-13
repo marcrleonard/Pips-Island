@@ -2,18 +2,41 @@
 // ---------- Pathfinding (tap-to-walk goes around trees, ponds and corners) ----------
 const GRID = 20;
 const grids = {};
-function getGrid(scene){
-  const key = scene==='cave' ? 'cave'+digStage() : scene;
-  if (grids[key]) return grids[key];
+// The grid is built a few cells per frame in the background (warmGrid) so the first tap in a scene doesn't freeze the
+// game; a tap before it's done finishes the rest at once.
+function gridKey(scene){ return scene==='cave' ? 'cave'+digStage() : scene; }
+function startGrid(scene){
   const [SW,SH] = sceneDims(scene);
-  const fn = scene==='cave' ? caveWalkable : scene==='cove' ? coveWalkable : scene==='isle' ? isleWalkable : scene==='highland' ? highlandWalkable : scene==='deep' ? deepWalkable : walkable;
-  const gw = Math.ceil(SW/GRID), gh = Math.ceil(SH/GRID), ok = new Uint8Array(gw*gh);
-  const m = 9; // keep a little clearance so paths don't scrape obstacles
-  for (let y=0;y<gh;y++) for (let x=0;x<gw;x++) {
-    const cx = (x+0.5)*GRID, cy = (y+0.5)*GRID;
-    ok[y*gw+x] = fn(cx,cy) && fn(cx+m,cy) && fn(cx-m,cy) && fn(cx,cy+m) && fn(cx,cy-m) ? 1 : 0;
+  const raw = scene==='cave' ? caveWalkable : scene==='cove' ? coveWalkable : scene==='isle' ? isleWalkable : scene==='highland' ? highlandWalkable : scene==='deep' ? deepWalkable : walkable;
+  const gw = Math.ceil(SW/GRID), gh = Math.ceil(SH/GRID);
+  // Route checks sample the walkable shape thousands of times per tap; remember each answer on a 4 px lattice
+  // (0 unknown, 1 blocked, 2 open). It lives with the grid, so it's thrown away whenever the grids are.
+  const mw = Math.ceil(SW/4), mh = Math.ceil(SH/4), memo = new Uint8Array(mw*mh);
+  const fn = (x, y) => {
+    const mx = Math.round(x/4), my = Math.round(y/4);
+    if (mx < 0 || my < 0 || mx >= mw || my >= mh) return raw(x, y);
+    const i = my*mw + mx; let v = memo[i];
+    if (!v) v = memo[i] = raw(mx*4, my*4) ? 2 : 1;
+    return v === 2;
+  };
+  return grids[gridKey(scene)] = { gw, gh, ok: new Uint8Array(gw*gh), fn, raw, done: 0 };
+}
+function buildCells(G, until){
+  const m = 9, fn = G.raw, N = G.gw*G.gh; // m: a little clearance so paths don't scrape obstacles
+  while (G.done < N) {
+    if ((G.done & 7) === 0 && performance.now() > until) return;
+    const i = G.done++, cx = (i%G.gw+0.5)*GRID, cy = (((i/G.gw)|0)+0.5)*GRID;
+    G.ok[i] = fn(cx,cy) && fn(cx+m,cy) && fn(cx-m,cy) && fn(cx,cy+m) && fn(cx,cy-m) ? 1 : 0;
   }
-  return grids[key] = { gw, gh, ok, fn };
+}
+function getGrid(scene){
+  const G = grids[gridKey(scene)] || startGrid(scene);
+  buildCells(G, Infinity);
+  return G;
+}
+function warmGrid(scene, ms){
+  const G = grids[gridKey(scene)] || startGrid(scene);
+  buildCells(G, performance.now() + ms);
 }
 function cellOf(G,x,y){ return [Math.max(0,Math.min(G.gw-1,Math.floor(x/GRID))), Math.max(0,Math.min(G.gh-1,Math.floor(y/GRID)))]; }
 function nearestOpen(G,cx,cy){

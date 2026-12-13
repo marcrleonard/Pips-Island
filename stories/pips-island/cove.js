@@ -437,7 +437,7 @@ function drawCoveTop(){
 let wetSandPat = null;
 function coveWetSand(){
   if (wetSandPat) return wetSandPat;
-  const T = storyTerrain['cove-top']; if (!T?.can.complete || !T.can.naturalWidth) return null;
+  const T = storyTerrain['cove-top']; if (!T?.can) return null;
   // open sand from mid-beach, mirrored into a 2x2 tile so the repeat has no seams
   const k = T.k, sw = Math.round(220*k), sh = Math.round(90*k), c = document.createElement('canvas'); c.width = sw*2; c.height = sh*2; const x = c.getContext('2d');
   x.filter = 'brightness(.8) saturate(.85) sepia(.1)';
