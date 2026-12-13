@@ -122,7 +122,7 @@ function updateIsle(dt){
       e.caught = true; e.caughtAt = S.t; e.cx = air.x; e.cy = air.y; q.eels.have++; chime([988,1319,1568],0.08); renderQuests();
       pop(e.x, e.y-40, `${q.eels.have} sand eel${q.eels.have===1?'':'s'}`);
       if (!earlyFind('eels','nana','pip.early.eel') && q.eels.have===4 && q.eels.state!=='done')
-        setTimeout(() => { if (!S.dialog) speak(q.eels.state==='new' ? 'pip.eels.all.early' : 'pip.eels.all'); }, 600);
+        gameDelay(() => { if (!S.dialog) speak(q.eels.state==='new' ? 'pip.eels.all.early' : 'pip.eels.all'); }, 600);
     }
   }
   // the puffins on the hill flap and squawk when Pip comes close
@@ -362,6 +362,6 @@ function startDay3(quiet){
   S.decoPuffins = DECO_PUFFINS.map(([x,y,f],i) => ({ x, y, f, i, flap:0, armed:true }));
   for (const k in grids) delete grids[k];
   clearGround(); renderQuests();
-  if (!quiet) setTimeout(() => speak('pip.day3.start'), 400);
+  if (!quiet) gameDelay(() => speak('pip.day3.start'), 400);
 }
 const startDay = n => n >= 5 ? startDay5() : n >= 4 ? startDay4() : n >= 3 ? startDay3() : startDay2();

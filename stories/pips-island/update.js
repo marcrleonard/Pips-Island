@@ -2,6 +2,11 @@
 // ---------- Update ----------
 function update(dt){
   S.t += dt;
+  for (const timer of S.timers) {
+    if (timer.at > S.t) continue;
+    S.timers.delete(timer);
+    timer.run();
+  }
   const P = S.player;
   let vx = 0, vy = 0;
   if (!S.dialog && !S.finished && !S.trans && !S.show) {
@@ -62,7 +67,7 @@ function update(dt){
       dk.state='follow'; chime([784,988,1175],0.09); pop(dk.x, dk.y-40, 'Peep peep!'); renderQuests();
       earlyFind('duck','duck','pip.early.duck');
       const n = S.ducklings.filter(d=>d.state==='follow').length;
-      if (n===3) setTimeout(() => !S.dialog && speak('pip.ducks.all'), 700);
+      if (n===3) gameDelay(() => !S.dialog && speak('pip.ducks.all'), 700);
     }
     if (dk.state==='follow') {
       followIdx++;
@@ -83,14 +88,14 @@ function update(dt){
     if (S.scene==='island' && b.berry && S.quests.berry.state!=='done' && S.quests.berry.have < 5 && d2(P.x,P.y,b.x,b.y) < 62) {
       b.berry=false; S.quests.berry.have++; chime([880,1175],0.08); pop(b.x, b.y-46, `${S.quests.berry.have} blueberr${S.quests.berry.have===1?'y':'ies'}`); renderQuests();
       earlyFind('berry','hog','pip.early.berry');
-      if (S.quests.berry.have===5 && S.quests.berry.state!=='new') setTimeout(() => !S.dialog && speak('pip.berries.all'), 600);
+      if (S.quests.berry.have===5 && S.quests.berry.state!=='new') gameDelay(() => !S.dialog && speak('pip.berries.all'), 600);
     }
   }
   // shell
   const sh = S.shell;
   if (S.scene==='island' && !sh.taken && d2(P.x,P.y,sh.x,sh.y) < 55) {
     sh.taken = true; S.quests.shell.have = true; S.hinted.add('crab'); chime([988,1319,1568],0.1); pop(sh.x, sh.y-40, 'A shiny shell!'); renderQuests();
-    setTimeout(() => !S.dialog && speak('pip.shell.found'), 600);
+    gameDelay(() => !S.dialog && speak('pip.shell.found'), 600);
   }
 
   if (S.scene==='cave') updateCave(dt); else if (S.scene==='cove') { updateCove(dt); updateCoveDive(); } else if (S.scene==='isle') updateIsle(dt); else if (S.scene==='highland') updateHighland(dt); else if (S.scene==='deep') updateDeep(dt); else { updateDoor(); updateNorthPath(); }

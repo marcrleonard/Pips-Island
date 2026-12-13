@@ -3,9 +3,9 @@
 let S;
 function init(){
   cam.snap = true;
-  if (typeof songTimers !== 'undefined') { songTimers.forEach(clearTimeout); songTimers.length = 0; }
+  songTimers.length = 0;
   S = {
-    t: 0,
+    t: 0, timers: new Set(),
     player: { x:1150, y:1000, face:1, walk:0, moving:false, target:null },
     trail: [],
     quests: {
@@ -15,7 +15,7 @@ function init(){
       glow: { state:'new', have:0 },
       song: { state:'new', round:0, input:[], playing:false },
     },
-    hinted: new Set(), metOwl: false, day: 1, early: {}, tideT: 0, pools: [], wood: [], coveDecos: [], boat: false, boatT: 0, coveLadderArmed: false, ladder2Armed: false, visitedCove: false, endTimer: null,
+    hinted: new Set(), metOwl: false, day: 1, early: {}, tideT: 0, pools: [], wood: [], coveDecos: [], boat: false, boatT: 0, coveLadderArmed: false, ladder2Armed: false, visitedCove: false,
     scene: 'island', trans: null, doorArmed: true, shaftArmed: false, visitedCave: false, lightT: 0,
     lit: LANTERNS.map(() => 0), litOn: LANTERNS.map(() => false), show: null, sparks: [], moths: [], hasLantern: false, moleLantern: false,
     glowcaps: GLOWCAP_SPOTS.map(([x,y]) => ({x,y,taken:false})),

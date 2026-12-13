@@ -100,7 +100,7 @@ function updateHighland(dt){
       for (const k in grids) delete grids[k];
       earlyFind('trail','juniper','pip.early.trail');
       pop(L.x, L.y-48, `${q.trail.lit} lantern${q.trail.lit===1?'':'s'} lit`);
-      if (q.trail.lit===3 && q.trail.state!=='done') setTimeout(() => { if (!S.dialog && q.trail.state!=='done') speak(q.trail.state==='new' ? 'pip.trail.all.early' : 'pip.trail.all'); }, 600);
+      if (q.trail.lit===3 && q.trail.state!=='done') gameDelay(() => { if (!S.dialog && q.trail.state!=='done') speak(q.trail.state==='new' ? 'pip.trail.all.early' : 'pip.trail.all'); }, 600);
     }
   }
   // pick up bridge planks
@@ -109,7 +109,7 @@ function updateHighland(dt){
       pk.taken = true; q.bridge.have++; chime([660,880],0.09); renderQuests();
       earlyFind('bridge','pine','pip.early.plank');
       pop(pk.x, pk.y-40, `${q.bridge.have} plank${q.bridge.have===1?'':'s'}`);
-      if (q.bridge.have===3 && q.bridge.state!=='done') setTimeout(() => { if (!S.dialog && q.bridge.state!=='done') speak(q.bridge.state==='new' ? 'pip.plank.all.early' : 'pip.plank.all'); }, 600);
+      if (q.bridge.have===3 && q.bridge.state!=='done') gameDelay(() => { if (!S.dialog && q.bridge.state!=='done') speak(q.bridge.state==='new' ? 'pip.plank.all.early' : 'pip.plank.all'); }, 600);
     }
   }
   // thistle seeds drift on the wind; catch one by being near it
@@ -122,7 +122,7 @@ function updateHighland(dt){
       sd.caught = true; q.seeds.have++; chime([988,1319,1568],0.08); renderQuests();
       earlyFind('seeds','lark','pip.early.seed');
       pop(sd.px, sd.py-24, `${q.seeds.have} seed${q.seeds.have===1?'':'s'}`);
-      if (q.seeds.have===4 && q.seeds.state!=='done') setTimeout(() => { if (!S.dialog && q.seeds.state!=='done') speak(q.seeds.state==='new' ? 'pip.seeds.all.early' : 'pip.seeds.all'); }, 600);
+      if (q.seeds.have===4 && q.seeds.state!=='done') gameDelay(() => { if (!S.dialog && q.seeds.state!=='done') speak(q.seeds.state==='new' ? 'pip.seeds.all.early' : 'pip.seeds.all'); }, 600);
     }
   }
   // friends that have somewhere to be amble there (the ending walk is driven by update.js's ending loop instead,
@@ -692,7 +692,7 @@ function updateNorthPath(){
   if (!S.northArmed || d >= near || S.dialog || S.ending || S.trans) return;
   if (S.day >= 4) { goTo('highland'); return; }
   S.northArmed = false; pop(NORTH_PATH.x, NORTH_PATH.y-46, 'Too misty to climb today');
-  if (!S.dialog && !S.northWondered) { S.northWondered = true; setTimeout(() => { if (!S.dialog) speak('pip.north.locked'); }, 350); }
+  if (!S.dialog && !S.northWondered) { S.northWondered = true; gameDelay(() => { if (!S.dialog) speak('pip.north.locked'); }, 350); }
 }
 // The trailhead on the island: a path that narrows as it climbs north between two grassy mounds, a signpost
 // beside it, and beyond the gap either a wall of mist (Days 1-3) or the open trail (Day 4 on).
@@ -765,5 +765,5 @@ function startDay4(quiet){
   S.npcs.push({ id:'lark', name:'Lark', x:900, y:600, near:false, scene:'highland', gliding:true });
   for (const k in grids) delete grids[k];
   clearGround(); renderQuests(); running = true;
-  if (!quiet) setTimeout(() => speak('pip.day4.start'), 400);
+  if (!quiet) gameDelay(() => speak('pip.day4.start'), 400);
 }

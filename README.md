@@ -46,6 +46,8 @@ works for players who are still learning to read.
 - **Storybook art.** Painted cast, props and textured terrain, with Canvas 2D lighting, water and effects.
 - **Play offline.** A single HTML file can include the game, artwork and all 377 recordings. The hosted game loads each area as you reach it.
 
+Tap the gear to pause, start over or choose any of the five days. Confirming a day replaces the current save with that morning.
+
 ## Play on a tablet
 
 Open [Pip’s Island](https://pipsisland.marcrleonard.com/) in the profile that will play the game.
@@ -56,6 +58,21 @@ For trips, tap **Save for offline play** on the title screen while connected to 
 **Ready to play offline**, then try reopening the game in airplane mode. The download includes all five
 days and the recorded voices. The button appears in browsers that support service workers and storage.
 Clearing site data removes both the download and saved progress.
+
+### Fire tablet APK
+
+With USB debugging enabled, connect the Fire to your Mac, approve the computer from the
+adult profile and switch to the child's profile. From the project root, run
+`sh tools/fire.sh` to install and open `dist/Pips-Island.apk` for the current secondary user.
+The script refuses the owner profile. Amazon Kids may block installation or hide the icon.
+If the app is installed but hidden, try `sh tools/fire.sh launch` while connected.
+The parent-approved website above is the fallback. Disable USB debugging when done.
+
+Rebuild with `python3 tools/apk.py` using JDK 17 and the Android SDK (Build Tools and a
+platform installed, `ANDROID_HOME` pointing to the SDK). The fullscreen WebView uses the
+offline game with no internet permission. Saves are separate from the browser.
+Keep the git-ignored `.fire-signing/` directory private and backed up. Updates need the
+same signing key to install over the existing app and keep progress.
 
 ## Quick start
 

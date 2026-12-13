@@ -100,11 +100,11 @@ function updateDoor(){
 const songTimers = [];
 function ring(i){ const c = S.crystals[i]; c.flash = 1; chime([NOTES[i]], 0.32); }
 function playSequence(){
-  const sg = S.quests.song; songTimers.forEach(clearTimeout); songTimers.length = 0;
+  const sg = S.quests.song; songTimers.forEach(timer => S.timers.delete(timer)); songTimers.length = 0;
   sg.playing = true; sg.input = [];
   const seq = SONG_ROUNDS[sg.round];
-  seq.forEach((ci,k) => songTimers.push(setTimeout(() => ring(ci), 700 + k*700)));
-  songTimers.push(setTimeout(() => { sg.playing = false; fernSays('mouse.song.turn', 'Your turn!'); }, 700 + seq.length*700 + 150));
+  seq.forEach((ci,k) => songTimers.push(gameDelay(() => ring(ci), 700 + k*700)));
+  songTimers.push(gameDelay(() => { sg.playing = false; fernSays('mouse.song.turn', 'Your turn!'); }, 700 + seq.length*700 + 150));
 }
 // Fern talks during the song game without opening the dialog box: her line plays and floats up as a pop.
 function fernSays(id, text){ pop(1215, 470, text); if (!S.dialog) playConversationVoice(id); }
@@ -119,17 +119,17 @@ function touchCrystal(i){
       sg.round++; sg.input = []; renderQuests();
       if (sg.round >= SONG_ROUNDS.length) {
         sg.state = 'done';
-        songTimers.push(setTimeout(() => { chime([523,659,784,1046,1319],0.12); speak(['mouse.thanks', allDone() ? 'mouse.gotell' : null]); renderQuests(); }, 600));
+        songTimers.push(gameDelay(() => { chime([523,659,784,1046,1319],0.12); speak(['mouse.thanks', allDone() ? 'mouse.gotell' : null]); renderQuests(); }, 600));
       } else {
         fernSays('mouse.song.next', 'Ready for the next one?');
-        sg.playing = true; songTimers.push(setTimeout(playSequence, 2600));
+        sg.playing = true; songTimers.push(gameDelay(playSequence, 2600));
       }
     }
   } else {
     fernSays('mouse.song.oops', 'Oops! Listen again');
     sg.input = []; sg.playing = true;
-    songTimers.push(setTimeout(() => chime([330,262],0.18), 250));
-    songTimers.push(setTimeout(playSequence, 2400));
+    songTimers.push(gameDelay(() => chime([330,262],0.18), 250));
+    songTimers.push(gameDelay(playSequence, 2400));
   }
 }
 
@@ -146,7 +146,7 @@ function updateCave(dt){
       g.taken = true; q.glow.have++; chime([1047,1319,1568],0.08); renderQuests();
       earlyFind('glow','mole', 'pip.early.glow');
       pop(g.x, g.y-40, `${q.glow.have} glowcap${q.glow.have===1?'':'s'}`);
-      if (q.glow.have===4 && q.glow.state!=='done') setTimeout(() => !S.dialog && speak('pip.glow.all'), 600);
+      if (q.glow.have===4 && q.glow.state!=='done') gameDelay(() => !S.dialog && speak('pip.glow.all'), 600);
     }
   }
   S.crystals.forEach((c,i) => {

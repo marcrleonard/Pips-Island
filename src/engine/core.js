@@ -1,3 +1,10 @@
+// Story cues follow game time so menus pause them and new games discard them.
+function gameDelay(run, ms){
+  const timer = { run, at: S.t + ms / 1000 };
+  S.timers.add(timer);
+  return timer;
+}
+
 // Canvas, shared helpers.
 const cvs = document.getElementById('game');
 const mainCtx = cvs.getContext('2d');

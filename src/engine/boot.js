@@ -16,6 +16,7 @@ function showSceneLoading(load){
 }
 function frame(now){
   const dt = Math.min(0.05, (now-last)/1000); last = now;
+  if (dayMenu.open) { requestAnimationFrame(frame); return; }
   if (running && (sceneLoad?.scene !== S.scene || sceneDay !== S.day)) {
     sceneLoad = S.trans?.swapped ? S.trans.load : prepareScene(S.scene);
     sceneDay = S.day;
@@ -45,21 +46,15 @@ document.getElementById('start').addEventListener('click', () => {
   if (location.hash === '#day5') { startDay5(); return; }
   if (saved) {
     restoreSave(saved);
-    if (saved.progress) setTimeout(() => speak('pip.welcome'), 400);
-    else if (saved.day >= 2) setTimeout(() => speak(`pip.day${saved.day}.start`), 400);
-    else setTimeout(() => speak('pip.start'), 400);
+    if (saved.progress) gameDelay(() => speak('pip.welcome'), 400);
+    else if (saved.day >= 2) gameDelay(() => speak(`pip.day${saved.day}.start`), 400);
+    else gameDelay(() => speak('pip.start'), 400);
     return;
   }
-  setTimeout(() => speak('pip.start'), 400);
+  gameDelay(() => speak('pip.start'), 400);
 });
-document.getElementById('newgame').addEventListener('click', () => {
-  clearSave(); init(); begin();
-  setTimeout(() => speak('pip.start'), 400);
-});
+document.getElementById('newgame').addEventListener('click', () => openDayMenu(1));
 document.getElementById('wake').addEventListener('click', () => startDay(S.day + 1));
-document.getElementById('again').addEventListener('click', () => {
-  document.getElementById('end').hidden = true; clearSave(); init(); running = true;
-  setTimeout(() => speak('pip.again'), 300);
-});
+document.getElementById('again').addEventListener('click', () => openDayMenu(1));
 
 resize(); init(); requestAnimationFrame(frame);

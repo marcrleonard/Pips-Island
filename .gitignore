@@ -4,3 +4,6 @@ __pycache__/
 *.pyc
 .DS_Store
 .idea/
+
+# Local Fire tablet signing key
+.fire-signing/

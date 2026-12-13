@@ -6,7 +6,16 @@
  "days": [
   1,
   2,
-  3
+  3,
+  4,
+  5
+ ],
+ "dayMenu": [
+  ["Start over", "duck"],
+  ["Seagrass Cove", "pools"],
+  ["Puffin Isle", "sail"],
+  ["Cloudtop Highlands", "trail"],
+  ["The Deep", "jellies"]
  ],
  "quests": [
   {

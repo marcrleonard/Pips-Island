@@ -2,6 +2,7 @@
 // ---------- Input ----------
 const keys = {};
 addEventListener('keydown', e => {
+  if (dayMenu.open || e.target.closest?.('button') || e.defaultPrevented) return;
   if (S.dialog && (e.key===' '||e.key==='Enter')) { advance(); e.preventDefault(); return; }
   keys[e.key.toLowerCase()] = true;
 });

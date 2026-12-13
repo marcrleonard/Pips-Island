@@ -1,7 +1,7 @@
 // Island minimap.
 // ---------- Minimap ----------
 const mapEl = document.getElementById('map'), mctx = mapEl.getContext('2d');
-const toggleMap = e => { e.stopPropagation(); mapEl.classList.toggle('big'); mapEl.setAttribute('aria-label', mapEl.classList.contains('big') ? 'Island map, tap to make smaller' : 'Island map, tap to make bigger'); };
+const toggleMap = e => { e?.stopPropagation(); mapEl.classList.toggle('big'); mapEl.setAttribute('aria-label', mapEl.classList.contains('big') ? 'Island map, tap to make smaller' : 'Island map, tap to make bigger'); };
 mapEl.addEventListener('pointerdown', toggleMap);
 mapEl.addEventListener('keydown', e => { if (e.key==='Enter'||e.key===' ') { e.preventDefault(); toggleMap(e); } });
 const NPC_DOT = { owl:'#a58467', duck:'#fffdf6', hog:'#8f6b50', crab:'#e07355' };

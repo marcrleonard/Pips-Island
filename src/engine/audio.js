@@ -32,7 +32,7 @@ const lineAudioPath = l => `audio/voice/${l.speaker}/${l.id}.${AUDIO_EXT}`;
 const ac = () => actx = actx || new (window.AudioContext||window.webkitAudioContext)();
 try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch(e){}   // play even with the ringer switch off
 ['pointerdown','touchend','click','keydown'].forEach(ev => addEventListener(ev, () => {
-  try { const a = ac(); if (a.state !== 'running') a.resume(); } catch(e){}
+  try { const a = ac(); if (!dayMenu.open && a.state !== 'running') a.resume(); } catch(e){}
 }, { capture: true, passive: true }));
 // Recordings are downloaded as conversations occur and kept compressed; each is decoded only
 // when it is about to play, and only the most recent decodes are kept, so phones don't run out of memory.
@@ -82,7 +82,7 @@ function voiceLine(l){
   const tok = voiceTok;
   loadVoice(lineAudioPath(l)).then(buf => {
     if (tok !== voiceTok || !voiceOn) return;
-    const a = ac(); if (a.state !== 'running') a.resume();
+    const a = ac(); if (!dayMenu.open && a.state !== 'running') a.resume();
     const src = a.createBufferSource(); src.buffer = buf; src.connect(a.destination); src.start(); voiceSrc = src;
   }).catch(() => { if (tok === voiceTok) say(l.text, l.speaker); });
 }

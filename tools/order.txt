@@ -21,4 +21,5 @@ stories/pips-island/minimap.js
 stories/pips-island/draw.js
 stories/pips-island/save.js
 src/engine/save.js
+src/engine/day-menu.js
 src/engine/boot.js

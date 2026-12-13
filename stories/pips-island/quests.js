@@ -105,7 +105,7 @@ function startEnding(){
       n.goal = spots[n.id]; sendNpc(n, n.goal[0], n.goal[1], 'highland'); } });
     setGoal(PICNIC.x-30, PICNIC.y+80);
     chime([392,523,659,784,1046],0.18);
-    S.endTimer = setTimeout(() => { S.finished = true; showEndCard(); }, 7000);
+    gameDelay(() => { S.finished = true; showEndCard(); }, 7000);
     return;
   }
   if (S.day===5) {
@@ -117,7 +117,7 @@ function startEnding(){
       n.goal = spots[n.id]; sendNpc(n, n.goal[0], n.goal[1], 'deep'); } });
     setGoal(c.x-20, c.y+70);
     chime([392,523,659,784,1046],0.18);
-    S.endTimer = setTimeout(() => { S.finished = true; showEndCard(); }, 7000);
+    gameDelay(() => { S.finished = true; showEndCard(); }, 7000);
     return;
   }
   const spots = { duck:[bigTree.x-120,bigTree.y+110], hog:[bigTree.x+20,bigTree.y+150], crab:[bigTree.x+130,bigTree.y+100], mole:[bigTree.x+200,bigTree.y+40], mouse:[bigTree.x-190,bigTree.y+50], puffin:[bigTree.x+90,bigTree.y+200] };
@@ -126,7 +126,7 @@ function startEnding(){
   S.ducklings.forEach((d,i) => { d.state='picnic'; d.goal=[bigTree.x-170+i*30, bigTree.y+160+(i%2)*14]; });
   setGoal(bigTree.x-50, bigTree.y+165);
   chime([392,523,659,784,1046],0.18);
-  S.endTimer = setTimeout(() => { S.finished = true; showEndCard(); }, 7000);
+  gameDelay(() => { S.finished = true; showEndCard(); }, 7000);
 }
 function showEndCard(){
   const more = S.day < LAST_DAY;

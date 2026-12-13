@@ -47,7 +47,7 @@ function updateDeep(dt){
       pl.taken = true; q.pearls.have++; chime([1047,1319,1568],0.08); renderQuests();
       earlyFind('pearls','crab','pip.early.pearl');
       pop(pl.x, pl.y-36, `${q.pearls.have} pearl${q.pearls.have===1?'':'s'}`);
-      if (q.pearls.have===3 && q.pearls.state!=='done') setTimeout(() => { if (!S.dialog && q.pearls.state!=='done') speak(q.pearls.state==='new' ? 'pip.pearls.all.early' : 'pip.pearls.all'); }, 600);
+      if (q.pearls.have===3 && q.pearls.state!=='done') gameDelay(() => { if (!S.dialog && q.pearls.state!=='done') speak(q.pearls.state==='new' ? 'pip.pearls.all.early' : 'pip.pearls.all'); }, 600);
     }
   }
   // glow-jellies drift on slow loops; catch by swimming into one
@@ -59,7 +59,7 @@ function updateDeep(dt){
       j.caught = true; q.jellies.have++; chime([784,1047,1319],0.08); renderQuests();
       earlyFind('jellies','seal','pip.early.jelly');
       pop(j.px, j.py-30, `${q.jellies.have} glow-jell${q.jellies.have===1?'y':'ies'}`);
-      if (q.jellies.have===4 && q.jellies.state!=='done') setTimeout(() => { if (!S.dialog && q.jellies.state!=='done') speak(q.jellies.state==='new' ? 'pip.jellies.all.early' : 'pip.jellies.all'); }, 600);
+      if (q.jellies.have===4 && q.jellies.state!=='done') gameDelay(() => { if (!S.dialog && q.jellies.state!=='done') speak(q.jellies.state==='new' ? 'pip.jellies.all.early' : 'pip.jellies.all'); }, 600);
     }
   }
   // anemone lanterns: swim close to light one; lighting all three brightens the trench
@@ -68,7 +68,7 @@ function updateDeep(dt){
       an.lit = true; q.anemones.have++; chime([523,784,1047],0.1); renderQuests();
       earlyFind('anemones','puffin','pip.early.anem');
       pop(an.x, an.y-44, `${q.anemones.have} sea lantern${q.anemones.have===1?'':'s'}`);
-      if (q.anemones.have===3 && q.anemones.state!=='done') setTimeout(() => { if (!S.dialog && q.anemones.state!=='done') speak(q.anemones.state==='new' ? 'pip.anems.all.early' : 'pip.anems.all'); }, 600);
+      if (q.anemones.have===3 && q.anemones.state!=='done') gameDelay(() => { if (!S.dialog && q.anemones.state!=='done') speak(q.anemones.state==='new' ? 'pip.anems.all.early' : 'pip.anems.all'); }, 600);
     }
   }
   if (!S.ending) S.npcs.forEach(n => { if (n.scene==='deep' && n.route) stepNpc(n, dt, 70); });
@@ -414,5 +414,5 @@ function startDay5(quiet){
   place('puffin','Captain Puff', PUFF_SPOT_DEEP.x, PUFF_SPOT_DEEP.y);
   for (const k in grids) delete grids[k];
   clearGround(); renderQuests(); running = true;
-  if (!quiet) setTimeout(() => speak('pip.day5.start'), 400);
+  if (!quiet) gameDelay(() => speak('pip.day5.start'), 400);
 }

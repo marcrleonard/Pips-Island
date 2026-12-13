@@ -17,8 +17,7 @@ function readSave(){
   return null;
 }
 function clearSave(){ try { localStorage.removeItem(SAVE_KEY); } catch (e) {} lastSaved = ''; }
-function saveNow(){
-  const snap = saveSnapshot();          // the story returns null when it is mid-animation and shouldn't be saved
+function saveNow(snap = saveSnapshot()){          // the story returns null when it is mid-animation and shouldn't be saved
   if (!snap) return;
   const body = JSON.stringify(snap);
   if (body === lastSaved) return;

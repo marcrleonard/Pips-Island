@@ -10,7 +10,7 @@ function earlyFind(qid, friendId, convoId){
   const q = S.quests[qid];
   if (!q || q.state !== 'new' || S.early[qid]) return false;
   S.early[qid] = true; S.hinted.add(friendId);
-  setTimeout(() => { if (!S.dialog) speak(convoId); }, 650);
+  gameDelay(() => { if (!S.dialog) speak(convoId); }, 650);
   return true;
 }
 
@@ -139,7 +139,7 @@ function updateCove(dt){
       const said = earlyFind('pools','seal', `pip.pool.${p.k}.early`);
       // only point at Pearl once she has asked
       const all = q.pools.seen===4 ? (q.pools.state==='new' ? 'pip.pools.all.early' : 'pip.pools.all') : null;
-      if (!said) setTimeout(() => { if (!S.dialog) speak([`pip.pool.${p.k}`, all]); }, 350);
+      if (!said) gameDelay(() => { if (!S.dialog) speak([`pip.pool.${p.k}`, all]); }, 350);
     } else if (!p.warned) { p.warned = true; pop(p.x, p.y-46, 'Too deep! Wait for low tide'); }
   }
   // driftwood rides in on the high tide, then lands on the sand when the water goes out
@@ -153,7 +153,7 @@ function updateCove(dt){
       w.state='taken'; q.wood.have++; chime([660,880],0.09); renderQuests();
       pop(w.x, w.y-36, `${q.wood.have} driftwood`);
       if (!earlyFind('wood','puffin','pip.early.wood') && q.wood.have===3 && q.wood.state!=='done')
-        setTimeout(() => { if (!S.dialog) speak(q.wood.state==='new' ? 'pip.wood.all.early' : 'pip.wood.all'); }, 600);
+        gameDelay(() => { if (!S.dialog) speak(q.wood.state==='new' ? 'pip.wood.all.early' : 'pip.wood.all'); }, 600);
     }
   }
   if (S.boatT > 0) S.boatT = Math.max(0, S.boatT - dt);
@@ -557,7 +557,7 @@ function coveDecos(){
 }
 function startDay2(quiet){
   document.getElementById('end').hidden = true;
-  if (S.endTimer) clearTimeout(S.endTimer);
+  S.timers.clear();
   Object.values(S.quests).forEach(q => { q.state = 'done'; });
   S.day = 2; S.ending = 0; S.finished = false; S.dialog = null; dlg.hidden = true;
   S.quests.dig = { state:'new' };
@@ -583,6 +583,6 @@ function startDay2(quiet){
   for (const k in grids) delete grids[k];
   clearGround();
   renderQuests(); running = true;
-  if (!quiet) setTimeout(() => speak('pip.day2.start'), 400);
+  if (!quiet) gameDelay(() => speak('pip.day2.start'), 400);
 }
 
