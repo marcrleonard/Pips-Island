@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pip's Island</title>
+<meta name="description" content="A gentle island adventure for young children. Help Pip the otter find ducklings, sail to Puffin Isle and sing with a whale. Free to play in your browser.">
+<meta property="og:title" content="Pip's Island">
+<meta property="og:description" content="A gentle island adventure about a small otter and his friends. Play it in your browser.">
+<meta name="theme-color" content="#43234d">
+<link rel="icon" href="img/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Grandstander:wght@600;800&display=swap">
+<style>
+:root {
+  color-scheme: light;
+  --plum: #43234d; --paper: #fffaf0; --ink: #34433a; --sea: #113f4a; --sun: #ffd071; --meadow: #a8cf7f;
+  --display: "Grandstander", "Trebuchet MS", system-ui, sans-serif;
+  --read: "Andika", Verdana, system-ui, sans-serif;
+  --gutter: max(5vw, 18px);
+}
+* { box-sizing: border-box; min-width: 0; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.6 var(--read); overflow-x: clip; }
+img { display: block; max-width: 100%; }
+h1, h2, h3 { font-family: var(--display); line-height: 1.05; margin: 0; text-wrap: balance; }
+h2 { font-size: clamp(32px, 4.6vw, 52px); font-weight: 800; }
+h3 { font-size: 24px; font-weight: 800; }
+p { margin: 0; }
+section, footer { padding: clamp(56px, 8vw, 112px) var(--gutter); }
+.wrap { max-width: 1200px; margin-inline: auto; }
+.lead { max-width: 56ch; margin-top: 14px; font-size: 19px; }
+.play {
+  display: inline-block; padding: 16px 34px 13px; border-radius: 999px; background: var(--sun); color: #3a2440;
+  font: 800 23px/1.2 var(--display); text-decoration: none; box-shadow: 0 5px 0 #c9812f; transition: transform .12s, box-shadow .12s;
+}
+.play:hover { transform: translateY(-2px); box-shadow: 0 7px 0 #c9812f; }
+.play:active { transform: translateY(4px); box-shadow: 0 1px 0 #c9812f; }
+:focus-visible { outline: 4px solid #2c6fd1; outline-offset: 4px; }
+
+/* Sunset picnic */
+.hero {
+  position: relative; min-height: max(640px, 100svh); padding: 0 var(--gutter); padding-top: clamp(28px, 6vh, 72px); overflow: hidden; color: #fff;
+  background: radial-gradient(ellipse 62% 78% at 0 0, #43234df2 25%, #43234dbf 55%, #43234d00), url(img/sunset.webp) 60% 100% / cover;
+}
+.hero h1 { font-size: clamp(58px, 10vw, 128px); font-weight: 800; line-height: .92; }
+.hero p { max-width: 32ch; margin: 18px 0 26px; text-wrap: balance; font-size: clamp(19px, 2vw, 23px); line-height: 1.45; text-shadow: 0 1px 10px #43234d; }
+.picnic {
+  position: absolute; right: max(5vw, 18px); bottom: 5%; display: flex; align-items: flex-end; gap: clamp(4px, 1.4vw, 22px);
+  --u: clamp(.42px, .078vw, 1px);
+}
+.picnic img { width: calc(var(--w) * var(--u)); height: auto; filter: drop-shadow(8px 6px 4px #2c401f80); }
+
+/* Map */
+.map { background: radial-gradient(ellipse at 50% 60%, #2f7376, var(--sea) 75%); color: #fff; }
+.map img { width: 100%; margin-top: 36px; border-radius: 18px; }
+
+/* Days */
+.days ol { list-style: none; margin: 44px 0 0; padding: 0; display: grid; grid-template-columns: repeat(12, 1fr); gap: 44px 28px; }
+.days li { grid-column: span 5; }
+.days li:nth-child(4n+1), .days li:nth-child(4n) { grid-column: span 7; }
+.days img { width: 100%; height: clamp(230px, 31vw, 390px); object-fit: cover; border-radius: 18px; }
+.days [src*=day3], .days [src*=day4] { object-position: 50% 12%; }
+.days h3 { margin: 18px 0 6px; }
+.days li p { max-width: 52ch; }
+
+/* Friends */
+.friends { background: var(--meadow); }
+.said { min-height: 124px; margin-top: 28px; padding: 20px 26px; border-radius: 22px; background: var(--paper); font-size: clamp(19px, 2.2vw, 24px); line-height: 1.4; }
+.said b { display: block; font: 800 18px/1.4 var(--display); color: #4d6b2f; }
+.cast { display: grid; grid-template-columns: repeat(8, 1fr); gap: 26px 10px; margin-top: 34px; }
+.cast button {
+  display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 8px; min-height: 176px; padding: 8px 2px;
+  border: 0; border-radius: 18px; background: none; color: inherit; font: 700 16px/1.2 var(--read); cursor: pointer;
+}
+.cast img { max-height: 124px; max-width: 100%; transition: transform .18s; transform-origin: 50% 100%; }
+.cast button:hover img { transform: scale(1.06); }
+.cast button[aria-pressed=true] { background: #ffffff8c; }
+.cast button[aria-pressed=true] img { animation: hop .45s; }
+@keyframes hop { 40% { transform: translateY(-14px); } }
+
+/* Grown-ups */
+.facts { display: grid; grid-template-columns: 1fr 1fr; gap: 30px 56px; margin: 36px 0 0; }
+.facts dt { font: 800 22px/1.2 var(--display); }
+.facts dd { margin: 6px 0 0; max-width: 48ch; }
+
+/* Bedtime */
+footer {
+  display: flex; flex-direction: column; justify-content: flex-start; align-items: flex-start; min-height: 54vw; color: #fff;
+  background: linear-gradient(90deg, #2b1509 28%, #2b150900 46%), url(img/bedtime.webp) 100% 50% / 72vw auto no-repeat #2b1509;
+}
+footer h2 { max-width: 9ch; }
+footer p { max-width: 27ch; margin: 16px 0 28px; font-size: 19px; }
+
+@media (max-width: 1000px) {
+  footer { min-height: 0; padding-bottom: 80vw; background: linear-gradient(#2b1509 calc(100% - 75vw), #2b150900 calc(100% - 62vw)), url(img/bedtime.webp) 50% 100% / 100vw auto no-repeat #2b1509; }
+  footer h2, footer p { max-width: none; }
+}
+@media (max-width: 760px) {
+  .days ol { grid-template-columns: 1fr; gap: 38px; }
+  .days li, .days li:nth-child(n) { grid-column: auto; }
+  .cast { grid-template-columns: repeat(4, 1fr); gap: 16px 4px; }
+  .cast button { min-height: 132px; font-size: 14px; }
+  .cast img { max-height: 84px; }
+  .facts { grid-template-columns: 1fr; }
+  .map { padding-inline: 0; }
+  .map .wrap > :not(img) { margin-inline: var(--gutter); }
+  .map img { border-radius: 0; }
+  .hero { background-size: auto, auto 78%; background-position: 0 0, 68% 100%; background-repeat: no-repeat; background-color: #43234d; }
+  .hero { background-image: linear-gradient(#43234d 24%, #43234d99 36%, #43234d00 48%), url(img/sunset.webp); }
+  .picnic { left: 0; right: 0; bottom: 9%; justify-content: center; --u: min(.142vw, .9px); }
+  .picnic img:first-child, .picnic img:last-child { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } html { scroll-behavior: auto; } }
+</style>
+
+<header class="hero">
+  <div class="wrap">
+    <h1>Pip’s Island</h1>
+    <p>A small otter, an island full of friends, and all the time in the world to explore it.</p>
+    <a class="play" href="https://pipsisland.marcrleonard.com/">Play now</a>
+  </div>
+  <div class="picnic" aria-hidden="true">
+    <img src="img/west-wool.webp" alt="" style="--w:230">
+    <img src="img/hazel.webp" alt="" style="--w:138">
+    <img src="img/west-basket.webp" alt="" style="--w:270">
+    <img src="img/pip-talking.webp" alt="" style="--w:250">
+    <img src="img/duckling.webp" alt="" style="--w:66">
+  </div>
+</header>
+
+<main>
+<section class="map">
+  <div class="wrap">
+    <h2>Every path goes somewhere</h2>
+    <p class="lead">Follow Digby’s tunnel to the sea. Climb above the clouds. Dive under the waves. Each new day opens another part of the world, and the old paths stay open.</p>
+    <img src="img/map.webp" width="1536" height="1024" alt="Painted map of Pip’s Island, showing the oak tree, Digby’s Burrow, Seagrass Cove, Puffin Isle, the High Path, Starbell Hollow and the Deep" loading="lazy">
+  </div>
+</section>
+
+<section class="days">
+  <div class="wrap">
+    <h2>Six days of small adventures</h2>
+    <ol>
+      <li><img src="img/day1.webp" alt="Pip visits Digby Mole in his lantern-lit fossil workshop" loading="lazy"><h3>Day 1: Pip’s Island</h3><p>Three ducklings are hiding in the grass, Hazel needs berries, and it’s far too dark in Digby’s burrow.</p></li>
+      <li><img src="img/day2.webp" alt="Pip swims toward a coral reef with baby turtles" loading="lazy"><h3>Day 2: Seagrass Cove</h3><p>Peek into tide pools when the sea slips away. Then help three baby turtles swim home.</p></li>
+      <li><img src="img/day3.webp" alt="Pip stands in the lighthouse as its great lamp glows gold" loading="lazy"><h3>Day 3: Puffin Isle</h3><p>Sail with Captain Puff, tuck in the pufflings and wake up a sleeping lighthouse.</p></li>
+      <li><img src="img/day4.webp" alt="Pip finds glowing pools in a cave behind a waterfall" loading="lazy"><h3>Day 4: Cloudtop Highlands</h3><p>Mend the rope bridge and climb above the clouds. Behind the waterfall, make up a song of your own.</p></li>
+      <li><img src="img/day5.webp" alt="A whale calf sings four colorful notes to Pip underwater" loading="lazy"><h3>Day 5: The Deep</h3><p>Swim through kelp and glowing jellies. If you sent a song down the waterfall, someone here has learned it.</p></li>
+      <li><img src="img/day6.webp" alt="Pip explores a green valley with an apple orchard and ponies" loading="lazy"><h3>Day 6: Wildflower Cliffs</h3><p>Get the old windmill turning, follow tiny hoofprints and share warm bread at sunset.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="friends">
+  <div class="wrap">
+    <h2>Tap a friend to say hello</h2>
+    <p class="said" id="said" aria-live="polite"><b>Pip</b><span>Good morning, island! I'll go and say hello to Bramble the Owl in the big tree.</span></p>
+    <div class="cast" id="cast">
+      <button type="button" aria-pressed="false" data-clip="pip.start" data-words="Good morning, island! I&#x27;ll go and say hello to Bramble the Owl in the big tree."><img src="img/pip-talking.webp" alt="">Pip</button>
+      <button type="button" aria-pressed="false" data-clip="owl.hint.song" data-words="I can hear someone singing, deep in Digby&#x27;s tunnels. Follow the music to the Echo Cave!"><img src="img/bramble.webp" alt="">Bramble</button>
+      <button type="button" aria-pressed="false" data-clip="duck.after" data-words="The ducklings are learning to paddle. Splish, splash!"><img src="img/mama-duck.webp" alt="">Mama Duck</button>
+      <button type="button" aria-pressed="false" data-clip="hog.after" data-words="My pie is in the oven. It smells like summer!"><img src="img/hazel.webp" alt="">Hazel</button>
+      <button type="button" aria-pressed="false" data-clip="crab.after" data-words="Click, click. My shell sparkles in the sun. Lovely."><img src="img/grandpa-crab.webp" alt="">Grandpa Crab</button>
+      <button type="button" aria-pressed="false" data-clip="mole.digging" data-words="Dig, dig, dig! I can smell the sea. I&#x27;ll keep digging all night!"><img src="img/digby.webp" alt="">Digby</button>
+      <button type="button" aria-pressed="false" data-clip="mouse.d2" data-words="La la la... I&#x27;m writing a second verse. This one is all about the sea!"><img src="img/fern.webp" alt="">Fern</button>
+      <button type="button" aria-pressed="false" data-clip="seal.d4" data-words="Arf! Say hello to the clouds for me, Pip!"><img src="img/pearl-seal.webp" alt="">Pearl</button>
+      <button type="button" aria-pressed="false" data-clip="puffin.after" data-words="She floats like a feather! Tomorrow we sail to Puffin Isle."><img src="img/captain-puff.webp" alt="">Captain Puff</button>
+      <button type="button" aria-pressed="false" data-clip="nana.after" data-words="Listen to them munching! They&#x27;ll be big and strong in no time."><img src="img/nana-puff.webp" alt="">Nana Puff</button>
+      <button type="button" aria-pressed="false" data-clip="pebble.d4" data-words="You&#x27;re climbing SO high! Can you touch a cloud? Can you?!"><img src="img/pebble.webp" alt="">Pebble</button>
+      <button type="button" aria-pressed="false" data-clip="willow.again.busy" data-words="Take your time up here. The clouds aren&#x27;t going anywhere."><img src="img/willow.webp" alt="">Willow</button>
+      <button type="button" aria-pressed="false" data-clip="juniper.after" data-words="The path is so cozy now, all lit up. Thank you, Pip."><img src="img/juniper.webp" alt="">Juniper</button>
+      <button type="button" aria-pressed="false" data-clip="pine.after" data-words="Lovely bridge, isn&#x27;t it? Cross any time, any time!"><img src="img/pine-squirrel.webp" alt="">Pine</button>
+      <button type="button" aria-pressed="false" data-clip="lark.after" data-words="Look at me gliding! The wind is my friend now."><img src="img/lark.webp" alt="">Lark</button>
+      <button type="button" aria-pressed="false" data-clip="marina.again.busy" data-words="Drift a while, little one. There is no hurry in the deep."><img src="img/marina.webp" alt="">Marina</button>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>For the grown-ups</h2>
+    <dl class="facts">
+      <div><dt>Nothing to lose</dt><dd>No timers, no scores and no game over. If a child wanders off to look at a puffin, the day waits for them.</dd></div>
+      <div><dt>Made for new readers</dt><dd>Characters speak their lines out loud, with the words on screen to follow along.</dd></div>
+      <div><dt>Easy to pick up</dt><dd>Tap where Pip should go, or use the arrow keys. It runs in the browser on phones, tablets and computers.</dd></div>
+      <div><dt>Easy to put down</dt><dd>The game saves as you play, on the device you’re using. You can also save it for offline play before a long car ride.</dd></div>
+    </dl>
+  </div>
+</section>
+</main>
+
+<footer>
+  <h2>One more story before bed?</h2>
+  <p>Pip’s Island is free to play. There’s nothing to sign up for.</p>
+  <a class="play" href="https://pipsisland.marcrleonard.com/">Play now</a>
+</footer>
+
+<script>
+{
+  // Each friend's button carries its recording and the words it says (from script.json).
+  const cast = document.getElementById('cast'), said = document.getElementById('said'), voice = new Audio();
+  for (const b of cast.children) b.onclick = () => {
+    for (const other of cast.children) other.setAttribute('aria-pressed', other === b);
+    said.firstElementChild.textContent = b.textContent;
+    said.lastElementChild.textContent = b.dataset.words;
+    voice.src = `voice/${b.dataset.clip}.mp3`;
+    voice.play().catch(() => {});
+  };
+}
+</script>
+</html>

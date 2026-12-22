@@ -6,8 +6,10 @@ mapEl.addEventListener('pointerdown', toggleMap);
 mapEl.addEventListener('keydown', e => { if (e.key==='Enter'||e.key===' ') { e.preventDefault(); toggleMap(e); } });
 const NPC_DOT = { owl:'#a58467', duck:'#fffdf6', hog:'#8f6b50', crab:'#e07355' };
 function drawMap(t){
+  mapEl.hidden = !!S.picnic || inMill(S.scene) || wideHall(S.scene) || S.scene==='home' || S.scene==='garden' || S.scene==='lighthouse';
   const w = mapEl.clientWidth, h = mapEl.clientHeight; if (!w) return;
   if (mapEl.width !== Math.round(w*DPR)) { mapEl.width = Math.round(w*DPR); mapEl.height = Math.round(h*DPR); }
+  if ((smallScene(S.scene) || S.scene==='meadow') && !storyTerrain[S.scene]?.can) return;
   if (paintedMap(t, w, h)) return;
   if (S.scene==='cave') return drawCaveMap(t, w);
   if (S.scene==='cove') return drawCoveMap(t, w);
@@ -66,7 +68,10 @@ function mapGround(layers, SW, SH, k){
   const can = c?.can || document.createElement('canvas');
   can.width = Math.ceil(SW*k); can.height = Math.ceil(SH*k);
   const x = can.getContext('2d'); x.imageSmoothingQuality = 'high';
-  for (const L of layers) x.drawImage(L.can, 0, 0, can.width, can.height);
+  for (const L of layers){
+    const height=L.k ? can.height : can.width*L.can.height/L.can.width;
+    x.drawImage(L.can,0,L.south?can.height-height:0,can.width,height);
+  }
   mapGroundCache = { can, k, layers: layers.map(L => L.can) };
   return can;
 }
@@ -80,7 +85,45 @@ function paintedMap(t, w, h){
   const k = w / vw, u = 1/k, R = (w > 200 ? 5.5 : 4.5)*u;
   mctx.setTransform(DPR*k,0,0,DPR*k,-vx*DPR*k,-vy*DPR*k);
   mctx.drawImage(mapGround(layers, SW, SH, DPR*k), 0, 0, SW, SH);
+  if (S.scene==='island'){
+    const bank=northBank();
+    if (bank) mctx.drawImage(bank,0,0);
+  }
   const c = (x,y,r,f) => { mctx.beginPath(); mctx.arc(x,y,r,0,Math.PI*2); mctx.fillStyle=f; mctx.fill(); };
+  if (S.scene==='island'){
+    const x=pipDoor.x,y=pipDoor.y;
+    mctx.fillStyle='#247975'; mctx.fillRect(x-4*u,y-4*u,8*u,7*u);
+    mctx.fillStyle='#ffdf83'; mctx.beginPath(); mctx.moveTo(x-6*u,y-3*u);
+    mctx.lineTo(x,y-9*u); mctx.lineTo(x+6*u,y-3*u); mctx.fill();
+  }
+  if (S.scene==='highland') c(visits.echo.x,visits.echo.y,4*u,'#89ece3');
+  if (S.scene==='deep' && S.home.echo?.song) c(calfAt.x,calfAt.y,4*u,'#83dafa');
+  if (S.day===6) for (const [x,y] of westDoors[S.scene]||[]) c(x,y,4*u,'#ffe59c');
+  if (S.scene==='cove') c(visits.strand.x,visits.strand.y,4*u,'#ffe79e');
+  if (atShore(S.scene)){
+    if (S.scene==='strand'){
+      c(172,181,5*u,'#ffe79e');c(1330,216,5*u,'#8cdfcb');
+    } else {
+      c(768,973,5*u,'#ffe79e');
+      reefs.forEach(([x,y],i)=>c(x,y,4*u,S.home.turtles?.free.includes(i)?'#a4ff96':'#fff2b3'));
+    }
+  } else if (visits[S.scene]){
+    if (S.scene==='moonwake'){
+      c(665,851,4*u,'#ffe79e');
+      moonPools.forEach(([x,y],i)=>c(x,y,3*u,beacon().heard.includes(i)?'#ffce6f':'#7ae4ee'));
+    } else if (S.scene==='meadow'){
+      for (const p of [meadowGate,visits.hollow]) c(p.x,p.y,4*u,'#a0dc94');
+    } else c(300,403,4*u,'#a0dc94');
+    if (S.scene==='nursery' && S.quests.eels.have===4 && !S.fed)
+      nests.forEach(([x,y],i)=>{if(!S.quests.eels.served.includes(i)) c(x,y,3*u,'#ffefaa');});
+    if (S.scene==='meadow') bells.forEach(([x,y],i)=>c(x,y,3*u,S.visit.bells.includes(i)?'#ffdf79':'#8896ed'));
+  }
+  if (S.scene==='cave') c(visits.workshop.x,visits.workshop.y,4*u,'#ffc367');
+  if (S.scene==='island') c(visits.treehouse.x,visits.treehouse.y,3.5*u,'#bd4933');
+  if (S.scene==='kitchen') {
+    for (const p of kitchenTargets()) c(p.x,p.y,4*u,'#ffefaa');
+    c(kitchenExit.x,kitchenExit.y,4*u,'#a0dc94');
+  }
   for (const n of S.npcs) {
     if (n.scene !== S.scene) continue;
     const ny = n.id==='owl' ? n.y - 60 : n.y, mk = npcMarker(n);

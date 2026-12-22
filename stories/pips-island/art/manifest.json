@@ -1470,19 +1470,1324 @@
         16.5
       ]
     },
-    "north-link": {
-      "atlas": "north-link",
+    "kitchen-flour": {
+      "atlas": "kitchen-props",
       "rect": [
         0,
         0,
-        1424,
-        1104
+        256,
+        256
       ],
       "draw": [
-        -320,
-        -185,
-        640,
+        -23.5,
+        -45,
+        47,
+        47
+      ]
+    },
+    "kitchen-honey": {
+      "atlas": "kitchen-props",
+      "rect": [
+        256,
+        0,
+        256,
+        256
+      ],
+      "draw": [
+        -21.0,
+        -39,
+        42,
+        42
+      ]
+    },
+    "kitchen-berries": {
+      "atlas": "kitchen-props",
+      "rect": [
+        512,
+        0,
+        256,
+        256
+      ],
+      "draw": [
+        -26.0,
+        -48,
+        52,
+        52
+      ]
+    },
+    "kitchen-table": {
+      "atlas": "kitchen-props",
+      "rect": [
+        0,
+        256,
+        256,
+        256
+      ],
+      "draw": [
+        -60.0,
+        -110,
+        120,
+        120
+      ]
+    },
+    "kitchen-bowl": {
+      "atlas": "kitchen-props",
+      "rect": [
+        256,
+        256,
+        256,
+        256
+      ],
+      "draw": [
+        -21.5,
+        -40,
+        43,
+        43
+      ]
+    },
+    "kitchen-pie": {
+      "atlas": "kitchen-props",
+      "rect": [
+        512,
+        256,
+        256,
+        256
+      ],
+      "draw": [
+        -26.0,
+        -46,
+        52,
+        52
+      ]
+    },
+    "chick-hungry": {
+      "atlas": "visits",
+      "rect": [
+        0,
+        0,
+        256,
+        256
+      ],
+      "draw": [
+        -27,
+        -49,
+        54,
+        54
+      ]
+    },
+    "chick-happy": {
+      "atlas": "visits",
+      "rect": [
+        256,
+        0,
+        256,
+        256
+      ],
+      "draw": [
+        -27,
+        -49,
+        54,
+        54
+      ]
+    },
+    "chick-asleep": {
+      "atlas": "visits",
+      "rect": [
+        512,
+        0,
+        256,
+        256
+      ],
+      "draw": [
+        -27,
+        -49,
+        54,
+        54
+      ]
+    },
+    "bell-blue": {
+      "atlas": "visits",
+      "rect": [
+        0,
+        256,
+        246,
+        256
+      ],
+      "draw": [
+        -25,
+        -52,
+        50,
+        54
+      ]
+    },
+    "bell-gold": {
+      "atlas": "visits",
+      "rect": [
+        246,
+        256,
+        222,
+        256
+      ],
+      "draw": [
+        -24,
+        -52,
+        48,
+        54
+      ]
+    },
+    "garden-gate": {
+      "atlas": "visits",
+      "rect": [
+        468,
+        256,
+        300,
+        256
+      ],
+      "draw": [
+        -62,
+        -98,
+        124,
+        106
+      ]
+    },
+    "old-cherry": {
+      "atlas": "meadow-props",
+      "rect": [
+        12,
+        36,
+        617,
+        518
+      ],
+      "draw": [
+        -158,
+        -232,
+        315,
+        264
+      ]
+    },
+    "wild-cherry": {
+      "atlas": "meadow-props",
+      "rect": [
+        642,
+        135,
+        458,
+        393
+      ],
+      "draw": [
+        -49,
+        -130,
+        165,
+        142
+      ]
+    },
+    "hollow-birch": {
+      "atlas": "meadow-props",
+      "rect": [
+        1112,
+        48,
+        363,
+        493
+      ],
+      "draw": [
+        -52,
+        -128,
+        105,
+        142
+      ]
+    },
+    "azalea": {
+      "atlas": "meadow-props",
+      "rect": [
+        21,
+        651,
+        462,
+        267
+      ],
+      "draw": [
+        -46,
+        -44,
+        92,
+        53
+      ]
+    },
+    "daisy-rock": {
+      "atlas": "meadow-props",
+      "rect": [
+        506,
+        650,
+        458,
+        271
+      ],
+      "draw": [
+        -45,
+        -42,
+        90,
+        53
+      ]
+    },
+    "log-seat": {
+      "atlas": "meadow-props",
+      "rect": [
+        1000,
+        651,
+        521,
+        272
+      ],
+      "draw": [
+        -61,
+        -52,
+        122,
+        64
+      ]
+    },
+    "pip-cottage": {
+      "atlas": "pip-cottage",
+      "rect": [
+        0,
+        0,
+        600,
+        400
+      ],
+      "draw": [
+        -114,
+        -128,
+        228,
+        152
+      ]
+    },
+    "stairs": {
+      "atlas": "stairs",
+      "rect": [
+        0,
+        0,
+        300,
+        216
+      ],
+      "draw": [
+        0,
+        0,
+        124.30939226519337,
+        89.50276243093923
+      ]
+    },
+    "seed-bed": {
+      "atlas": "garden-props",
+      "rect": [
+        0,
+        0,
+        256,
+        256
+      ],
+      "draw": [
+        -53.0,
+        -58.300000000000004,
+        106,
+        106
+      ]
+    },
+    "sprout": {
+      "atlas": "garden-props",
+      "rect": [
+        256,
+        0,
+        256,
+        256
+      ],
+      "draw": [
+        -27.0,
+        -41.58,
+        54,
+        54
+      ]
+    },
+    "water-can": {
+      "atlas": "garden-props",
+      "rect": [
+        512,
+        0,
+        256,
+        256
+      ],
+      "draw": [
+        -32.5,
+        -52.0,
+        65,
+        65
+      ]
+    },
+    "sunflower": {
+      "atlas": "garden-props",
+      "rect": [
+        0,
+        256,
+        256,
+        256
+      ],
+      "draw": [
+        -40.0,
+        -72.8,
+        80,
+        80
+      ]
+    },
+    "hollyhock": {
+      "atlas": "garden-props",
+      "rect": [
+        256,
+        256,
+        256,
+        256
+      ],
+      "draw": [
+        -40.0,
+        -72.8,
+        80,
+        80
+      ]
+    },
+    "bluebells": {
+      "atlas": "garden-props",
+      "rect": [
+        512,
+        256,
+        256,
+        256
+      ],
+      "draw": [
+        -40.0,
+        -72.8,
+        80,
+        80
+      ]
+    },
+    "star-book": {
+      "atlas": "star-items",
+      "rect": [
+        0,
+        0,
+        300,
+        300
+      ],
+      "draw": [
+        -23.0,
+        -26,
+        46,
+        46
+      ]
+    },
+    "star-seed": {
+      "atlas": "star-items",
+      "rect": [
+        300,
+        0,
+        300,
+        300
+      ],
+      "draw": [
+        -25.0,
+        -26,
+        50,
+        50
+      ]
+    },
+    "star-flower": {
+      "atlas": "star-items",
+      "rect": [
+        600,
+        0,
+        300,
+        300
+      ],
+      "draw": [
+        -47.0,
+        -89,
+        94,
+        94
+      ]
+    },
+    "bee": {
+      "atlas": "baking",
+      "rect": [
+        0,
+        0,
+        300,
+        300
+      ],
+      "draw": [
+        -25.0,
+        -25.0,
+        50,
+        50
+      ]
+    },
+    "skep": {
+      "atlas": "baking",
+      "rect": [
+        300,
+        0,
+        300,
+        300
+      ],
+      "draw": [
+        -43.0,
+        -78.26,
+        86,
+        86
+      ]
+    },
+    "wild-berries": {
+      "atlas": "baking",
+      "rect": [
+        600,
+        0,
+        300,
+        300
+      ],
+      "draw": [
+        -61.0,
+        -111.02000000000001,
+        122,
+        122
+      ]
+    },
+    "ripe": {
+      "atlas": "baking",
+      "rect": [
+        0,
+        300,
+        300,
+        300
+      ],
+      "draw": [
+        -32.0,
+        -58.24,
+        64,
+        64
+      ]
+    },
+    "green-berry": {
+      "atlas": "baking",
+      "rect": [
+        300,
+        300,
+        300,
+        300
+      ],
+      "draw": [
+        -32.0,
+        -58.24,
+        64,
+        64
+      ]
+    },
+    "pink-berry": {
+      "atlas": "baking",
+      "rect": [
+        600,
+        300,
+        300,
+        300
+      ],
+      "draw": [
+        -32.0,
+        -58.24,
+        64,
+        64
+      ]
+    },
+    "crock": {
+      "atlas": "baking",
+      "rect": [
+        0,
+        600,
+        300,
+        300
+      ],
+      "draw": [
+        -32.0,
+        -58.24,
+        64,
+        64
+      ]
+    },
+    "wheat": {
+      "atlas": "baking",
+      "rect": [
+        300,
+        600,
+        300,
+        300
+      ],
+      "draw": [
+        -32.0,
+        -58.24,
+        64,
+        64
+      ]
+    },
+    "spoon": {
+      "atlas": "baking",
+      "rect": [
+        600,
+        600,
+        300,
+        300
+      ],
+      "draw": [
+        -32.0,
+        -58.24,
+        64,
+        64
+      ]
+    },
+    "flour-scoop": {
+      "atlas": "filling",
+      "rect": [
+        0,
+        0,
+        400,
+        400
+      ],
+      "draw": [
+        -36,
+        -36,
+        72,
+        72
+      ]
+    },
+    "honey-swirl": {
+      "atlas": "filling",
+      "rect": [
+        400,
+        0,
+        400,
+        400
+      ],
+      "draw": [
+        -36,
+        -36,
+        72,
+        72
+      ]
+    },
+    "pie-filling": {
+      "atlas": "filling",
+      "rect": [
+        800,
+        0,
+        400,
+        400
+      ],
+      "draw": [
+        -36,
+        -36,
+        72,
+        72
+      ]
+    },
+    "toy-duck": {
+      "atlas": "puff-bath-items",
+      "rect": [
+        0,
+        0,
+        300,
+        300
+      ],
+      "draw": [
+        -16,
+        -16,
+        32,
+        32
+      ]
+    },
+    "toy-boat": {
+      "atlas": "puff-bath-items",
+      "rect": [
+        300,
+        0,
+        300,
+        300
+      ],
+      "draw": [
+        -16,
+        -16,
+        32,
+        32
+      ]
+    },
+    "toy-octopus": {
+      "atlas": "puff-bath-items",
+      "rect": [
+        600,
+        0,
+        300,
+        300
+      ],
+      "draw": [
+        -16,
+        -16,
+        32,
+        32
+      ]
+    },
+    "toy-turtle": {
+      "atlas": "puff-bath-items",
+      "rect": [
+        0,
+        300,
+        300,
+        300
+      ],
+      "draw": [
+        -16,
+        -16,
+        32,
+        32
+      ]
+    },
+    "puff-soap": {
+      "atlas": "puff-bath-items",
+      "rect": [
+        300,
+        300,
+        300,
+        300
+      ],
+      "draw": [
+        -16,
+        -16,
+        32,
+        32
+      ]
+    },
+    "puff-jug": {
+      "atlas": "puff-bath-items",
+      "rect": [
+        600,
+        300,
+        300,
+        300
+      ],
+      "draw": [
+        -16,
+        -16,
+        32,
+        32
+      ]
+    },
+    "puff-towel": {
+      "atlas": "puff-bath-items",
+      "rect": [
+        0,
+        600,
+        300,
+        300
+      ],
+      "draw": [
+        -16,
+        -16,
+        32,
+        32
+      ]
+    },
+    "puff-foam": {
+      "atlas": "puff-bath-items",
+      "rect": [
+        300,
+        600,
+        300,
+        300
+      ],
+      "draw": [
+        -16,
+        -16,
+        32,
+        32
+      ]
+    },
+    "puff-shell": {
+      "atlas": "puff-bath-items",
+      "rect": [
+        600,
+        600,
+        300,
+        300
+      ],
+      "draw": [
+        -16,
+        -16,
+        32,
+        32
+      ]
+    },
+    "brass-moon": {
+      "atlas": "beacon-brass",
+      "rect": [
+        0,
+        0,
+        300,
+        300
+      ],
+      "draw": [
+        -16,
+        -16,
+        32,
+        32
+      ]
+    },
+    "brass-wave": {
+      "atlas": "beacon-brass",
+      "rect": [
+        300,
+        0,
+        300,
+        300
+      ],
+      "draw": [
+        -16,
+        -16,
+        32,
+        32
+      ]
+    },
+    "brass-shell": {
+      "atlas": "beacon-brass",
+      "rect": [
+        600,
+        0,
+        300,
+        300
+      ],
+      "draw": [
+        -16,
+        -16,
+        32,
+        32
+      ]
+    },
+    "brass-star": {
+      "atlas": "beacon-brass",
+      "rect": [
+        0,
+        300,
+        300,
+        300
+      ],
+      "draw": [
+        -16,
+        -16,
+        32,
+        32
+      ]
+    },
+    "brass-whale": {
+      "atlas": "beacon-brass",
+      "rect": [
+        300,
+        300,
+        300,
+        300
+      ],
+      "draw": [
+        -16,
+        -16,
+        32,
+        32
+      ]
+    },
+    "brass-anchor": {
+      "atlas": "beacon-brass",
+      "rect": [
+        600,
+        300,
+        300,
+        300
+      ],
+      "draw": [
+        -16,
+        -16,
+        32,
+        32
+      ]
+    },
+    "brass-book": {
+      "atlas": "beacon-brass",
+      "rect": [
+        0,
+        600,
+        300,
+        300
+      ],
+      "draw": [
+        -16,
+        -16,
+        32,
+        32
+      ]
+    },
+    "brass-boat": {
+      "atlas": "beacon-brass",
+      "rect": [
+        300,
+        600,
+        300,
+        300
+      ],
+      "draw": [
+        -16,
+        -16,
+        32,
+        32
+      ]
+    },
+    "brass-sun": {
+      "atlas": "beacon-brass",
+      "rect": [
+        600,
+        600,
+        300,
+        300
+      ],
+      "draw": [
+        -16,
+        -16,
+        32,
+        32
+      ]
+    },
+    "postbox": {
+      "atlas": "postprops",
+      "rect": [
+        112,
+        26,
+        250,
+        420
+      ],
+      "draw": [
+        -19,
+        -60,
+        38,
+        60
+      ]
+    },
+    "post-ladder": {
+      "atlas": "postprops",
+      "rect": [
+        566,
+        26,
+        216,
+        418
+      ],
+      "draw": [
+        -26,
+        -111,
+        54,
+        112
+      ]
+    },
+    "letter": {
+      "atlas": "postprops",
+      "rect": [
+        66,
+        482,
+        327,
+        216
+      ],
+      "draw": [
+        -15,
+        -19,
+        30,
+        21
+      ]
+    },
+    "satchel": {
+      "atlas": "postprops",
+      "rect": [
+        462,
+        476,
+        394,
+        367
+      ],
+      "draw": [
+        -20,
+        -37,
+        40,
+        38
+      ]
+    },
+    "mine-door": {
+      "atlas": "fossils",
+      "rect": [
+        22,
+        18,
+        590,
+        584
+      ],
+      "draw": [
+        -47,
+        -91,
+        94,
+        92
+      ]
+    },
+    "ammonite": {
+      "atlas": "fossils",
+      "rect": [
+        648,
+        40,
+        576,
+        571
+      ],
+      "draw": [
+        -25,
+        -50,
+        50,
+        50
+      ]
+    },
+    "frond": {
+      "atlas": "fossils",
+      "rect": [
+        22,
+        638,
+        584,
+        590
+      ],
+      "draw": [
+        -25,
+        -50,
+        50,
+        50
+      ]
+    },
+    "fish-stone": {
+      "atlas": "fossils",
+      "rect": [
+        632,
+        638,
+        598,
+        588
+      ],
+      "draw": [
+        -25,
+        -50,
+        50,
+        50
+      ]
+    },
+    "shore-arch": {
+      "atlas": "shorecritters",
+      "rect": [
+        18,
+        42,
+        604,
+        523
+      ],
+      "draw": [
+        -82,
+        -121,
+        164,
+        140
+      ]
+    },
+    "hatchling": {
+      "atlas": "shorecritters",
+      "rect": [
+        675,
+        160,
+        509,
+        325
+      ],
+      "draw": [
+        -23,
+        -26,
+        46,
+        30
+      ]
+    },
+    "little-swimmer": {
+      "atlas": "shorecritters",
+      "rect": [
+        55,
+        670,
+        531,
+        528
+      ],
+      "draw": [
+        -22,
+        -22,
+        44,
+        44
+      ]
+    },
+    "reef": {
+      "atlas": "shorecritters",
+      "rect": [
+        634,
+        644,
+        576,
         560
+      ],
+      "draw": [
+        -25,
+        -25,
+        50,
+        50
+      ]
+    },
+    "echo-calf": {
+      "atlas": "echo-art",
+      "rect": [
+        34,
+        145,
+        592,
+        326
+      ],
+      "draw": [
+        -106,
+        -57,
+        212,
+        116
+      ]
+    },
+    "echo-falls": {
+      "atlas": "echo-art",
+      "rect": [
+        638,
+        74,
+        618,
+        451
+      ],
+      "draw": [
+        -104,
+        -139,
+        208,
+        152
+      ]
+    },
+    "echo-bowl": {
+      "atlas": "echo-art",
+      "rect": [
+        640,
+        756,
+        614,
+        331
+      ],
+      "draw": [
+        -32,
+        -30,
+        64,
+        34
+      ]
+    },
+    "west-wool": {
+      "atlas": "westprops",
+      "rect": [
+        60,
+        50,
+        340,
+        337
+      ],
+      "draw": [
+        -34.0,
+        -68,
+        68,
+        68
+      ]
+    },
+    "west-gannet": {
+      "atlas": "westprops",
+      "rect": [
+        432,
+        34,
+        375,
+        364
+      ],
+      "draw": [
+        -32.5,
+        -64,
+        65,
+        64
+      ]
+    },
+    "west-pony": {
+      "atlas": "westprops",
+      "rect": [
+        840,
+        33,
+        402,
+        363
+      ],
+      "draw": [
+        -49.0,
+        -89,
+        98,
+        89
+      ]
+    },
+    "west-chick": {
+      "atlas": "westprops",
+      "rect": [
+        45,
+        461,
+        321,
+        330
+      ],
+      "draw": [
+        -19.0,
+        -39,
+        38,
+        39
+      ]
+    },
+    "west-nest": {
+      "atlas": "westprops",
+      "rect": [
+        419,
+        477,
+        404,
+        310
+      ],
+      "draw": [
+        -33.0,
+        -50,
+        66,
+        50
+      ]
+    },
+    "west-grain": {
+      "atlas": "westprops",
+      "rect": [
+        846,
+        437,
+        391,
+        370
+      ],
+      "draw": [
+        -25.0,
+        -48,
+        50,
+        48
+      ]
+    },
+    "west-gate": {
+      "atlas": "westprops",
+      "rect": [
+        10,
+        865,
+        431,
+        350
+      ],
+      "draw": [
+        -61.5,
+        -101,
+        123,
+        101
+      ]
+    },
+    "west-poppies": {
+      "atlas": "westprops",
+      "rect": [
+        454,
+        842,
+        360,
+        374
+      ],
+      "draw": [
+        -30.0,
+        -62,
+        60,
+        62
+      ]
+    },
+    "west-basket": {
+      "atlas": "westprops",
+      "rect": [
+        825,
+        855,
+        425,
+        382
+      ],
+      "draw": [
+        -75.0,
+        -135,
+        150,
+        135
+      ]
+    },
+    "west-gear": {
+      "atlas": "millkit",
+      "rect": [
+        30,
+        20,
+        545,
+        535
+      ],
+      "draw": [
+        -29.0,
+        -57,
+        58,
+        57
+      ]
+    },
+    "west-sack": {
+      "atlas": "millkit",
+      "rect": [
+        634,
+        44,
+        599,
+        522
+      ],
+      "draw": [
+        -24.5,
+        -43,
+        49,
+        43
+      ]
+    },
+    "west-apple": {
+      "atlas": "millkit",
+      "rect": [
+        686,
+        617,
+        519,
+        540
+      ],
+      "draw": [
+        -12.5,
+        -26,
+        25,
+        26
+      ]
+    },
+    "stone-pass": {
+      "atlas": "west-pass",
+      "rect": [
+        0,
+        0,
+        1536,
+        1024
+      ],
+      "draw": [
+        -153,
+        -150,
+        300,
+        200
+      ]
+    },
+    "mole-cart": {
+      "atlas": "mole-cart",
+      "rect": [
+        0,
+        0,
+        720,
+        424
+      ],
+      "draw": [
+        -53,
+        -62,
+        106,
+        62
       ]
     }
   },
@@ -1541,15 +2846,114 @@
     "sun-oak": {
       "file": "sun-oak.webp"
     },
-    "north-link": {
-      "file": "north-link.webp"
+    "kitchen-props": {
+      "file": "kitchen-props.webp"
+    },
+    "visits": {
+      "file": "visits.webp"
+    },
+    "meadow-props": {
+      "file": "meadow-props.webp"
+    },
+    "pip-cottage": {
+      "file": "pip-cottage.webp"
+    },
+    "stairs": {
+      "file": "stairs.webp"
+    },
+    "garden-props": {
+      "file": "garden-props.webp"
+    },
+    "star-items": {
+      "file": "star-items.webp"
+    },
+    "star-pages": {
+      "file": "star-pages.webp"
+    },
+    "bedtime": {
+      "file": "bedtime.webp"
+    },
+    "pantry": {
+      "file": "pantry.webp"
+    },
+    "baking": {
+      "file": "baking.webp"
+    },
+    "leaves": {
+      "file": "leaves.webp"
+    },
+    "bowl": {
+      "file": "bowl.webp"
+    },
+    "filling": {
+      "file": "filling.webp"
+    },
+    "puff-hunt": {
+      "file": "puff-hunt.webp"
+    },
+    "puff-tub": {
+      "file": "puff-tub.webp"
+    },
+    "puff-nest": {
+      "file": "puff-nest.webp"
+    },
+    "puff-tucked": {
+      "file": "puff-tucked.webp"
+    },
+    "puff-bath-items": {
+      "file": "puff-bath-items.webp"
+    },
+    "beacon-gears": {
+      "file": "beacon-gears.webp"
+    },
+    "beacon-ledger": {
+      "file": "beacon-ledger.webp"
+    },
+    "beacon-brass": {
+      "file": "beacon-brass.webp"
+    },
+    "beacon-whales": {
+      "file": "beacon-whales.webp"
+    },
+    "beacon-horizon": {
+      "file": "beacon-horizon.webp"
+    },
+    "postprops": {
+      "file": "postprops.webp"
+    },
+    "postdesk": {
+      "file": "postdesk.webp"
+    },
+    "fossils": {
+      "file": "fossils.webp"
+    },
+    "shorecritters": {
+      "file": "shorecritters.webp"
+    },
+    "echo-art": {
+      "file": "echo-art.webp"
+    },
+    "echo-board": {
+      "file": "echo-board.webp"
+    },
+    "westprops": {
+      "file": "west-westprops.webp"
+    },
+    "millkit": {
+      "file": "west-millkit.webp"
+    },
+    "west-pass": {
+      "file": "west-pass.webp"
+    },
+    "mole-cart": {
+      "file": "mole-cart.webp"
     }
   },
   "terrain": {
     "island": {
       "file": "island-terrain.webp",
       "scale": 1.6,
-      "edge": "rgb(104,152,146)"
+      "edge": "#99a742"
     },
     "cave": {
       "file": "cave-terrain.webp",
@@ -1587,12 +2991,124 @@
     "highland": {
       "file": "highland-terrain.webp",
       "scale": 1.5,
-      "edge": "rgb(230,229,212)"
+      "edge": "#99a742"
     },
     "deep": {
       "file": "deep-terrain.webp",
       "scale": 1.5,
       "edge": "rgb(46,111,132)"
+    },
+    "kitchen": {
+      "file": "kitchen-terrain.webp",
+      "scale": 2.4133333333333336,
+      "edge": "#382419"
+    },
+    "lighthouse": {
+      "file": "beacon-dusk.webp",
+      "scale": 2.4133333333333336,
+      "edge": "#1a2244"
+    },
+    "nursery": {
+      "file": "nursery-terrain.webp",
+      "scale": 2.4133333333333336,
+      "edge": "#382419"
+    },
+    "hollow": {
+      "file": "hollow-terrain.webp",
+      "scale": 2.4133333333333336,
+      "edge": "#382419"
+    },
+    "meadow": {
+      "file": "meadow-terrain.webp",
+      "scale": 0.6033333333333334,
+      "edge": "#99a742"
+    },
+    "island-north": {
+      "file": "island-north.webp"
+    },
+    "highland-north": {
+      "file": "highland-north.webp"
+    },
+    "highland-south": {
+      "file": "highland-south.webp"
+    },
+    "meadow-south": {
+      "file": "meadow-south.webp"
+    },
+    "home": {
+      "file": "home-terrain.webp",
+      "scale": 2.4133333333333336,
+      "edge": "#856039"
+    },
+    "garden": {
+      "file": "garden-terrain.webp",
+      "scale": 2.4133333333333336,
+      "edge": "#856039"
+    },
+    "beacon-lit": {
+      "file": "beacon-lit.webp",
+      "scale": 2.4133333333333336,
+      "edge": "#1a2244"
+    },
+    "moonwake": {
+      "file": "beacon-moonshore.webp",
+      "scale": 1,
+      "edge": "#1a2244"
+    },
+    "treehouse": {
+      "file": "oak-hall.webp",
+      "scale": 4,
+      "edge": "#75492b"
+    },
+    "workshop": {
+      "file": "dig-hall.webp",
+      "scale": 4,
+      "edge": "#75492b"
+    },
+    "strand": {
+      "file": "strand.webp",
+      "scale": 1,
+      "edge": "#369ba5"
+    },
+    "lagoon": {
+      "file": "lagoon.webp",
+      "scale": 1,
+      "edge": "#369ba5"
+    },
+    "echo": {
+      "file": "echo-hall.webp",
+      "scale": 4,
+      "edge": "#624b33"
+    },
+    "downs": {
+      "file": "west-downs.webp",
+      "scale": 1,
+      "edge": "#907641"
+    },
+    "gannet": {
+      "file": "west-gannet.webp",
+      "scale": 1,
+      "edge": "#907641"
+    },
+    "vale": {
+      "file": "west-vale.webp",
+      "scale": 1,
+      "edge": "#907641"
+    },
+    "bluff": {
+      "file": "west-bluff.webp",
+      "scale": 1,
+      "edge": "#907641"
+    },
+    "mill": {
+      "file": "west-mill.webp",
+      "scale": 4,
+      "edge": "#907641"
+    },
+    "loft": {
+      "file": "west-loft.webp",
+      "scale": 4,
+      "edge": "#907641"
     }
   }
 }

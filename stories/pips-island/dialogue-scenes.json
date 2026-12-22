@@ -1,8 +1,8 @@
 {
-  "island": ["pip", "owl", "duck", "hog", "crab"],
+  "island": ["pip", "owl", "duck", "hog", "crab", "mole.home"],
   "cave": ["mole", "mouse", "pip.cave", "pip.glow", "pip.early.glow"],
   "cove": ["seal", "puffin", "pip.cove", "pip.pool", "pip.pools", "pip.wood", "pip.early.wood", "seal.d3", "puffin.d3.board", "puffin.d3.board.again"],
-  "isle": ["nana", "pebble", "puffin.d3", "puffin.end.d3", "puffin.hint", "puffin.remind", "pip.isle", "pip.eels", "pip.early.eel"],
+  "isle": ["nana", "pebble", "puffin.d3", "puffin.end.d3", "puffin.hint", "puffin.remind", "pip.isle", "pip.beacon", "pip.eels", "pip.early.eel"],
   "highland": ["willow", "juniper", "pine", "lark", "pip.highland", "pip.trail", "pip.plank", "pip.seeds", "pip.early.trail", "pip.early.plank", "pip.early.seed", "pip.end.d4", "seal.d4", "puffin.d4"],
   "deep": ["marina", "crab.deep", "seal.deep", "puffin.deep", "pip.deep", "pip.anems", "pip.jellies", "pip.pearls", "pip.early.anem", "pip.early.jelly", "pip.early.pearl", "pip.end.d5"]
 }

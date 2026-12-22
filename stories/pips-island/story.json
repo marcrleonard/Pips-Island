@@ -8,14 +8,16 @@
   2,
   3,
   4,
-  5
+  5,
+  6
  ],
  "dayMenu": [
-  ["Start over", "duck"],
-  ["Seagrass Cove", "pools"],
-  ["Puffin Isle", "sail"],
-  ["Cloudtop Highlands", "trail"],
-  ["The Deep", "jellies"]
+  ["Pip’s Island", "duck", "Pip’s house · Treetop Post · Digby’s workshop"],
+  ["Seagrass Cove", "pools", "Hazel’s kitchen · Shellstrand · Turtle Lagoon"],
+  ["Puffin Isle", "sail", "Nana’s house · Lighthouse · Moonwake Cove"],
+  ["Cloudtop Highlands", "trail", "Willow Garden · Echo Falls · Starbell Hollow · Blossom Lookout"],
+  ["The Deep", "jellies", "Dive from the cove · Find Captain Puff"],
+  ["Wildflower Cliffs", "seeds", "Heather Downs · Windmill · Gannet Point · Hidden Valley · Sunset Bluff"]
  ],
  "quests": [
   {
@@ -136,12 +138,15 @@
    "owner": "puffin",
    "label": "Sea lanterns",
    "goal": 3
-  }
+  },
+  {"id":"flour","day":6,"owner":"wool","label":"Windmill","goal":3},
+  {"id":"brood","day":6,"owner":"gannet","label":"Chicks","goal":3},
+  {"id":"orchard","day":6,"owner":"pony","label":"Apples","goal":3}
  ],
  "endCards": {
   "1": {
    "title": "Goodnight, Pip",
-   "text": "You found the ducklings, picked berries, returned the shell, lit up the burrow and learned Fern's song. Everyone on the island is smiling!",
+   "text": "You found the ducklings, picked berries, returned the shell, lit up the burrow and learned Fern's song. And something out at sea sang it back. Who could it be?",
    "voice": "pip.end.d1"
   },
   "2": {
@@ -163,7 +168,8 @@
    "title": "Goodnight, Pip",
    "text": "Down in the deep with Marina! Grandpa Crab's pearls, Pearl's glow-jellies, and Captain Puff's sea lanterns lighting the trench. The whole sea was glowing. Sweet dreams!",
    "voice": "pip.end.d5"
-  }
+  },
+  "6": {"title":"Goodnight, Pip","text":"Warm bread, three little chicks back in their nests, and a pocket full of wildflower seeds. What a lovely sunset to share with friends!","voice":"pip.end.d6"}
  },
  "items": {
   "duckling": "<svg viewBox=\"0 0 64 64\"><ellipse cx=\"32\" cy=\"56\" rx=\"18\" ry=\"4\" fill=\"rgba(52,67,58,.15)\"/><ellipse cx=\"28\" cy=\"42\" rx=\"18\" ry=\"12\" fill=\"#f6d55c\"/><ellipse cx=\"22\" cy=\"41\" rx=\"9\" ry=\"6\" fill=\"#e9bf3f\"/><circle cx=\"40\" cy=\"25\" r=\"11\" fill=\"#f6d55c\"/><path d=\"M49 24l10 3-10 4z\" fill=\"#f09a3e\"/><circle cx=\"43\" cy=\"22\" r=\"2.2\" fill=\"#34433a\"/><circle cx=\"43.8\" cy=\"21.2\" r=\".7\" fill=\"#fff\"/><path d=\"M36 14q3-6 6-1\" stroke=\"#e9bf3f\" stroke-width=\"2.5\" fill=\"none\" stroke-linecap=\"round\"/></svg>",

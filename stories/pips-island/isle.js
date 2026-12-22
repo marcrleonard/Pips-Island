@@ -11,7 +11,7 @@ const SHALLOWS = smoothPts([[300,820],[560,930],[800,990],[1100,990],[1380,930],
 const JETTY = { x0:560, x1:620, y0:960, y1:1170 };
 const BOAT_COVE = { x:1772, y:600, bx:1755, by:672 };          // where Pip boards, where the boat floats
 const BOAT_ISLE = { x:590, y:1150, bx:590, by:1218 };
-const PUFF_SPOT = { cove:[1640,548], isle:[668,962] };
+const PUFF_SPOT = { cove:[1640,548], isle:[684,900] };
 const NANA_DOOR = { x:1180, y:420 };
 const BURROWS = [[620,432],[760,420],[960,380],[1090,384],[1380,480],[820,540]];
 const ISLE_ROCKS = [[1440,640,40],[420,720,34],[1300,900,30],[980,700,26]];
@@ -52,7 +52,7 @@ function sail(to, then){
 function arriveBy(T){
   const P = S.player, puff = S.npcs.find(n => n.id==='puffin');
   S.boatAt = T.to === 'island' ? 'cove' : T.to;
-  if (puff) { puff.scene = T.to; puff.route = null; puff.moving = false;
+  if (puff && puff.scene!=='deep') { puff.scene = T.to; puff.route = null; puff.moving = false;
     if (PUFF_SPOT[T.to]) [puff.x, puff.y] = PUFF_SPOT[T.to]; else { puff.x = bigTree.x+240; puff.y = bigTree.y+260; } }
   if (T.to==='isle') { P.x = 590; P.y = 1100; P.face = 1; }
   else if (T.to==='cove') { P.x = 1730; P.y = 598; P.face = -1; }
@@ -86,8 +86,14 @@ function talkDay3(npc){
   }
   if (npc.id==='nana') {
     const e = q.eels;
-    if (e.state==='done') return speak('nana.after'), true;
-    if (e.have >= 4) return speak(['nana.thanks', goTell('nana')], () => { e.state='done'; S.fed = true; chime([523,659,784,1046],0.12); pop(npc.x, npc.y-60, 'Munch munch!'); }), true;
+    e.lastCatch=e.have;
+    if (e.state==='done') return speak(sleepCount()===4?'nana.bath.goodnight':'nana.after'), true;
+    if (e.have >= 4) {
+      e.state='active';
+      if (S.scene==='nursery') speak('nana.nests');
+      else speak('nana.inside',()=>{ e.invitedIn=true; goTo('nursery'); });
+      return true;
+    }
     if (e.state==='new') return speak(['nana.ask.open', e.have ? `nana.ask.already.${e.have}` : 'nana.ask.need', 'nana.ask.close'], () => { e.state='active'; S.hinted.add('nana'); }), true;
     return speak(`nana.progress.${e.have}`), true;
   }
@@ -97,7 +103,7 @@ function talkDay3(npc){
     if (h.state==='new') return speak('pebble.ask', () => { h.state='active'; h.found = 0; hidePebble(npc, 0); }), true;
     // Pip reached Pebble's hiding spot.
     h.found++; chime([784,988,1175,1568],0.08); pop(npc.x, npc.y-50, 'Found me!'); renderQuests();
-    if (h.found >= 3) { npc.x = 1250; npc.y = 470; npc.hiding = null; return speak(['pebble.found.3', goTell('pebble')], () => { h.state='done'; chime([523,659,784,1046],0.12); }), true; }
+    if (h.found >= 3) { npc.x = 1290; npc.y = 470; npc.hiding = null; return speak(['pebble.found.3', goTell('pebble')], () => { h.state='done'; chime([523,659,784,1046],0.12); }), true; }
     npc.hiding = null;
     return speak(`pebble.found.${h.found}`, () => hidePebble(npc, h.found)), true;
   }
@@ -232,7 +238,7 @@ function drawPebble(n, t){
   }
 }
 function drawNana(n, t){
-  if (!paintStorySprite('nana-puff',n.x,n.y,n.face||-1)) {
+  if (!paintStorySprite('nana-puff',n.x,n.y,n.face||-1,S.scene==='nursery'?1.32:1)) {
     drawPuffin(n.x, n.y, 1.05, -1, t*0.6, false);
     // a knitted shawl and little glasses
     ctx.save(); ctx.translate(n.x, n.y); ctx.scale(-1.05, 1.05);
@@ -240,8 +246,6 @@ function drawNana(n, t){
     ctx.strokeStyle = '#6d6474'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(8,-35,3.4,0,Math.PI*2); ctx.stroke();
     ctx.restore();
   }
-  if (S.fed) for (let i=0;i<2;i++){ const px = NANA_DOOR.x - 10 + i*20, py = NANA_DOOR.y + 2;
-    ell(px, py-8, 8, 9, '#9a958c'); circ(px+2, py-16, 6, '#a8a39a'); circ(px+4, py-17, 1.2, '#2e3138'); }
 }
 const eelPhase = (e, t) => (t*0.9 + e.ph) % 3.4;
 // where the leaping eel is (k: 0 leaving the water, 1 back in), or null while it's under water
@@ -314,6 +318,8 @@ function drawIsle(t){
   for (const p of S.sparks) { if (p.scene!=='isle') continue; const a = 1 - p.t/p.life; circ(p.x, p.y, p.r*(0.6+a), `rgba(${p.c},${a*0.8})`); }
   ctx.restore();
   drawLighthouse(t, true);
+  if (S.day===3 && S.quests.eels.have===4 && !S.fed) sparkle(NANA_DOOR.x,NANA_DOOR.y-14,t);
+  if (!S.home.beacon?.found) sparkle(LIGHTHOUSE.x,LIGHTHOUSE.y-15,t);
   for (const gl of S.gulls) drawGull(gl,t);
   drawMarkers(t);
   drawPops();
@@ -349,19 +355,20 @@ function startDay3(quiet){
   Object.values(S.quests).forEach(q => { q.state = 'done'; });
   S.day = 3;
   S.quests.sail = { state:'new' };
-  S.quests.eels = { state:'new', have:0 };
+  S.quests.eels = { state:'new', have:0, served:[] };
+  S.visit={bells:[]}; S.lastMeal=null;
   S.quests.hide = { state:'new', found:0 };
   S.hinted = new Set(); S.metOwl = false; S.early = {};
   S.boat = true; S.boatAt = 'cove'; S.boatArmed = false; S.fed = false; S.giggleT = 0;
   S.pools.forEach(p => { p.seen = true; }); S.wood.forEach(w => { w.state = 'taken'; });
   S.visitedCove = true;
   Object.assign(S.npcs.find(n => n.id==='puffin'), { x: PUFF_SPOT.cove[0], y: PUFF_SPOT.cove[1] });
-  S.npcs.push({ id:'nana', name:'Nana Puff', x:1180, y:478, near:false, scene:'isle' });
-  S.npcs.push({ id:'pebble', name:'Pebble', x:1250, y:470, near:false, scene:'isle', hiding:null });
+  S.npcs.push({ id:'nana', name:'Nana Puff', x:1068, y:498, near:false, scene:'isle' });
+  S.npcs.push({ id:'pebble', name:'Pebble', x:1290, y:470, near:false, scene:'isle', hiding:null });
   S.eels = EEL_SPOTS.map(([x,y],i) => ({ x, y, ph: i*0.85, caught:false }));
   S.decoPuffins = DECO_PUFFINS.map(([x,y,f],i) => ({ x, y, f, i, flap:0, armed:true }));
   for (const k in grids) delete grids[k];
   clearGround(); renderQuests();
   if (!quiet) gameDelay(() => speak('pip.day3.start'), 400);
 }
-const startDay = n => n >= 5 ? startDay5() : n >= 4 ? startDay4() : n >= 3 ? startDay3() : startDay2();
+const startDay = n => n >= 6 ? startDay6() : n >= 5 ? startDay5() : n >= 4 ? startDay4() : n >= 3 ? startDay3() : startDay2();

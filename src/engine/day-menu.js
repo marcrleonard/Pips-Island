@@ -12,10 +12,10 @@ function openDayMenu(day){
   for (const k in keys) keys[k] = false;
   const current = running ? S.day : saved?.day;
   dayList.replaceChildren();
-  STORY.dayMenu.forEach(([label, icon], index) => {
+  STORY.dayMenu.forEach(([label, icon, destinations], index) => {
     const n = index + 1, button = document.createElement('button');
     if (n === current) button.setAttribute('aria-current', 'true');
-    button.innerHTML = `<span aria-hidden="true">${ICONS[icon]}</span><span><small>Day ${n}${n === current ? ' · Current' : ''}</small>${label}</span>`;
+    button.innerHTML = `<span aria-hidden="true">${ICONS[icon]}</span><span><small>Day ${n}${n === current ? ' · Current' : ''}</small>${label}<span class="destinations">${destinations}</span></span>`;
     button.addEventListener('click', () => chooseDay(n));
     dayList.appendChild(button);
   });
@@ -38,6 +38,8 @@ function chooseDay(day){
 
 function closeDayMenu(){
   dayMenu.close();
+  // Closing a modal restores focus to its opener. Enter belongs to the game again.
+  document.getElementById('gear').blur();
   if (actx) actx.resume().catch(() => {});
 }
 document.getElementById('gear').addEventListener('click', () => openDayMenu());
@@ -53,10 +55,11 @@ dayGo.addEventListener('click', () => {
   if (mapEl.classList.contains('big')) toggleMap();
   sceneLoad = undefined;
   const morning = { day: selectedDay, progress: null };
+  if (selectedDay>1) morning.home=running ? S.home : saved?.home;
   restoreSave(morning);
   resize();
   begin();
   saveNow(morning);
   const intro = replay ? 'pip.again' : S.day === 1 ? 'pip.start' : `pip.day${S.day}.start`;
-  gameDelay(() => speak(intro), 400);
+  gameDelay(() => speak([intro, S.day===4 && !S.home.repaired && "pip.home.invite"]), 400);
 });

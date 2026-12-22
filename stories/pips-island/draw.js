@@ -5,7 +5,7 @@ function draw(){
   ctx.setTransform(1,0,0,1,0,0);
   ctx.fillStyle = S.scene==='cave' ? '#11202e' : (GROUND_EDGE || C.sea); ctx.fillRect(0,0,cvs.width,cvs.height);
   ctx.setTransform(DPR*cam.z,0,0,DPR*cam.z,-cam.x*DPR*cam.z,-cam.y*DPR*cam.z);
-  if (S.scene==='cave') drawCave(t); else if (S.scene==='cove') drawCove(t); else if (S.scene==='isle') drawIsle(t); else if (S.scene==='highland') drawHighland(t); else if (S.scene==='deep') drawDeep(t); else drawIsland(t);
+  if (isWest(S.scene)) drawWest(t); else if (visits[S.scene]) drawVisit(t); else if (S.scene==='kitchen') drawKitchen(t); else if (S.scene==='cave') drawCave(t); else if (S.scene==='cove') drawCove(t); else if (S.scene==='isle') drawIsle(t); else if (S.scene==='highland') drawHighland(t); else if (S.scene==='deep') drawDeep(t); else drawIsland(t);
   drawOverlays(t);
 }
 function drawIslandTree(tree, index){
@@ -18,31 +18,65 @@ function drawIsland(t){
   drawStoryGround('island', W, H, drawGroundStatic);
   cached('cottage-path',house.x,house.y,[-52,-10,182,94],()=>{ doorTrack(house.x-15,house.y,165,70,-23,21); cottageStones(); });
   cached('burrow-path',burrow.x,burrow.y,[-50,28,50,122],()=>doorTrack(burrow.x,burrow.y+43,-18,52,3,22));
-  if (S.day>=4 && cam.y<240) paintStorySprite('north-link',NORTH_PATH.x,0);
   drawBigTreeShadow();
   drawOrchardLight(t);
+  if (S.picnic)supperGround();
   if (S.day >= 2) drawPicnic(t);
   drawGroundLive(t);
 
   // tall grass where ducklings hide (the plain tufts are part of the ground image)
   const tuftSpots = S.ducklings.filter(d=>d.state==='hidden').map(d=>({x:d.x,y:d.y,duck:true}));
 
+  if (S.home.star==='orchard') drawFallenStar(t);
   // y-sorted entities
   const ents = [];
+  if(S.day===6) addWestGate(ents);
+  ents.push({y:pipDoor.y-22, f:()=>drawPipHouse(t)});
   trees.forEach((tree, i) => {
     const paint = () => drawIslandTree(tree, i);
-    if (S.day < 4 && tree === northernAppleTree) paint();
+    if (tree.y<northLimit(tree.x)) paint();
     else ents.push({y:tree.y, f:paint});
   });
-  if (S.day < 4) drawNorthClouds(t, NORTH_CLOUDS);
-  rocks.forEach((r,i) => ents.push({y:r.y, f:() => cached('rock'+i, r.x, r.y, [-r.s-2,-r.s*1.1,r.s+2,r.s*0.45+2], () => drawRock(r), {shadow:r.s, shy:4, h:r.s*0.8})}));
-  S.bushes.forEach((b,i) => ents.push({y:b.y, f:() => cached('bush'+i+b.berry, b.x, b.y, [-34,-50,34,6], () => drawBush(b,0), {shadow:28, h:40})}));
+  rocks.forEach((r,i) => {
+    const paint=()=>cached('rock'+i,r.x,r.y,[-r.s-2,-r.s*1.1,r.s+2,r.s*0.45+2],()=>drawRock(r),{shadow:r.s,h:r.s*0.8});
+    if (r.y<northLimit(r.x)) paint();
+    else ents.push({y:r.y,f:paint});
+  });
+  if (cam.y<540){
+    const bank=northBank();
+    if (bank) ctx.drawImage(bank,0,0);
+  }
+  if (bakingOutside()) drawForaging(t,ents);
+  S.bushes.forEach((b,i) => {
+    if (bakingOutside() && S.baking.stage==='berries' && b.x===berryPatch.x && b.y===berryPatch.y) return;
+    ents.push({y:b.y, f:() => cached('bush'+i+b.berry, b.x, b.y, [-34,-50,34,6], () => drawBush(b,0), {shadow:28, h:40})});
+  });
   tuftSpots.forEach(s => ents.push({y:s.y, f:() => styled(s.x, s.y, [-40,-50,40,4], () => {
     const wig = (t + s.x*0.01) % 3 < 0.7 ? 1 : 0.15;
     drawTuft(s.x,s.y,t,wig);
     if (wig===1) circ(s.x+4, s.y-36 - Math.sin(t*14)*2, 5, '#f6d55c');
   }, {shadow:20, h:30, key:'tuft:'+s.x, fps:12})}));
-  ents.push({y:bigTree.y+20, f:() => faded(bigTree.x, bigTree.y+20, [-190,-270,190,50], () => cached('bigtree', bigTree.x, bigTree.y, [-190,-270,190,50], () => drawBigTree(0)))});
+  // The oak, ladder and mailbox share one silhouette. Fading the composite
+  // once keeps the rails from appearing opaque against a translucent trunk.
+  const {x,y}=visits.treehouse;
+  const oakBox=[-190,-270,190,54];
+  ents.push({y,f:()=>faded(bigTree.x,y,oakBox,()=>{
+    if(!S.ending){
+      shadow(x,y,17,42);
+      shadow(x-55,y-8,10,56);
+    }
+    cached(S.ending?'bigtree':'oak-post',bigTree.x,bigTree.y,oakBox,()=>{
+      drawBigTree(0);
+      if(S.ending)return;
+      ctx.save();ctx.translate(x,y);ctx.rotate(.425);ctx.scale(.76,1.17);
+      ctx.shadowColor='rgba(43,26,10,.62)';ctx.shadowBlur=4;
+      ctx.shadowOffsetX=4;ctx.shadowOffsetY=5;
+      paintStorySprite('post-ladder',0,0);ctx.restore();
+      for(const side of [-1,1])groundContact(x+side*13,y+side*6,7,2.6,.58);
+      seatInGrass(x-55,y-8,10,0,()=>paintStorySprite('postbox',x-55,y-8));
+    });
+    if(!S.ending && !S.home.post?.[S.day])sparkle(x-56,y-61,t);
+  })});
   ents.push({y:house.y, f:() => { cached('house'+S.quests.berry.state, house.x, house.y, [-75,-114,74,20], () => seatInGrass(house.x,house.y+4,54,20,()=>drawHouse(0)), {shadow:50, shy:1, h:94}); drawHouseFx(t); }});
   ents.push({y:burrow.y+50, f:() => { cached('mound', burrow.x, burrow.y, [-94,-60,94,65], () => seatInGrass(burrow.x,burrow.y+46,73,24,()=>drawMound(0)), {shadow:80, shy:40, h:60}); drawMoundFx(t); }});
   if (!S.ending) drawNest();
@@ -67,8 +101,12 @@ function drawIsland(t){
     drawNorthClouds(t, NORTH_WISPS);
     drawNorthSign();
   }
-  if (S.ending) drawNpcStyled({id:'owl', x:bigTree.x+70, y:bigTree.y+150}, t);
+  if (S.picnic){
+    drawNpcStyled(S.npcs.find(n=>n.id==='owl'),t);
+    supperDetails(t);
+  }else if (S.ending) drawNpcStyled({id:'owl', x:bigTree.x+70, y:bigTree.y+150}, t);
 
+  if (S.day>=2 && S.baking.stage!=='done') sparkle(house.x-16,house.y-18,t);
   // markers
   drawMarkers(t);
 
@@ -104,9 +142,12 @@ function drawPops(){
 function drawTargetRing(){
   if (S.player.goal && !S.ending) { const T=S.player.goal; ctx.strokeStyle='rgba(255,250,240,.8)'; ctx.lineWidth=3; ctx.beginPath(); ctx.ellipse(T.x,T.y,12,6,0,0,Math.PI*2); ctx.stroke(); }
 }
-const MARK_Y = { owl:55, duck:48, hog:52, crab:52, mole:62, mouse:56, seal:50, puffin:70, nana:72, pebble:44, willow:118, juniper:66, pine:62, lark:42, marina:54 };
+const MARK_Y = { wool:71,gannet:71,pony:94, owl:55, duck:48, hog:52, crab:52, mole:62, mouse:56, seal:50, puffin:70, nana:72, pebble:44, willow:118, juniper:66, pine:62, lark:42, marina:54 };
 function drawMarkers(t){
-  S.npcs.forEach(n => { if (n.scene!==S.scene) return; const k = npcMarker(n); if (k) marker(n.x, n.y - MARK_Y[n.id], t, k); });
+  S.npcs.forEach(n => { if (n.scene!==S.scene) return; if (!S.ending && mailFor(n.id)){
+    paintStorySprite('letter',n.x,n.y-MARK_Y[n.id]+Math.sin(t*3)*3); return;
+  }
+  const k = npcMarker(n); if (k) marker(n.x, n.y - MARK_Y[n.id], t, k); });
 }
 // The soft storybook vignette, painted once per screen size at quarter resolution (it is only a smooth gradient).
 let vignetteCache = null;
@@ -134,9 +175,17 @@ function drawOverlays(t){
       // a little boat bobbing across the dark while Captain Puff sails
       ctx.globalAlpha = (a-0.5)*2; ctx.save();
       const bx = innerWidth/2 - 120 + Math.min(1, T.t/(2*half))*240, by = innerHeight/2 - 20;
-      ctx.translate(-0.0, 0); drawBoatAt(bx, by, S.t, 0.8); ctx.restore();
+      if(T.cart){
+        ctx.strokeStyle='#af8464';ctx.lineWidth=4;ctx.beginPath();
+        ctx.moveTo(innerWidth/2-168,by);ctx.lineTo(innerWidth/2+168,by);ctx.stroke();
+        paintStorySprite('pip-idle-pose',bx,by-31);
+        paintStorySprite('mole-cart',bx,by+Math.sin(S.t*32));
+        ctx.restore();
+      }else{
+      drawBoatAt(bx, by, S.t, 0.8); ctx.restore();
       ctx.strokeStyle = 'rgba(140,200,212,.8)'; ctx.lineWidth = 3; ctx.beginPath();
       for (let x = innerWidth/2 - 160; x <= innerWidth/2 + 160; x += 8) ctx.lineTo(x, by + 12 + Math.sin(x*0.08 + S.t*3)*3); ctx.stroke();
+      }
       ctx.font = '800 24px Grandstander, system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillStyle = '#fffaf0'; ctx.fillText(T.label, innerWidth/2, by + 64);
       ctx.globalAlpha = 1;

@@ -9,9 +9,7 @@
 //   * Lark the skylark   — catch 4 thistle seeds drifting on the wind up on the crown (quest 'seeds').
 // ---------- Puffin... no: the Highlands ----------
 const HW = 1700, HH = 2600;
-// A tall grassy mountain. Unlike the open island, you can only walk the path (carved through grass and rock)
-// plus the clearings along it and the crown meadow on top — the slope's grass and rock wall you in, so the
-// terrain shows where you can and can't go. A gorge near the top is crossed only by the rope bridge.
+// Explore the whole grassy slope. The rope bridge is the only crossing of the gorge.
 const MOUNTAIN = smoothPts([
   [250,260],[430,210],[640,190],[860,195],[1070,220],[1250,280],[1360,440],[1430,700],
   [1470,1000],[1500,1360],[1520,1760],[1480,2120],[1360,2360],[1120,2470],[850,2500],
@@ -44,7 +42,8 @@ const trailPt = f => TRAIL[Math.max(0, Math.min(TRAIL.length-1, Math.round(f*(TR
 const TRAIL_LANDINGS = [[930,1766],[648,1468]];           // the two bends (flat dirt landings)
 const H_CLEARINGS = [[855,2350,136],[930,1766,80],[648,1468,80],[855,1210,100]];
 const H_LANTERNS = [[930,1766],[648,1468], trailPt(0.11)];   // two on the bends, one lower on the curve
-const H_PLANKS = [[884,1958],[786,1620],[702,1300]];      // bridge planks, along the curve as you climb
+// Wind caught one by the lower nook, one on the stream bank and one by the west pines.
+const H_PLANKS = [[507,2198],[1156,1640],[433,1310]];
 const SEED_SPOTS = [[560,560],[980,520],[760,760],[1140,680]];  // where thistle seeds drift on the crown
 const CAIRN = { x: 1160, y: 452 };
 // rocky outcrops that frame the path and wall the slope (off-path; decoration)
@@ -79,7 +78,8 @@ function highlandBlocked(x,y){
 function highlandWalkable(x,y){
   if (S.bridge && onBridge(x,y)) return true;
   if (inGorge(x,y)) return false;                                     // the gorge: only the bridge crosses it
-  if (!insidePoly(MOUNTAIN, x, y, 16)) return false;                  // the mountain's edge (clouds beyond)
+  if (y<180 || y>HH-66) return false;
+  if (!insidePoly(MOUNTAIN,x,y,16) && !(Math.abs(x-850)<365 && (y<360 || y>2250))) return false;
   if (y > HIGHLAND_STREAM.lip - 20 && y < HIGHLAND_STREAM.y1 && Math.abs(x - streamX(y)) < HIGHLAND_STREAM.w/2 + 12) return false;   // the stream
   return !highlandBlocked(x,y);
 }
@@ -97,7 +97,6 @@ function updateHighland(dt){
   for (const L of S.hLanterns) {
     if (!L.lit && d2(P.x,P.y,L.x,L.y) < 52 && !S.dialog) {
       L.lit = true; S.hLit[L.i] = true; q.trail.lit++; chime([784,988,1175],0.09); renderQuests();
-      for (const k in grids) delete grids[k];
       earlyFind('trail','juniper','pip.early.trail');
       pop(L.x, L.y-48, `${q.trail.lit} lantern${q.trail.lit===1?'':'s'} lit`);
       if (q.trail.lit===3 && q.trail.state!=='done') gameDelay(() => { if (!S.dialog && q.trail.state!=='done') speak(q.trail.state==='new' ? 'pip.trail.all.early' : 'pip.trail.all'); }, 600);
@@ -135,7 +134,7 @@ function updateHighland(dt){
 function dropBridge(){
   if (S.bridge) return;
   S.bridge = true; S.bridgeDrop = 1.2;
-  for (const k in grids) delete grids[k];
+  delete grids.highland;
   chime([392,523,659,784],0.14);
   pop((BRIDGE.x0+BRIDGE.x1)/2, BRIDGE.y0-10, 'The bridge drops!');
 }
@@ -552,31 +551,59 @@ function drawHNpc(n,t){
   if (n.id==='lark') return styled(n.x, n.y, [-32,-56,32,10], () => drawSkylark(n,t), n.gliding ? { key:'npc:lark', fps:14 } : { contact:true, shadow:10, h:24, key:'npc:lark', fps:12 });
 }
 
+// The low trail mist: puffs that thin out as the lanterns are lit. Each puff is depth-sorted with the scene by
+// its lower edge, so pines, rocks and friends behind it sink into the mist and anything in front stands clear.
+const TRAIL_MIST = (() => { const R = rng(55), out = [];
+  for (let i=0;i<26;i++){ const x=R()*HW, y=1300+R()*1100, scale=.65+R()*.72; out.push({ i, x, y, scale, alpha:.28+R()*.32 }); }
+  return out; })();
+const mistFoot = (y, scale) => y + 55*scale;   // where a puff meets the ground, for depth sorting
+function trailMistEnts(t, ents){
+  const m = mistLevel();
+  if (!m || cam.y+cam.vh<1150 || !artReady('mist-puff-1')) return;
+  const dx = Math.sin(t*.3)*20;
+  for (const p of TRAIL_MIST) {
+    const x = p.x + dx;
+    if (!onScreen(x, p.y, [-200*p.scale,-100*p.scale,200*p.scale,100*p.scale])) continue;
+    ents.push({ y: mistFoot(p.y, p.scale), f: () => { ctx.save(); ctx.globalAlpha = p.alpha*m; paintStorySprite(mistSprite(p.i), x, p.y, 1, p.scale); ctx.restore(); } });
+  }
+}
+// The sea of clouds at the base of the climb: in front of everything, so the trail fades down into it.
+function seaOfCloudEnts(t, ents){
+  if (cam.y+cam.vh<=2320) return;
+  ents.push({ y: HH, f: () => {
+    ctx.save(); ctx.globalAlpha=0.85;
+    const drift=(t*11)%1200;
+    for (let x=600-drift; x<HW+600; x+=1200) paintStorySprite('mist-band',x,HH-8);
+    ctx.restore();
+  }});
+  // two banks framing the way home, leaving the central trail clear between them
+  for (const side of [-1,1]){
+    const x=HW/2+side*475+Math.sin(t*.18)*26;
+    if (onScreen(x,2450,[-200,-100,200,100])) ents.push({ y: mistFoot(2450, 1), f: () => {
+      ctx.save(); ctx.globalAlpha=0.85; paintStorySprite(mistSprite(side+1),x,2450,side); ctx.restore(); } });
+  }
+}
+
 function drawHighland(t){
   drawStoryGround('highland', HW, HH, drawHighlandStatic);
   patchGround('highland', 330, 1190, 90, 56, [[233,1190]]);
-  // Keep the sea of clouds low and let two repeating strips drift downwind.
-  ctx.save();
-  ctx.globalAlpha=0.85;
-  const drift=(t*11)%1200;
-  for (let x=600-drift; x<HW+600; x+=1200) paintStorySprite('mist-band',x,HH-77);
-  for (let i=0;i<11;i++){
-    const x=(i*331+t*12)%(HW+400)-200, y=2270+i*137%320;
-    paintStorySprite(mistSprite(i),x,y,1,0.67+(i%4)*0.16);
-  }
-  ctx.restore();
   drawHighlandStream(t);
   drawBridgeHighland(t);
-  H_NOOKS.forEach(([x,y,s],i) => cached('highland-nook:'+i,x,y,[-52*s,-38*s,52*s,22*s],() => hNook(x,y,s)));
-  SEED_SPOTS.forEach(([x,y],i) => cached('seed-thistle:'+i,x-24,y+18,[-24,-58,24,6],() => plThistle(x-24,y+18,0.8,'#6f9e55')));
+  cached('echo-falls',1202,1186,[-110,-146,110,21],()=>paintStorySprite('echo-falls',1202,1186));
+  if (!S.home.echo) sparkle(1197,1146,t);
   const ents = [];
+  H_NOOKS.forEach(([x,y,s],i) => ents.push({y, f:() => cached('highland-nook:'+i,x,y,[-52*s,-38*s,52*s,22*s],() => hNook(x,y,s))}));
+  SEED_SPOTS.forEach(([x,y],i) => ents.push({y:y+18, f:() => cached('seed-thistle:'+i,x-24,y+18,[-24,-58,24,6],() => plThistle(x-24,y+18,0.8,'#6f9e55'))}));
   H_PINES.forEach(([x,y,s],i) => ents.push({y, f:() => faded(x,y,[-50*s,-104*s,50*s,6], () => drawHPine(x,y,s,i))}));
   H_ROCKS.forEach(([x,y,r],i) => ents.push({y, f:() => drawHRock(x,y,r,i)}));
   ents.push({y: CAIRN.y, f: drawCairn});
+  ents.push({y:visits.meadow.y,f:drawGardenGate});
   S.hLanterns.forEach(L => ents.push({y:L.y, f:() => drawHLantern(L,t)}));
   S.hPlanks.forEach(pk => { if (!pk.taken) ents.push({y:pk.y, f:() => styled(pk.x, pk.y, [-30,-24,34,12], () => drawPlank(pk,t), { key:'plank:'+pk.i, fps:10 })}); });
   S.npcs.forEach(n => { if (n.scene==='highland') ents.push({y:n.y, f:() => drawHNpc(n,t)}); });
   ents.push({y:S.player.y, f:() => drawPipStyled(t)});
+  trailMistEnts(t, ents);
+  seaOfCloudEnts(t, ents);
   ents.sort((a,b) => a.y-b.y).forEach(e => e.f());
 
   // thistle seeds drifting on the wind
@@ -586,22 +613,6 @@ function drawHighland(t){
   for (const p of S.sparks) { if (p.scene!=='highland') continue; const a=1-p.t/p.life; circ(p.x,p.y,p.r*(0.6+a),`rgba(${p.c},${a*0.8})`); }
   ctx.restore();
 
-  // the low mist that clears as the lanterns are lit: soft cloud puffs drifting over the lower switchbacks
-  const m = mistLevel();
-  if (m > 0.02) {
-    ctx.save();
-    const R = rng(55);
-    for (let i=0;i<26;i++){
-      const x=R()*HW, y=1300+R()*1100, scale=0.65+R()*0.72;
-      ctx.globalAlpha=(0.28+R()*0.32)*m;
-      paintStorySprite(mistSprite(i),x+Math.sin(t*0.3+i)*20,y,1,scale);
-    }
-    ctx.globalAlpha=1;
-    // a soft veil over the very bottom
-    const vg = ctx.createLinearGradient(0,1900,0,HH); vg.addColorStop(0,'rgba(226,236,234,0)'); vg.addColorStop(1,`rgba(226,236,234,${0.5*m})`);
-    ctx.fillStyle=vg; ctx.fillRect(0,1900,HW,HH-1900);
-    ctx.restore();
-  }
   for (const gl of S.gulls) drawGull(gl,t);
   drawMarkers(t);
   drawPops();
@@ -698,15 +709,34 @@ function updateNorthPath(){
 // beside it, and beyond the gap either a wall of mist (Days 1-3) or the open trail (Day 4 on).
 const NP_MOUNDS = [[-82,-20],[82,-20]];                 // offsets from NORTH_PATH
 const NP_SIGN = { dx: 52, dy: 70 };
-// Puff index (zero-based), offsets from the pass, scale, facing, opacity.
-const NORTH_CLOUDS = [
-  [0,-262,-201,1.56,1,.76], [3,2,-216,1.8,-1,.90],
-  [2,268,-215,1.65,1,.83], [0,461,-164,1.26,-1,.64],
-  [2,-498,-31,1.19, 1,.62], [0,-335,-77,1.42,-1,.85],
-  [3,-146,-112,1.53,1,.94], [2,93,-141,1.68,-1,.97],
-  [0,309,-112,1.55,1,.92], [3,520,-63,1.38,-1,.78],
-  [2,684,-22,1.14,-1,.53],
-];
+// Bake the bank once for both the island and its map. Keep the shoulders
+// covered after the pass opens, with a clear gap above the trail.
+function northBank(){
+  const open=S.day>=4, key=open?'north-open':'north-closed';
+  if (GROUND[key]) return GROUND[key].can;
+  if (!artReady('mist-puff-1')) return null;
+  const can=document.createElement('canvas'), screen=ctx;
+  can.width=W; can.height=540;
+  ctx=can.getContext('2d');
+  try {
+    const R=rng(87);
+    for (let x=0; x<=W+80; x+=118){
+      const limit=northLimit(x);
+      for (let y=limit-195; y>-150; y-=104){
+        paintStorySprite(mistSprite(Math.floor(R()*4)),x+R()*32,y+R()*25,R()>.5?1:-1,1.48+R()*.42);
+      }
+    }
+    if (open){
+      const gap=ctx.createLinearGradient(NORTH_PATH.x-300,0,NORTH_PATH.x+300,0);
+      gap.addColorStop(0,'transparent'); gap.addColorStop(.36,'black');
+      gap.addColorStop(.64,'black'); gap.addColorStop(1,'transparent');
+      ctx.globalCompositeOperation='destination-out';
+      ctx.fillStyle=gap; ctx.fillRect(0,0,W,can.height);
+    }
+  } finally { ctx=screen; }
+  GROUND[key]={can};
+  return can;
+}
 const NORTH_WISPS = [
   [1,-324,-4,1.07,-1,.55], [2,-116,-57,1.03,1,.43],
   [3,35,-58,1.04,-1,.46], [1,245,-65,1.23,1,.48],
@@ -741,6 +771,16 @@ function drawNorthSign(){
 const northPathBlocked = (x,y) => NP_MOUNDS.some(([dx,dy]) => d2(x,y,NORTH_PATH.x+dx,NORTH_PATH.y+dy-6) < 52) || d2(x,y,NORTH_PATH.x+NP_SIGN.dx,NORTH_PATH.y+NP_SIGN.dy) < 12;
 
 // ---------- Day 4 setup ----------
+function finishClimb(){
+  S.bridge=true;
+  S.hLit.fill(true);
+  S.hLanterns.forEach(l=>l.lit=true);
+  S.hPlanks.forEach(p=>p.taken=true);
+  S.seeds.forEach(s=>s.caught=true);
+  S.quests.trail.lit=S.quests.bridge.have=3;
+  S.quests.seeds.have=4;
+  delete grids.highland;
+}
 function startDay4(quiet){
   startDay3(true);
   Object.values(S.quests).forEach(q => { q.state = 'done'; });
@@ -765,5 +805,5 @@ function startDay4(quiet){
   S.npcs.push({ id:'lark', name:'Lark', x:900, y:600, near:false, scene:'highland', gliding:true });
   for (const k in grids) delete grids[k];
   clearGround(); renderQuests(); running = true;
-  if (!quiet) gameDelay(() => speak('pip.day4.start'), 400);
+  if (!quiet) gameDelay(() => speak(['pip.day4.start','pip.home.invite']), 400);
 }

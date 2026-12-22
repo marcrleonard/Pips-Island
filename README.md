@@ -14,13 +14,23 @@ blueberries for a pie, a shell that went missing. Wander, explore, chat, and hel
 no timers and no way to fail, just a gentle, cozy world to poke around in. Every line is read aloud, so the game
 works for players who are still learning to read.
 
-## Five days on the island
+## Six days on the island
+
+[Read the complete player’s guide](docs/game-guide.md) for the cast, travel routes, unlocks, optional adventures, puzzle answers and a step-by-step walkthrough.
 
 - **Day 1:** help friends around the island, then light up Digby Mole's burrow.
 - **Day 2:** follow Digby's new tunnel to Seagrass Cove and play with the tide.
-- **Day 3:** sail with Captain Puff to Puffin Isle.
-- **Day 4:** the north wind clears the mist — climb the High Path up into the Cloudtop Highlands, above the clouds.
+- **Day 3:** sail with Captain Puff to Puffin Isle, feed the pufflings in Nana’s house and investigate the dark lighthouse at dusk.
+- **Day 4:** the north wind clears the mist — climb the High Path up into the Cloudtop Highlands, above the clouds. Slip through the flowering arch at the summit to explore Starbell Hollow. Find three musical flowers among the looping trails, then take their tune up to Blossom Lookout.
 - **Day 5:** dive from the cove into the Deep — a sunlit kelp lagoon that drops into a glowing trench, with Marina the sea turtle.
+- **Day 6** opens the Wildflower Cliffs. Find the stone arch up the path from Hazel’s cottage. The crossroads in Heather Downs leads west to Gannet Point, north to Hidden Valley and south to Sunset Bluff. The flower arch in the valley connects to western Starbell Hollow.
+
+<p align="center">
+  <img src="docs/screenshots/heather-downs.jpg" alt="Windmill in Heather Downs" width="49%">
+  <img src="docs/screenshots/sunset-bluff.jpg" alt="The west coast at sunset" width="49%">
+</p>
+
+Look for golden wheat, then take the mill stairs to the spare gears by the window. Repair the mechanism, grind the grain downstairs and bring the flour to Hazel. Match the gannet calls by pitch or by colored dots. Enter the walled orchard through the gap between its posts. Pick three apples, follow the hoofprints to two foals and reunite them with Sorrel by the waterfall for garden seeds. Walk up to the picnic basket on the bluff when all three errands are complete.
 
 <p align="center">
   <img src="docs/screenshots/burrow.jpg" alt="Pip meets Digby by the ladder in a softly lit cavern" width="49%">
@@ -37,16 +47,56 @@ works for players who are still learning to read.
   <img src="docs/screenshots/deep.jpg" alt="Pip swims among kelp and glowing jellyfish with Marina the sea turtle" width="49%">
 </p>
 
+Look for the green door in the southwest orchard, south of Hazel’s kitchen. Pip’s house opens on Day 1. Tap a keepsake to hear its story. On Day 4, Hazel and Digby repair the steps to Willow Garden. Find seeds at the shed, plant all three beds, then fill the can at the spring and water the sprouts. The flowers stay in bloom and Pip takes a bouquet home.
+
+Tap the book on Pip’s quilt to read *One Little Star* with his bear. Closing it marks your page. Finish it to find a fallen star among the apple trees. It waits on the shelf until you can plant it in Willow Garden and water it at the spring.
+
+Climb the ladder by the red postbox on Bramble’s oak. Visit the desk on the left for a new set of three letters each day. Match the clue to a portrait and look for an envelope over the recipient. When you reach the day’s new region, tap the satchel to sort another letter. That friend sends one back with you. Reread replies on the right of the treehouse or at Pip’s house. Mail is optional and the hints are free.
+
+<p align="center">
+  <img src="docs/screenshots/treehouse.jpg" alt="Bramble’s sorting desk high above the island" width="49%">
+  <img src="docs/screenshots/treetop-post.jpg" alt="A letter with a clue and two portraits" width="46%">
+</p>
+
+Walk through the lantern-lit mine door across from the first ladder in Digby’s Burrow. Pick a fossil from the rocks on the left, brush off the dirt, then fit the pieces together on the center bench. Take it to the shelf on the right. Each find gets a little trickier. You can leave and come back at any point.
+
+<p align="center">
+  <img src="docs/screenshots/digby-workshop.jpg" alt="Digby beside his bench under the mine lanterns" width="49%">
+  <img src="docs/screenshots/fossil.jpg" alt="Turning the pieces of an ancient fish" width="46%">
+</p>
+
+From Day 2 onward, tap Hazel’s cottage to visit her kitchen. Match pictures in the pantry, follow a bee to its hive and choose ripe blueberries near the orchard. Measure the ingredients, stir twice around the bowl, then head to the oven. This optional activity resets each morning.
+
+From Day 2, look for the flowered tunnel in the cliff east of Seagrass Cove’s ladder. Follow the flipper tracks across Shellstrand. The right-hand arch leads to Turtle Lagoon. Swim to the bubbles above each reef and guide a hatchling past the sea stars into open water. The question mark lights one step. Return by the south beach and the left-hand tunnel. Help all three and watch for them near Marina on Day 5.
+
+<p align="center">
+  <img src="docs/screenshots/shellstrand.jpg" alt="Hatchling tracks on Shellstrand" width="49%">
+  <img src="docs/screenshots/turtle-lagoon.jpg" alt="Pip swimming with the hatchlings" width="49%">
+</p>
+
+After feeding all four pufflings on Day 3, tap a nest to help with bath time. Find a favorite toy, wash and rinse the feathers, dry the puffling and echo a shell lullaby before pulling up the quilt. The tune grows from two to five notes. The round arrow replays it, and the question mark shows the next shell. Each nest saves separately. This is optional and remains available on later days. After all four are asleep, tap the toy puffling on Pip’s shelf to hear the lullaby.
+
+On Puffin Isle, the lighthouse opens an optional route to Moonwake Cove. Read the keeper’s illustrated log, set the three brass dials and use the telescope to spot the moon arch. Drag the sea or tap the arrows. Tap the arch, then the boat to sail. Explore all three singing pools and walk up to the arch. The jetty returns Pip to the tower. His shell back home remembers the whales.
+
+On Day 4, follow the stream east of the rope bridge to the waterfall. Slip through the gap and explore Echo Falls. Tip the stone ledges until water reaches each bowl, then put four notes together in any order. Send the song downstream. On Day 5, swim northeast of Marina and listen for a familiar tune. Tap the whale calf to hear it again.
+
+<p align="center">
+  <img src="docs/screenshots/echo-falls.jpg" alt="Three natural pools behind the waterfall" width="49%">
+  <img src="docs/screenshots/echo-song.jpg" alt="Making up a four-note song" width="46%">
+</p>
+
+At the first picnic, tap a friend to pass the pie and hear what they remember. Fern plays the crystal tune. Listen for the reply from the sea. After the first trip through Digby’s tunnel, his cart can take Pip between the oak and the cove. Use the cog for music and nature sounds, and the speaker for voices.
+
 ## What makes it nice
 
 - **Cozy by design.** No fail states, no timers, no scores. Friends point you to the next thing one gentle hint at a time.
-- **Fully voiced.** Every character has their own voice, and every line is recorded.
+- **Fully voiced.** Each character has a voice. All 635 current lines have recordings. Browser speech is available as a fallback.
 - **Tap to walk.** Pip finds his own way around trees, ponds and rocks. Arrow keys and WASD work too.
 - **Picks up where you left off.** Progress saves automatically in the browser.
 - **Storybook art.** Painted cast, props and textured terrain, with Canvas 2D lighting, water and effects.
-- **Play offline.** A single HTML file can include the game, artwork and all 377 recordings. The hosted game loads each area as you reach it.
+- **Play offline.** A single HTML file can include the game, artwork and all 635 recordings. The hosted game loads each area as you reach it.
 
-Tap the gear to pause, start over or choose any of the five days. Confirming a day replaces the current save with that morning.
+Tap the gear to pause, start over or choose any of the six days. Confirming a day replaces the current save with that morning.
 
 ## Play on a tablet
 
@@ -55,24 +105,58 @@ If the browser offers **Install app** or **Add to Home Screen**, use it to launc
 For Amazon Kids, a parent can approve the site in the child’s web settings. Browser features vary by profile.
 
 For trips, tap **Save for offline play** on the title screen while connected to Wi-Fi. Wait for
-**Ready to play offline**, then try reopening the game in airplane mode. The download includes all five
+**Ready to play offline**, then try reopening the game in airplane mode. The download includes all six
 days and the recorded voices. The button appears in browsers that support service workers and storage.
 Clearing site data removes both the download and saved progress.
 
 ### Fire tablet APK
 
-With USB debugging enabled, connect the Fire to your Mac, approve the computer from the
-adult profile and switch to the child's profile. From the project root, run
-`sh tools/fire.sh` to install and open `dist/Pips-Island.apk` for the current secondary user.
-The script refuses the owner profile. Amazon Kids may block installation or hide the icon.
-If the app is installed but hidden, try `sh tools/fire.sh launch` while connected.
-The parent-approved website above is the fallback. Disable USB debugging when done.
+The app is a fullscreen WebView around the offline game, with no internet permission. Its saves
+are separate from the browser's. It reaches the tablet through Amazon's Live App Testing.
 
-Rebuild with `python3 tools/apk.py` using JDK 17 and the Android SDK (Build Tools and a
-platform installed, `ANDROID_HOME` pointing to the SDK). The fullscreen WebView uses the
-offline game with no internet permission. Saves are separate from the browser.
-Keep the git-ignored `.fire-signing/` directory private and backed up. Updates need the
-same signing key to install over the existing app and keep progress.
+**One-time setup** (JDK 17 and the Android SDK):
+
+```sh
+brew install openjdk@17 android-platform-tools
+brew install --cask android-commandlinetools
+sdkmanager --sdk_root="$HOME/Library/Android/sdk" "build-tools;34.0.0" "platforms;android-34"
+```
+
+`tools/apk.py` finds the SDK in `~/Library/Android/sdk` and JDK 17 from Homebrew on its own.
+If the SDK is somewhere else, set `ANDROID_HOME`.
+
+**Release a new version:**
+
+1. In `android/AndroidManifest.xml`, raise `android:versionCode` by 1 and set
+   `android:versionName` (for example 4 / 1.3). The Appstore only offers an update when
+   `versionCode` goes up.
+2. Build it:
+   ```sh
+   python3 tools/apk.py
+   cp dist/Pips-Island.apk dist/Pips-Island-1.3.apk   # keep a copy named by version
+   ```
+3. Upload the APK to the Live App Testing test in the Amazon developer console. Leave the
+   new build as the only APK on the test. Testers get the update once Amazon finishes
+   processing it, usually within a few hours.
+
+The first build creates a signing key in the git-ignored `.fire-signing/` directory. Keep it
+private and backed up.
+
+**If the tablet keeps an old version:** Android keeps one copy of an app for every profile.
+Uninstalling from one profile, or reinstalling from the store, can quietly bring back an old
+copy that another profile (such as Amazon Kids) still has. With the tablet plugged in over USB,
+this removes it from every profile. Then reinstall from the Appstore:
+
+```sh
+adb uninstall com.marcrleonard.pipsisland
+adb shell dumpsys package com.marcrleonard.pipsisland | grep versionName   # after reinstalling
+```
+
+**Sideloading without the store** (testing only): with USB debugging on and the child's
+profile open, `sh tools/fire.sh` installs `dist/Pips-Island.apk` into that profile
+(`sh tools/fire.sh launch` just opens it). A sideloaded copy is signed with your key, not
+Amazon's, so the Appstore can't update over it. Run `adb uninstall` before going back to
+the store. Turn off USB debugging when you're done.
 
 ## Quick start
 
@@ -82,7 +166,7 @@ python3 tools/offline.py        # writes dist/Pips-Island-Sunlit.html with all r
 python3 tools/watch.py          # rebuild the hosted edition and serve it at http://localhost:8000/pips-island.html
 ```
 
-Open the game with `#day2`, `#day3`, `#day4` or `#day5` at the end of the URL to skip straight to that day.
+Open the game with `#day2`, `#day3`, `#day4`, `#day5` or `#day6` at the end of the URL to skip straight to that day.
 
 Progress saves automatically in the browser (`localStorage`) as a small JSON document; see AGENTS.md for its shape.
 

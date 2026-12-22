@@ -7,6 +7,7 @@ function update(dt){
     S.timers.delete(timer);
     timer.run();
   }
+  if (S.climbing!=null || reader.open || recipe.open) return;
   const P = S.player;
   let vx = 0, vy = 0;
   if (!S.dialog && !S.finished && !S.trans && !S.show) {
@@ -20,11 +21,19 @@ function update(dt){
     }
   }
   P.swim = isSwimming(P.x, P.y);
+  if(P.swim) P.wetIn=S.scene;
+  else if(P.wetIn && swimDepth(P.x,P.y)<.03){
+    if(P.wetIn===S.scene){
+      P.shake=S.t;
+      if(soundMix && soundChoices.nature)footfall(actx.currentTime,2200,.38,.12);
+    }
+    P.wetIn=null;
+  }
   const speed = S.ending ? 110 : P.swim ? 120 : 190;
   P.moving = !!(vx||vy);
   if (P.moving) {
     const nx=P.x+vx*speed*dt, ny=P.y+vy*speed*dt;
-    const canWalk = S.scene==='cave' ? caveWalkable : S.scene==='cove' ? coveWalkable : S.scene==='isle' ? isleWalkable : S.scene==='highland' ? highlandWalkable : S.scene==='deep' ? deepWalkable : walkable;
+    const canWalk = sceneWalkable(S.scene);
     const step = speed*dt;
     let moved = false;
     if (canWalk(nx,ny)) { P.x=nx; P.y=ny; moved = true; }
@@ -52,7 +61,14 @@ function update(dt){
       // talkAt: talk from a fixed spot (Mama Duck in the pond is reached from its bank)
       const at = n.talkAt || { x: n.x, y: n.y + (n.perch?78:0), r: 78 };
       const d = d2(P.x,P.y,at.x,at.y) - (at.r - 78);
-      const auto = !(n.id==='mouse' && S.quests.song.state==='active') || n.tapped;
+      // Nana walks through the door with Pip. Only a change in the catch
+      // calls for another automatic reminder. An explicit tap always works.
+      const repeat=n.id==='nana' && S.day===3 && !mailFor('nana') &&
+        (S.quests.eels.state==='done' || S.quests.eels.breakfast || S.quests.eels.lastCatch===S.quests.eels.have);
+      const ladder=visits.treehouse;
+      if (n.id==='owl' && P.goal && d2(P.goal.x,P.goal.y,ladder.x,ladder.y)<25) continue;
+      const passing=(inMill(S.scene) && n.id==='wool') || S.day===6 && !westMarker(n) && !mailFor(n.id) && !['wool','gannet','pony','hog'].includes(n.id);
+      const auto = n.tapped || (!passing && !repeat && !smallScene(S.scene) && !(n.id==='mouse' && S.quests.song.state==='active'));
       if (d < 78 && !n.near && auto) { n.near = true; n.tapped = false; talk(n); if (pendingDialogue === S) return; break; }
       if (d > 120) n.near = false;
     }
@@ -83,6 +99,7 @@ function update(dt){
     if (dk.state==='picnic') { dk.x += (dk.goal[0]-dk.x)*dt*0.9; dk.y += (dk.goal[1]-dk.y)*dt*0.9; }
   }
 
+  if (S.scene==='island') { findFallenStar(); updateForaging(); }
   // berries
   for (const b of S.bushes) {
     if (S.scene==='island' && b.berry && S.quests.berry.state!=='done' && S.quests.berry.have < 5 && d2(P.x,P.y,b.x,b.y) < 62) {
@@ -98,7 +115,10 @@ function update(dt){
     gameDelay(() => !S.dialog && speak('pip.shell.found'), 600);
   }
 
-  if (S.scene==='cave') updateCave(dt); else if (S.scene==='cove') { updateCove(dt); updateCoveDive(); } else if (S.scene==='isle') updateIsle(dt); else if (S.scene==='highland') updateHighland(dt); else if (S.scene==='deep') updateDeep(dt); else { updateDoor(); updateNorthPath(); }
+  if (S.scene==='island' || S.scene==='cave' || S.scene==='cove' || S.scene==='isle' || S.scene==='highland') checkVisitDoor();
+  if (S.day===6 && (S.scene==='island' || S.scene==='meadow')) updateWest(dt);
+  if (isWest(S.scene)) updateWest(dt);
+  else if (visits[S.scene]) updateVisit(); else if (S.scene==='kitchen') updateKitchen(); else if (S.scene==='cave') updateCave(dt); else if (S.scene==='cove') { updateCove(dt); updateCoveDive(); } else if (S.scene==='isle') updateIsle(dt); else if (S.scene==='highland') updateHighland(dt); else if (S.scene==='deep') updateDeep(dt); else { updateDoor(); updateNorthPath(); updateCottageDoor(); }
   updateTrans(dt);
 
   // ending walk
@@ -108,7 +128,7 @@ function update(dt){
   }
 
   // footprints on sand
-  if (S.scene==='island' && P.moving && onSand(P.x,P.y)) {
+  if (S.scene==='island' && P.moving && P.y>408 && onSand(P.x,P.y)) {
     const lp = S.lastPrint;
     if (!lp || d2(lp.x,lp.y,P.x,P.y) > 18) {
       const side = (S.prints.length % 2) ? 1 : -1;
@@ -130,22 +150,62 @@ function update(dt){
   const fitZ = Math.min(innerWidth/(CW*0.95), (innerHeight-90)/(CH*0.95));
   // the climb is framed tighter so there's less in the frame and it feels like a path, not a map
   const sceneZoom = S.scene==='highland' ? 1.2 : 1;
-  const zT = cam.zT = (showing ? Math.min(cam.baseZ, fitZ) : cam.baseZ) * sceneZoom;
-  if (Math.abs(cam.z - zT) > 0.0005) { cam.z += (zT - cam.z)*Math.min(1, dt*2.4); cam.vw = innerWidth/cam.z; cam.vh = innerHeight/cam.z; }
-  // When a dialog is open, frame Pip in the space between the top HUD and the dialog card.
+  const room=smallScene(S.scene);
+  const landscape=isWest(S.scene) || atShore(S.scene) || S.scene==='moonwake' || S.scene==='island' || S.scene==='highland' || S.scene==='meadow';
+  const zoom=showing ? Math.min(cam.baseZ,fitZ) : cam.baseZ;
+  // The western panoramas have one source pixel per world unit.
+  const base=isWest(S.scene) && !room ? Math.min(zoom,1) : zoom*sceneZoom;
+  // Fit the painted canvas even on wide tablets. Rooms follow Pip vertically.
+  const zT=cam.zT=S.picnic ? Math.min(innerWidth/415,innerHeight/395,2.7) : S.scene==='bluff' ? Math.max(innerWidth/SW,innerHeight/SH) : wideHall(S.scene) ? Math.max(innerWidth/600,innerHeight/SH) : room || landscape ? Math.max(room?0:base,innerWidth/SW,innerHeight/SH) : base;
+  if (cam.snap || Math.abs(cam.z-zT)<.001) cam.z=zT;
+  else cam.z+=(zT-cam.z)*Math.min(1,dt*2.4);
+  cam.vw=innerWidth/cam.z; cam.vh=innerHeight/cam.z;
   const topPad = S.dialog ? 70 : Math.min(innerHeight*0.32, 240);   // lean past the top edge so the HUD and map never hide the top of a scene
   const botPad = S.dialog ? dlg.offsetHeight + 28 : 0;
   const freeH = Math.max(120, innerHeight - topPad - botPad);
   const screenY = S.dialog ? topPad + freeH*0.62 : innerHeight*0.55;
   let tx = Math.max(0, Math.min(SW - cam.vw, P.x - cam.vw/2));
-  const topLimit = S.scene==='island' && S.day>=4 ? 0 : -topPad/cam.z;
+  const topLimit = landscape ? 0 : -topPad/cam.z;
   let ty = Math.max(topLimit, Math.min(SH - cam.vh + botPad/cam.z, P.y - screenY/cam.z));
   if (cam.vw > SW) tx = (SW-cam.vw)/2;
   // the whole scene fits on screen vertically (tall phones): slide between "top edge below the HUD" and "bottom edge
   // at the screen's bottom", following Pip, instead of centring (which put the top of the cave under the map)
   if (cam.vh > SH && !S.dialog) { const a = -topPad/cam.z, b = SH - cam.vh; ty = Math.max(Math.min(a,b), Math.min(Math.max(a,b), P.y - screenY/cam.z)); }
+  if (S.scene==='bluff' && !S.dialog){
+    // Keep the sunset above the picnic. Pan down to reveal the trail home.
+    ty=Math.max(0,Math.min(SH-cam.vh,P.y+96-cam.vh));
+  }
+  if (room){
+    const bottom=Math.max(0,SH-cam.vh);
+    // Start high enough to see the windows. Reveal the exit as Pip approaches it.
+    if (inMill(S.scene)) {
+      if (S.dialog) {
+        const clover=S.npcs.find(n=>n.id==='wool');
+        tx=Math.max(0,Math.min(SW-cam.vw,(P.x+clover.x-cam.vw)/2));
+        ty=Math.max(0,Math.max(P.y,clover.y)-screenY/cam.z);
+      } else ty=Math.min(bottom,Math.max(0,P.y+52-cam.vh));
+    }
+    else if (wideHall(S.scene)){
+      ty=Math.min(bottom,Math.max(0,P.y+45-cam.vh,bottom*(P.y-212)/73));
+    }
+    else if (S.scene==='home' || S.scene==='garden' || S.scene==='lighthouse'){
+      // Frame the shelf and shed on entry, then follow Pip down to the mat.
+      ty=Math.max(0,Math.min(bottom,Math.max(P.y+48-cam.vh,bottom*(P.y-284)/95)));
+    }
+    else if (!S.dialog) ty=bottom*Math.max(0,Math.min(1,(P.y-260)/123));
+  }
   if (showing) { tx = CW/2 - cam.vw/2; ty = CH/2 + 30 - cam.vh/2; }
+  if(S.picnic){
+    tx=supperX-15-cam.vw/2;
+    ty=supperY-cam.vh*.48+(S.dialog?Math.min(87,botPad/(2*cam.z)):0);
+    if(S.picnic.look){tx=seaView[0]-cam.vw/2;ty=seaView[1]-cam.vh/2;}
+    updateSupper();
+  }
   if (cam.snap) { cam.x = tx; cam.y = ty; cam.snap = false; }
-  else { const k = Math.min(1, dt*7); cam.x += (tx-cam.x)*k; cam.y += (ty-cam.y)*k; }
+  else { const k = Math.min(1, dt*(S.picnic?.drift?2.2:7)); cam.x += (tx-cam.x)*k; cam.y += (ty-cam.y)*k; }
+  if (room || landscape){
+    cam.x=Math.max(0,Math.min(SW-cam.vw,cam.x));
+    cam.y=Math.max(0,Math.min(SH-cam.vh,cam.y));
+  }
 }
 

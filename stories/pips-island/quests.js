@@ -7,6 +7,23 @@ const goTell = who => lastOne() ? `${who}.gotell` : null;
 function allDone(){ return dayQuests().every(q => q.state==='done'); }
 
 function talk(npc){
+  const letter=mailFor(npc.id);
+  if (letter) {
+    // Keep the quest's normal completion callback on the combined conversation.
+    S.mailLines=deliverPost(letter);
+    try { return talkFriend(npc); }
+    finally { S.mailLines=null; }
+  }
+  return talkFriend(npc);
+}
+function talkFriend(npc){
+  if (S.day===6 && talkWest(npc)) return;
+  if (npc.id==='nana' && S.scene==='nursery' && S.quests.eels.state==='done')
+    return speak(sleepCount()===4?'nana.bath.goodnight':'nana.bath.invite');
+  if (npc.id==='hog' && S.day>=2) {
+    if (S.scene==='kitchen' || bakingOutside()) return speak(bakingHint());
+    if (S.baking.stage!=='done') return speak(['hog.d2','hog.kitchen.invite']);
+  }
   const q = S.quests;
   if (S.day===2 && npc.id!=='owl' && talkDay2(npc)) return;
   if (S.day===3 && npc.id!=='owl' && talkDay3(npc)) return;
@@ -95,6 +112,7 @@ function talkDay2(npc){
 function pop(x,y,text){ S.pops.push({x,y,text,t:0,scene:S.scene}); }
 
 function startEnding(){
+  if(S.day===1)return beginSupper();
   S.ending = 0.001;
   if (S.day===4) {
     // Day 4's picnic is up on the cloud meadow. Bring the friends onto the crown (some were far down the

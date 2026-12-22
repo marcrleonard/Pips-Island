@@ -29,6 +29,7 @@ Fish delivers voices very loud (about -14 LUFS, peaks near 0 dB), which sounds h
 so new files are leveled with ffmpeg if it is installed.
 No third-party packages needed (standard library only).
 """
+from concurrent.futures import ThreadPoolExecutor, as_completed
 import argparse, fnmatch, hashlib, json, os, shutil, subprocess, sys, time, urllib.error, urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -66,6 +67,7 @@ def main():
                     help='drama-3 (acted, default), s2.1-pro, s2.1-pro-free (free, for testing)')
     ap.add_argument('--bitrate', type=int, default=128)
     ap.add_argument('--latency', default='normal', help='"normal" (best quality) or "balanced"')
+    ap.add_argument('--jobs', type=int, choices=range(1,5), default=1, help='Concurrent recordings (1 to 4)')
     ap.add_argument('--delay', type=float, default=0.4)
     ap.add_argument('--audition', action='store_true')
     ap.add_argument('--loudness', type=float, default=-19)
@@ -90,6 +92,7 @@ def main():
     hashes = json.load(open(hash_path)) if os.path.exists(hash_path) else {}
     only = set(filter(None, a.only.split(',')))
     missing_voice, made, skipped, failed, sent = set(), 0, 0, 0, 0
+    jobs = []
     auditioned = set()
 
     for cid, c in script['conversations'].items():
@@ -113,23 +116,44 @@ def main():
             sent += 1
             if a.dry_run: print(f"{l['id']:28s} {sp:8s} {text}"); continue
             os.makedirs(os.path.dirname(out), exist_ok=True)
+            jobs.append((l, body, out, digest))
+
+    def record(job):
+        l, body, out, digest = job
+        try:
             req = urllib.request.Request(API, data=json.dumps(body).encode(), method='POST', headers={
                 'Authorization': f'Bearer {key}', 'Content-Type': 'application/json', 'model': a.model})
             for attempt in range(5):
                 try:
                     with urllib.request.urlopen(req, timeout=120) as r: audio = r.read()
-                    with open(out, 'wb') as f: f.write(audio)
-                    level(out, a.loudness)
-                    hashes[l['id']] = digest; made += 1; print('ok  ', l['id']); break
+                    tmp = out + '.part.mp3'
+                    with open(tmp, 'wb') as f: f.write(audio)
+                    level(tmp, a.loudness)
+                    os.replace(tmp, out)
+                    print('ok  ', l['id']); return l['id'], digest
                 except urllib.error.HTTPError as e:
                     msg = e.read()[:300].decode('utf-8', 'replace')
                     if e.code in (429, 500, 502, 503, 504) and attempt < 4: time.sleep(2 ** attempt * 2); continue
-                    failed += 1; print(f"FAIL {l['id']}: HTTP {e.code} {msg}", file=sys.stderr); break
+                    print(f"FAIL {l['id']}: HTTP {e.code} {msg}", file=sys.stderr); break
                 except Exception as e:
                     if attempt < 4: time.sleep(2 ** attempt * 2); continue
-                    failed += 1; print(f"FAIL {l['id']}: {e}", file=sys.stderr); break
-            json.dump(hashes, open(hash_path, 'w'), indent=1)
+                    print(f"FAIL {l['id']}: {e}", file=sys.stderr); break
+        finally:
             time.sleep(a.delay)
+
+    with ThreadPoolExecutor(max_workers=a.jobs) as pool:
+        futures = [pool.submit(record, job) for job in jobs]
+        for future in as_completed(futures):
+            result = future.result()
+            if not result:
+                failed += 1
+                continue
+            line_id, digest = result
+            hashes[line_id] = digest
+            made += 1
+            with open(hash_path + '.tmp', 'w') as f:
+                json.dump(hashes, f, indent=1)
+            os.replace(hash_path + '.tmp', hash_path)
 
     if missing_voice: print('No fish.reference_id in cast.json for: ' + ', '.join(sorted(missing_voice)) + ' (skipped)')
     print(f'made {made}, up to date {skipped}, failed {failed}')

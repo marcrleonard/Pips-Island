@@ -237,7 +237,7 @@ const NPC_STYLE = {
 };
 function drawNpcStyled(n, t, stool){
   const st = NPC_STYLE[n.id==='mouse' && stool ? 'mouseStool' : n.id];
-  const fn = n.id==='duck' ? () => drawDuck(n.x,n.y,1,-1,t,true) : n.id==='hog' ? () => drawHog(n,t) : n.id==='crab' ? () => drawCrab(n,t)
+  const fn = n.id==='duck' ? () => drawDuck(n.x,n.y,1,S.picnic ? n.face : -1,t,true) : n.id==='hog' ? () => drawHog(n,t) : n.id==='crab' ? () => drawCrab(n,t)
     : n.id==='mole' ? () => drawMole(n,t) : n.id==='mouse' ? () => drawMouse(n,t,stool) : n.id==='seal' ? () => drawSealPup(n,t) : n.id==='puffin' ? () => drawPuffin(n.x,n.y,1,-1,t,true) : () => drawOwl(n,t);
   // a friend on the move waddles a little, pivoting on their feet
   const walk = n.moving && n.id !== 'mole' ? () => { ctx.save(); ctx.translate(n.x, n.y); ctx.rotate(Math.sin(n.walkT)*0.05); ctx.translate(-n.x, -n.y); fn(); ctx.restore(); } : fn;
@@ -248,6 +248,20 @@ function drawPipStyled(t){
   if(k>.03) return drawPipSwim(t,k);
   const stepping=p.moving && Math.abs(Math.sin(p.walk))>.39;
   groundContact(p.x+(stepping?-9:1)*p.face,p.y+4,stepping?8:12,3,.49);
+  const drying=(t-p.shake)/.56;
+  if(drying>=0 && drying<1){
+    styled(p.x,p.y,[-69,-86,69,10],()=>{
+      ctx.save();ctx.translate(p.x,p.y);ctx.rotate(Math.sin(drying*25)*.14*(1-drying));
+      ctx.translate(-p.x,-p.y);drawOtter(p,t);ctx.restore();
+      ctx.globalAlpha=1-drying;
+      for(let i=0;i<12;i++){
+        const dx=(i%2?1:-1)*(14+drying*(28+i*2));
+        const dy=-27-drying*(42+i%5*10)+75*drying*drying;
+        ell(p.x+dx,p.y+dy,1.7,2.5,'rgba(188,235,251,.95)');
+      }
+    },{key:'pip-shake',fps:24,shadow:18,shy:4,h:58});
+    return;
+  }
   styled(p.x,p.y,[-44,-70,44,8],()=>drawOtter(p,t),{shadow:18,shy:4,h:58,key:'pip',fps:24});
 }
 // Wading and swimming: a waterline crosses Pip and climbs his body as the water gets deeper (k: 0 dry, 1 swimming).

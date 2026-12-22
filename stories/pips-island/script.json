@@ -4,6 +4,836 @@
  "language": "en",
  "about": "Every spoken line in the story. Line ids are stable: audio for a line lives at audio/voice/<speaker>/<line id>.<ext>. 'text' is what appears on screen. 'direction' is a voice-acting cue in square brackets, sent to the voice generator in front of the text (Fish Audio S2 style) and never shown. Optional 'voice_text' replaces text+direction for the generator, for inline cues like 'This is [emphasis] really important.' Change words freely; never reuse an id for different words.",
  "conversations": {
+  "pip.beacon.intro": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.beacon.intro",
+     "text": "The lighthouse has gone dark! What’s that big book by the window?",
+     "direction": "[hushed, curious, filled with wonder]"
+    }
+   ]
+  },
+  "pip.beacon.log": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.beacon.log",
+     "text": "Moon, wave, anchor. Those are the signs for the lamp! And there’s a picture of a moon under a stone arch.",
+     "direction": "[hushed, curious, filled with wonder]"
+    }
+   ]
+  },
+  "pip.beacon.lamp": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.beacon.lamp",
+     "text": "These dials turn! I wonder what the keeper drew in the book.",
+     "direction": "[hushed, curious, filled with wonder]"
+    }
+   ]
+  },
+  "pip.beacon.turn": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.beacon.turn",
+     "text": "Tap each dial to turn it. A little gold light means it’s just right.",
+     "direction": "[hushed, curious, filled with wonder]"
+    }
+   ]
+  },
+  "pip.beacon.lit": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.beacon.lit",
+     "text": "There it goes! Let’s look through the telescope on the left.",
+     "direction": "[hushed, curious, filled with wonder]"
+    }
+   ]
+  },
+  "pip.beacon.dark": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.beacon.dark",
+     "text": "I can barely see. I’ll try the lamp in the middle of the room.",
+     "direction": "[hushed, curious, filled with wonder]"
+    }
+   ]
+  },
+  "pip.beacon.scope": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.beacon.scope",
+     "text": "Slide the sea across, or use the arrows. Tap the moon when you find it!",
+     "direction": "[hushed, curious, filled with wonder]"
+    }
+   ]
+  },
+  "pip.beacon.tail": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.beacon.tail",
+     "text": "A whale! Where’s she going?",
+     "direction": "[hushed, curious, filled with wonder]"
+    }
+   ]
+  },
+  "pip.beacon.peaks": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.beacon.peaks",
+     "text": "Two pointy rocks. The book said to look just past them. Let’s try the right arrow.",
+     "direction": "[hushed, curious, filled with wonder]"
+    }
+   ]
+  },
+  "pip.beacon.sail": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.beacon.sail",
+     "text": "The moon arch! Tap the little boat. We can sail there from the lighthouse!",
+     "direction": "[hushed, curious, filled with wonder]"
+    }
+   ]
+  },
+  "pip.beacon.land": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.beacon.land",
+     "text": "The sand is sparkling! I can hear something singing in the pools. Let’s listen to all three.",
+     "direction": "[hushed, curious, filled with wonder]"
+    }
+   ]
+  },
+  "pip.beacon.listen": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.beacon.listen",
+     "text": "The arch makes an echo. I wonder what will happen if we find all three singing pools.",
+     "direction": "[hushed, curious, filled with wonder]"
+    }
+   ]
+  },
+  "pip.beacon.arch": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.beacon.arch",
+     "text": "Three notes! Something out at sea is singing back. Let’s go to the arch!",
+     "direction": "[hushed, curious, filled with wonder]"
+    }
+   ]
+  },
+  "pip.beacon.whales": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.beacon.whales",
+     "text": "A whale and her baby! I’ll listen for them in my shell back home.",
+     "direction": "[hushed, curious, filled with wonder]"
+    }
+   ]
+  },
+  "pip.home.whales": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.home.whales",
+     "text": "That deep voice is the mama whale. Here comes the little one!",
+     "direction": "[whispering in delight]"
+    }
+   ]
+  },
+  "nana.bath.invite": {
+   "speaker": "nana",
+   "lines": [
+    {
+     "id": "nana.bath.invite",
+     "text": "Would you like to stay for bath time? Tap any little nest. You can always come back later.",
+     "direction": "[soft, gently playful]"
+    }
+   ]
+  },
+  "nana.bath.duck": {
+   "speaker": "nana",
+   "lines": [
+    {
+     "id": "nana.bath.duck",
+     "text": "Puddle loves the yellow duck. Can you find it on the shelves?",
+     "direction": "[soft, gently playful]"
+    }
+   ]
+  },
+  "nana.bath.boat": {
+   "speaker": "nana",
+   "lines": [
+    {
+     "id": "nana.bath.boat",
+     "text": "Skipper takes a little sailboat everywhere. Where did it sail to?",
+     "direction": "[soft, gently playful]"
+    }
+   ]
+  },
+  "nana.bath.octopus": {
+   "speaker": "nana",
+   "lines": [
+    {
+     "id": "nana.bath.octopus",
+     "text": "Poppy wants her purple octopus. Eight arms for a cuddle!",
+     "direction": "[soft, gently playful]"
+    }
+   ]
+  },
+  "nana.bath.turtle": {
+   "speaker": "nana",
+   "lines": [
+    {
+     "id": "nana.bath.turtle",
+     "text": "Moss loves a little green turtle. Can you spot it?",
+     "direction": "[soft, gently playful]"
+    }
+   ]
+  },
+  "nana.bath.soap": {
+   "speaker": "nana",
+   "lines": [
+    {
+     "id": "nana.bath.soap",
+     "text": "Tap the little stars to wash those salty feathers.",
+     "direction": "[soft, gently playful]"
+    }
+   ]
+  },
+  "nana.bath.rinse": {
+   "speaker": "nana",
+   "lines": [
+    {
+     "id": "nana.bath.rinse",
+     "text": "Now tap each pile of bubbles to rinse it away.",
+     "direction": "[soft, gently playful]"
+    }
+   ]
+  },
+  "nana.bath.dry": {
+   "speaker": "nana",
+   "lines": [
+    {
+     "id": "nana.bath.dry",
+     "text": "All clean! Tap the fluffy towel to dry those feathers.",
+     "direction": "[soft, gently playful]"
+    }
+   ]
+  },
+  "nana.bath.song": {
+   "speaker": "nana",
+   "lines": [
+    {
+     "id": "nana.bath.song",
+     "text": "Listen to my shells. Can you play the same tune? Tap the round arrow to hear it again.",
+     "direction": "[soft, gently playful]"
+    }
+   ]
+  },
+  "nana.bath.help": {
+   "speaker": "nana",
+   "lines": [
+    {
+     "id": "nana.bath.help",
+     "text": "Try the glowing shell. You can take your time.",
+     "direction": "[soft, gently playful]"
+    }
+   ]
+  },
+  "nana.bath.tuck": {
+   "speaker": "nana",
+   "lines": [
+    {
+     "id": "nana.bath.tuck",
+     "text": "Sleepy now. Pull the quilt up, or give it a tap.",
+     "direction": "[soft, gently playful]"
+    }
+   ]
+  },
+  "nana.bath.asleep": {
+   "speaker": "nana",
+   "lines": [
+    {
+     "id": "nana.bath.asleep",
+     "text": "Sweet dreams, little one.",
+     "direction": "[soft, gently playful]"
+    }
+   ]
+  },
+  "nana.bath.goodnight": {
+   "speaker": "nana",
+   "lines": [
+    {
+     "id": "nana.bath.goodnight",
+     "text": "Four little beaks, all tucked in. Now your toy puffling can sing our lullaby at home!",
+     "direction": "[soft, gently playful]"
+    }
+   ]
+  },
+  "pip.home.lullaby": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.home.lullaby",
+     "text": "That’s Nana’s song! My little puffling remembers it, too.",
+     "direction": "[hushed, delighted]"
+    }
+   ]
+  },
+  "hog.recipe.gather": {
+   "speaker": "hog",
+   "lines": [
+    {
+     "id": "hog.recipe.gather",
+     "text": "My flour is tucked away in the pantry. Look on the shelves through the little arch.",
+     "direction": "[warm, encouraging, playful]"
+    }
+   ]
+  },
+  "hog.recipe.match": {
+   "speaker": "hog",
+   "lines": [
+    {
+     "id": "hog.recipe.match",
+     "text": "Tap two jars. Can you find the pictures that go together?",
+     "direction": "[warm, encouraging, playful]"
+    }
+   ]
+  },
+  "hog.recipe.honey": {
+   "speaker": "hog",
+   "lines": [
+    {
+     "id": "hog.recipe.honey",
+     "text": "We found the flour! There’s a bee by my front step. Follow her out to the hive for honey.",
+     "direction": "[warm, encouraging, playful]"
+    }
+   ]
+  },
+  "hog.recipe.berries": {
+   "speaker": "hog",
+   "lines": [
+    {
+     "id": "hog.recipe.berries",
+     "text": "Honey! Now look for a big blueberry bush below Pip’s house, near the beach.",
+     "direction": "[warm, encouraging, playful]"
+    }
+   ]
+  },
+  "hog.recipe.pick": {
+   "speaker": "hog",
+   "lines": [
+    {
+     "id": "hog.recipe.pick",
+     "text": "Pick four deep blue berries. Leave the pink and green ones to grow.",
+     "direction": "[warm, encouraging, playful]"
+    }
+   ]
+  },
+  "hog.recipe.unripe": {
+   "speaker": "hog",
+   "lines": [
+    {
+     "id": "hog.recipe.unripe",
+     "text": "That one needs more sunshine. Look for a blue one.",
+     "direction": "[warm, encouraging, playful]"
+    }
+   ]
+  },
+  "hog.recipe.mix": {
+   "speaker": "hog",
+   "lines": [
+    {
+     "id": "hog.recipe.mix",
+     "text": "Back to my blue bowl! Let’s measure out the ingredients together.",
+     "direction": "[warm, encouraging, playful]"
+    }
+   ]
+  },
+  "hog.recipe.measure": {
+   "speaker": "hog",
+   "lines": [
+    {
+     "id": "hog.recipe.measure",
+     "text": "Match the picture beside the bowl. Two scoops of flour first.",
+     "direction": "[warm, encouraging, playful]"
+    }
+   ]
+  },
+  "hog.recipe.flour": {
+   "speaker": "hog",
+   "lines": [
+    {
+     "id": "hog.recipe.flour",
+     "text": "Look for the bag with the golden wheat.",
+     "direction": "[warm, encouraging, playful]"
+    }
+   ]
+  },
+  "hog.recipe.honeySpoon": {
+   "speaker": "hog",
+   "lines": [
+    {
+     "id": "hog.recipe.honeySpoon",
+     "text": "Just one spoonful from the honey jar.",
+     "direction": "[warm, encouraging, playful]"
+    }
+   ]
+  },
+  "hog.recipe.blue": {
+   "speaker": "hog",
+   "lines": [
+    {
+     "id": "hog.recipe.blue",
+     "text": "Now the berries from the basket.",
+     "direction": "[warm, encouraging, playful]"
+    }
+   ]
+  },
+  "hog.recipe.stir": {
+   "speaker": "hog",
+   "lines": [
+    {
+     "id": "hog.recipe.stir",
+     "text": "Follow the spoon around the bowl twice. You can tap it or slide your finger.",
+     "direction": "[warm, encouraging, playful]"
+    }
+   ]
+  },
+  "pip.book.star": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.book.star.0",
+     "text": "One Little Star",
+     "direction": "[soft, warm, reading to a little bear]"
+    },
+    {
+     "id": "pip.book.star.1",
+     "text": "A star fell.",
+     "direction": "[soft, warm, reading to a little bear]"
+    },
+    {
+     "id": "pip.book.star.2",
+     "text": "Pip tucked it in.",
+     "direction": "[soft, warm, reading to a little bear]"
+    },
+    {
+     "id": "pip.book.star.3",
+     "text": "A little drink…",
+     "direction": "[soft, warm, reading to a little bear]"
+    },
+    {
+     "id": "pip.book.star.4",
+     "text": "Good morning, Star!",
+     "direction": "[soft, warm, reading to a little bear]"
+    }
+   ]
+  },
+  "pip.book.orchard": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.book.orchard.0",
+     "text": "Did you see that twinkle? Let’s look under the apple trees outside!",
+     "direction": "[soft, warm, reading to a little bear]"
+    }
+   ]
+  },
+  "pip.book.keep": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.book.keep.0",
+     "text": "A star, just like the book! I’ll keep it on my shelf until we can reach the garden.",
+     "direction": "[soft, warm, reading to a little bear]"
+    }
+   ]
+  },
+  "pip.book.plant": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.book.plant.0",
+     "text": "Let’s plant our little star in Willow Garden. Look for the sparkling patch by the steps.",
+     "direction": "[soft, warm, reading to a little bear]"
+    }
+   ]
+  },
+  "pip.book.thirsty": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.book.thirsty.0",
+     "text": "A little drink… Just like the book! Let’s get water from the spring.",
+     "direction": "[soft, warm, reading to a little bear]"
+    }
+   ]
+  },
+  "pip.book.drink": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.book.drink.0",
+     "text": "Back to our little star!",
+     "direction": "[soft, warm, reading to a little bear]"
+    }
+   ]
+  },
+  "pip.book.bloom": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.book.bloom.0",
+     "text": "Good morning, Star! Now I have a starflower in my garden, and one by my bed.",
+     "direction": "[soft, warm, reading to a little bear]"
+    }
+   ]
+  },
+  "pip.home.welcome": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.home.welcome",
+     "text": "Home sweet home! See that shelf? That’s where I’ll put little treasures from my adventures.",
+     "direction": "[warm and delighted]"
+    }
+   ]
+  },
+  "pip.home.steps": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.home.steps",
+     "text": "Oh dear, my steps are broken. I can’t fix them all by myself. Maybe one day, a friend can help me.",
+     "direction": "[a little wistful, then hopeful]"
+    }
+   ]
+  },
+  "hog.home.thanks": {
+   "speaker": "hog",
+   "lines": [
+    {
+     "id": "hog.home.thanks",
+     "text": "Surprise, Pip! You’ve helped all of us. Today it’s our turn to help you.",
+     "direction": "[warm and delighted]"
+    }
+   ]
+  },
+  "mole.home.steps": {
+   "speaker": "mole",
+   "lines": [
+    {
+     "id": "mole.home.steps",
+     "text": "Hazel held the boards and I hammered the nails. Try your new steps!",
+     "direction": "[warm and delighted]"
+    }
+   ]
+  },
+  "pip.home.garden": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.home.garden",
+     "text": "You fixed my steps! Oh, thank you! Come on, let’s see what’s up there.",
+     "direction": "[warm and delighted]"
+    }
+   ]
+  },
+  "pip.home.bed": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.home.bed",
+     "text": "My bear’s keeping my pillow warm. He’s very good at that.",
+     "direction": "[soft and fond]"
+    }
+   ]
+  },
+  "pip.home.empty": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.home.empty",
+     "text": "A little space for my next treasure.",
+     "direction": "[soft and fond]"
+    }
+   ]
+  },
+  "pip.home.0": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.home.0",
+     "text": "A tiny glowcap from Digby’s burrow. It’s my night-light now.",
+     "direction": "[soft and fond]"
+    }
+   ]
+  },
+  "pip.home.1": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.home.1",
+     "text": "My shell from the tide pools. Shhh… I can still hear the waves.",
+     "direction": "[soft and fond]"
+    }
+   ]
+  },
+  "pip.home.2": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.home.2",
+     "text": "Nana made me a little puffling. This one never wakes up hungry!",
+     "direction": "[warm and delighted]"
+    }
+   ]
+  },
+  "pip.home.3": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.home.3",
+     "text": "A flower from each of my three little garden beds. I grew them myself!",
+     "direction": "[warm and delighted]"
+    }
+   ]
+  },
+  "pip.home.4": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.home.4",
+     "text": "Grandpa Crab gave me a pearl. It looks like a little moon!",
+     "direction": "[warm and delighted]"
+    }
+   ]
+  },
+  "pip.garden.shed": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.garden.shed",
+     "text": "A garden under a willow tree! Let’s look for seeds in that little blue-roofed shed.",
+     "direction": "[warm and delighted]"
+    }
+   ]
+  },
+  "pip.garden.plant": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.garden.plant",
+     "text": "Three packets of seeds! Let’s plant one in each little patch of soil.",
+     "direction": "[warm and delighted]"
+    }
+   ]
+  },
+  "pip.garden.spring": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.garden.spring",
+     "text": "Look at those sprouts! Let’s fill the watering can by the waterfall.",
+     "direction": "[warm and delighted]"
+    }
+   ]
+  },
+  "pip.garden.water": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.garden.water",
+     "text": "A little drink for each sprout. I wonder what colour they’ll be!",
+     "direction": "[warm and delighted]"
+    }
+   ]
+  },
+  "pip.garden.grown": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.garden.grown",
+     "text": "Sunflowers, hollyhocks and bluebells! I’ll put a few on my shelf. The rest are for the bees.",
+     "direction": "[warm and delighted]"
+    }
+   ]
+  },
+  "pip.home.invite": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.home.invite.orchard",
+     "text": "Was that hammering at my house? Let’s look for my green door down past Hazel’s, among the apple trees.",
+     "direction": "[soft and fond]"
+    }
+   ]
+  },
+  "hog.kitchen.invite": {
+   "speaker": "hog",
+   "lines": [
+    {
+     "id": "hog.kitchen.invite",
+     "text": "Come through my little round door. Let’s bake something together!",
+     "direction": "[warm and playful]"
+    }
+   ]
+  },
+  "hog.kitchen.gather": {
+   "speaker": "hog",
+   "lines": [
+    {
+     "id": "hog.kitchen.gather",
+     "text": "Through the arch on the right is my pantry. Can you find the flour, honey and blueberries?",
+     "direction": "[warm and playful]"
+    }
+   ]
+  },
+  "hog.kitchen.mix": {
+   "speaker": "hog",
+   "lines": [
+    {
+     "id": "hog.kitchen.mix",
+     "text": "All three! Let’s stir them in the blue bowl.",
+     "direction": "[warm and playful]"
+    }
+   ]
+  },
+  "hog.kitchen.bake": {
+   "speaker": "hog",
+   "lines": [
+    {
+     "id": "hog.kitchen.bake",
+     "text": "What a lovely swirl! Now bring the pie to the oven.",
+     "direction": "[warm and playful]"
+    }
+   ]
+  },
+  "hog.kitchen.done": {
+   "speaker": "hog",
+   "lines": [
+    {
+     "id": "hog.kitchen.done",
+     "text": "Look at that little heart in the crust! The first slice is yours, Pip.",
+     "direction": "[warm and playful]"
+    }
+   ]
+  },
+  "nana.inside": {
+   "speaker": "nana",
+   "lines": [
+    {
+     "id": "nana.inside",
+     "text": "Breakfast is here! Come inside and help me feed the little ones.",
+     "direction": "[warm and encouraging]"
+    }
+   ]
+  },
+  "nana.nests": {
+   "speaker": "nana",
+   "lines": [
+    {
+     "id": "nana.nests",
+     "text": "Take one fish to each nest. See those little open beaks?",
+     "direction": "[warm and encouraging]"
+    }
+   ]
+  },
+  "pip.isle.tower": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.isle.tower",
+     "text": "A telescope! I wonder how far I can see. And look at that big golden light!",
+     "direction": "[quiet wonder]"
+    }
+   ]
+  },
+  "pip.isle.scope": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.isle.scope",
+     "text": "A pink tree above the clouds! I can see a little arch of flowers at the very top of the High Path.",
+     "direction": "[quiet wonder]"
+    }
+   ]
+  },
+  "pip.isle.lens": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.isle.lens",
+     "text": "Hello, boats! Here’s a little flash to help you find your way home.",
+     "direction": "[quiet wonder]"
+    }
+   ]
+  },
+  "pip.highland.bells": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.highland.bells",
+     "text": "Those blue flowers look like tiny bells. I wonder if they ring.",
+     "direction": "[quiet wonder]"
+    }
+   ]
+  },
+  "pip.highland.chorus": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.highland.chorus",
+     "text": "The flowers are singing! And way down there, the lighthouse is winking back.",
+     "direction": "[quiet wonder]"
+    }
+   ]
+  },
+  "pip.highland.meadow": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.highland.meadow",
+     "text": "What a big meadow! I wonder where those little paths go.",
+     "direction": "[quiet wonder]"
+    }
+   ]
+  },
+  "pip.highland.listen": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.highland.listen",
+     "text": "Three notes! I’ll take the path at the top of the meadow and play them for the lighthouse.",
+     "direction": "[quiet wonder]"
+    }
+   ]
+  },
+  "pip.highland.lookout": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.highland.lookout",
+     "text": "I can see the lighthouse! I’ll come back when I know the whole starbell song.",
+     "direction": "[quiet wonder]"
+    }
+   ]
+  },
   "pip.start": {
    "speaker": "pip",
    "lines": [
@@ -44,7 +874,7 @@
     },
     {
      "id": "pip.day2.start.2",
-     "text": "I wonder what Bramble has to say today?",
+     "text": "I keep thinking about that song from the sea. I’ll go and see Bramble.",
      "direction": "[cheerful, bright]"
     }
    ]
@@ -593,9 +1423,9 @@
    "speaker": "duck",
    "lines": [
     {
-     "id": "duck.gotell",
-     "text": "You've done such a great job today, Pip! Go back and tell Bramble at the big tree.",
-     "direction": "[proud, warm]"
+     "id": "duck.gotell.home",
+     "text": "Back to Bramble, Pip! Tell him all three are tucked under my wing.",
+     "direction": "[bright and fond]"
     }
    ]
   },
@@ -603,9 +1433,9 @@
    "speaker": "hog",
    "lines": [
     {
-     "id": "hog.gotell",
-     "text": "You've done such a great job today, Pip! Go back and tell Bramble at the big tree.",
-     "direction": "[proud, warm]"
+     "id": "hog.gotell.home",
+     "text": "Go tell Bramble the pie is ready. I’ll bring it while it’s warm.",
+     "direction": "[bright and fond]"
     }
    ]
   },
@@ -613,9 +1443,9 @@
    "speaker": "crab",
    "lines": [
     {
-     "id": "crab.gotell",
-     "text": "You've done such a great job today, Pip! Go back and tell Bramble at the big tree.",
-     "direction": "[proud, warm]"
+     "id": "crab.gotell.home",
+     "text": "Tell Bramble I’m coming! Sideways, of course.",
+     "direction": "[bright and fond]"
     }
    ]
   },
@@ -623,9 +1453,9 @@
    "speaker": "mole",
    "lines": [
     {
-     "id": "mole.gotell",
-     "text": "You've done such a great job today, Pip! Go back and tell Bramble at the big tree.",
-     "direction": "[proud, warm]"
+     "id": "mole.gotell.home",
+     "text": "Tell Bramble I’ll be right up. Let me dust off my nose!",
+     "direction": "[bright and fond]"
     }
    ]
   },
@@ -633,9 +1463,9 @@
    "speaker": "mouse",
    "lines": [
     {
-     "id": "mouse.gotell",
-     "text": "You've done such a great job today, Pip! Go back and tell Bramble at the big tree.",
-     "direction": "[proud, warm]"
+     "id": "mouse.gotell.home",
+     "text": "Race you to Bramble’s tree! I’ll play our tune there.",
+     "direction": "[bright and fond]"
     }
    ]
   },
@@ -643,9 +1473,9 @@
    "speaker": "seal",
    "lines": [
     {
-     "id": "seal.gotell",
-     "text": "You've done such a great job today, Pip! Go back and tell Bramble at the big tree.",
-     "direction": "[proud, warm]"
+     "id": "seal.gotell.home",
+     "text": "Tell Bramble about the pools! Especially that little stripy fish.",
+     "direction": "[bright and fond]"
     }
    ]
   },
@@ -653,9 +1483,9 @@
    "speaker": "puffin",
    "lines": [
     {
-     "id": "puffin.gotell",
-     "text": "You've done such a great job today, Pip! Go back and tell Bramble at the big tree.",
-     "direction": "[proud, warm]"
+     "id": "puffin.gotell.home",
+     "text": "Go tell Bramble the boat’s ready. Tomorrow we sail!",
+     "direction": "[bright and fond]"
     }
    ]
   },
@@ -1630,7 +2460,7 @@
    "lines": [
     {
      "id": "pip.end.d1",
-     "text": "What a busy day. Time for bed! Goodnight, island. See you in the morning.",
+     "text": "Who was singing out at sea? I’m going to find out! Goodnight, island. Goodnight, whoever you are.",
      "direction": "[sleepy, happy, softly]"
     }
    ]
@@ -3897,6 +4727,1930 @@
      "id": "pebble.d5",
      "text": "You're going UNDERWATER? With the glowy jellies? Sooo cool!",
      "direction": "[excited]"
+    }
+   ]
+  },
+  "owl.post.welcome": {
+   "speaker": "owl",
+   "lines": [
+    {
+     "id": "owl.post.welcome",
+     "text": "Welcome to the treetop post! Come to my desk. Some letters have pictures instead of names.",
+     "direction": "[warm and playful, slowly, like reading a little note aloud]"
+    }
+   ]
+  },
+  "owl.post.shelf": {
+   "speaker": "owl",
+   "lines": [
+    {
+     "id": "owl.post.shelf",
+     "text": "This is our letter shelf. Bring a letter to a friend, and we’ll keep their answer here.",
+     "direction": "[warm and playful, slowly, like reading a little note aloud]"
+    }
+   ]
+  },
+  "owl.post.bag": {
+   "speaker": "owl",
+   "lines": [
+    {
+     "id": "owl.post.bag",
+     "text": "Tap the satchel to see your letters. Look for the little envelope above a friend.",
+     "direction": "[warm and playful, slowly, like reading a little note aloud]"
+    }
+   ]
+  },
+  "owl.post.reply": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "owl.post.reply",
+     "text": "There’s a letter in your satchel for someone back home. Can you work out who?",
+     "direction": "[warm and playful, slowly, like reading a little note aloud]"
+    }
+   ]
+  },
+  "owl.post.done": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "owl.post.done",
+     "text": "All three letters delivered! I’ll keep the replies at home.",
+     "direction": "[warm and playful, slowly, like reading a little note aloud]"
+    }
+   ]
+  },
+  "owl.post.choose": {
+   "speaker": "owl",
+   "lines": [
+    {
+     "id": "owl.post.choose",
+     "text": "Whose letter is this? Tap a friend.",
+     "direction": "[warm and playful, slowly, like reading a little note aloud]"
+    }
+   ]
+  },
+  "owl.post.empty": {
+   "speaker": "owl",
+   "lines": [
+    {
+     "id": "owl.post.empty",
+     "text": "Come to my desk for today’s mail.",
+     "direction": "[warm and playful, slowly, like reading a little note aloud]"
+    }
+   ]
+  },
+  "owl.post.0.clue": {
+   "speaker": "owl",
+   "lines": [
+    {
+     "id": "owl.post.0.clue",
+     "text": "Who bakes with berries and has a prickly back?",
+     "direction": "[warm and playful, slowly, like reading a little note aloud]"
+    }
+   ]
+  },
+  "owl.post.0.hint": {
+   "speaker": "owl",
+   "lines": [
+    {
+     "id": "owl.post.0.hint",
+     "text": "Look for little brown spikes.",
+     "direction": "[warm and playful, slowly, like reading a little note aloud]"
+    }
+   ]
+  },
+  "owl.post.0.note": {
+   "speaker": "owl",
+   "lines": [
+    {
+     "id": "owl.post.0.note",
+     "text": "Could we have a berry pie for tea?",
+     "direction": "[warm and playful, slowly, like reading a little note aloud]"
+    }
+   ]
+  },
+  "owl.post.0.answer": {
+   "speaker": "hog",
+   "lines": [
+    {
+     "id": "owl.post.0.answer",
+     "text": "One pie for tea, and a tiny one for you, Pip!",
+     "direction": "[warm and playful, slowly, like reading a little note aloud]"
+    }
+   ]
+  },
+  "owl.post.1.clue": {
+   "speaker": "owl",
+   "lines": [
+    {
+     "id": "owl.post.1.clue",
+     "text": "Who wears goggles and digs tunnels?",
+     "direction": "[warm and playful, slowly, like reading a little note aloud]"
+    }
+   ]
+  },
+  "owl.post.1.hint": {
+   "speaker": "owl",
+   "lines": [
+    {
+     "id": "owl.post.1.hint",
+     "text": "Look for the mole with big paws.",
+     "direction": "[warm and playful, slowly, like reading a little note aloud]"
+    }
+   ]
+  },
+  "owl.post.1.note": {
+   "speaker": "owl",
+   "lines": [
+    {
+     "id": "owl.post.1.note",
+     "text": "Is there room for a duck in your tunnel?",
+     "direction": "[warm and playful, slowly, like reading a little note aloud]"
+    }
+   ]
+  },
+  "owl.post.1.answer": {
+   "speaker": "mole",
+   "lines": [
+    {
+     "id": "owl.post.1.answer",
+     "text": "Yes! I dug it a little wider. Take this note back for me.",
+     "direction": "[warm and playful, slowly, like reading a little note aloud]"
+    }
+   ]
+  },
+  "owl.post.2.clue": {
+   "speaker": "owl",
+   "lines": [
+    {
+     "id": "owl.post.2.clue",
+     "text": "Who has a beak and three fluffy little ones?",
+     "direction": "[warm and playful, slowly, like reading a little note aloud]"
+    }
+   ]
+  },
+  "owl.post.2.hint": {
+   "speaker": "owl",
+   "lines": [
+    {
+     "id": "owl.post.2.hint",
+     "text": "Her babies say peep, peep!",
+     "direction": "[warm and playful, slowly, like reading a little note aloud]"
+    }
+   ]
+  },
+  "owl.post.2.note": {
+   "speaker": "owl",
+   "lines": [
+    {
+     "id": "owl.post.2.note",
+     "text": "Your whole family can fit now!",
+     "direction": "[warm and playful, slowly, like reading a little note aloud]"
+    }
+   ]
+  },
+  "owl.post.2.answer": {
+   "speaker": "duck",
+   "lines": [
+    {
+     "id": "owl.post.2.answer",
+     "text": "We’ll waddle through in a row. You can lead, Pip!",
+     "direction": "[warm and playful, slowly, like reading a little note aloud]"
+    }
+   ]
+  },
+  "owl.post.3.clue": {
+   "speaker": "owl",
+   "lines": [
+    {
+     "id": "owl.post.3.clue",
+     "text": "Who walks sideways and pinches with two claws?",
+     "direction": "[warm and playful, slowly, like reading a little note aloud]"
+    }
+   ]
+  },
+  "owl.post.3.hint": {
+   "speaker": "owl",
+   "lines": [
+    {
+     "id": "owl.post.3.hint",
+     "text": "His feet are red. Count all those legs!",
+     "direction": "[warm and playful, slowly, like reading a little note aloud]"
+    }
+   ]
+  },
+  "owl.post.3.note": {
+   "speaker": "owl",
+   "lines": [
+    {
+     "id": "owl.post.3.note",
+     "text": "Will you save a shell for my shelf?",
+     "direction": "[warm and playful, slowly, like reading a little note aloud]"
+    }
+   ]
+  },
+  "owl.post.3.answer": {
+   "speaker": "crab",
+   "lines": [
+    {
+     "id": "owl.post.3.answer",
+     "text": "I found one with a tiny sea song inside.",
+     "direction": "[warm and playful, slowly, like reading a little note aloud]"
+    }
+   ]
+  },
+  "owl.post.4.clue": {
+   "speaker": "owl",
+   "lines": [
+    {
+     "id": "owl.post.4.clue",
+     "text": "Who slides off a rock on her tummy and claps with flippers?",
+     "direction": "[warm and playful, slowly, like reading a little note aloud]"
+    }
+   ]
+  },
+  "owl.post.4.hint": {
+   "speaker": "owl",
+   "lines": [
+    {
+     "id": "owl.post.4.hint",
+     "text": "Look for whiskers and a silvery coat.",
+     "direction": "[warm and playful, slowly, like reading a little note aloud]"
+    }
+   ]
+  },
+  "owl.post.4.note": {
+   "speaker": "owl",
+   "lines": [
+    {
+     "id": "owl.post.4.note",
+     "text": "What would you like for the beach picnic?",
+     "direction": "[warm and playful, slowly, like reading a little note aloud]"
+    }
+   ]
+  },
+  "owl.post.4.answer": {
+   "speaker": "seal",
+   "lines": [
+    {
+     "id": "owl.post.4.answer",
+     "text": "Something round and sweet! Please take my order home.",
+     "direction": "[warm and playful, slowly, like reading a little note aloud]"
+    }
+   ]
+  },
+  "owl.post.5.clue": {
+   "speaker": "owl",
+   "lines": [
+    {
+     "id": "owl.post.5.clue",
+     "text": "Who rolls up tight and rolls out dough?",
+     "direction": "[warm and playful, slowly, like reading a little note aloud]"
+    }
+   ]
+  },
+  "owl.post.5.hint": {
+   "speaker": "owl",
+   "lines": [
+    {
+     "id": "owl.post.5.hint",
+     "text": "Find the prickly cook.",
+     "direction": "[warm and playful, slowly, like reading a little note aloud]"
+    }
+   ]
+  },
+  "owl.post.5.note": {
+   "speaker": "owl",
+   "lines": [
+    {
+     "id": "owl.post.5.note",
+     "text": "One little pie shaped like the moon, please!",
+     "direction": "[warm and playful, slowly, like reading a little note aloud]"
+    }
+   ]
+  },
+  "owl.post.5.answer": {
+   "speaker": "hog",
+   "lines": [
+    {
+     "id": "owl.post.5.answer",
+     "text": "I made a crescent. I ate the missing bit!",
+     "direction": "[warm and playful, slowly, like reading a little note aloud]"
+    }
+   ]
+  },
+  "owl.post.6.clue": {
+   "speaker": "owl",
+   "lines": [
+    {
+     "id": "owl.post.6.clue",
+     "text": "Whose songs echo underground? Look for a tail like string.",
+     "direction": "[warm and playful, slowly, like reading a little note aloud]"
+    }
+   ]
+  },
+  "owl.post.6.hint": {
+   "speaker": "owl",
+   "lines": [
+    {
+     "id": "owl.post.6.hint",
+     "text": "A tiny mouse plays the crystals.",
+     "direction": "[warm and playful, slowly, like reading a little note aloud]"
+    }
+   ]
+  },
+  "owl.post.6.note": {
+   "speaker": "owl",
+   "lines": [
+    {
+     "id": "owl.post.6.note",
+     "text": "Can a shell learn your tune?",
+     "direction": "[warm and playful, slowly, like reading a little note aloud]"
+    }
+   ]
+  },
+  "owl.post.6.answer": {
+   "speaker": "mouse",
+   "lines": [
+    {
+     "id": "owl.post.6.answer",
+     "text": "Hold it to your ear. I taught it the first three notes!",
+     "direction": "[warm and playful, slowly, like reading a little note aloud]"
+    }
+   ]
+  },
+  "owl.post.7.clue": {
+   "speaker": "owl",
+   "lines": [
+    {
+     "id": "owl.post.7.clue",
+     "text": "Who carries a row of fish in one beak for hungry little mouths?",
+     "direction": "[warm and playful, slowly, like reading a little note aloud]"
+    }
+   ]
+  },
+  "owl.post.7.hint": {
+   "speaker": "owl",
+   "lines": [
+    {
+     "id": "owl.post.7.hint",
+     "text": "Find the pufflings’ granny.",
+     "direction": "[warm and playful, slowly, like reading a little note aloud]"
+    }
+   ]
+  },
+  "owl.post.7.note": {
+   "speaker": "owl",
+   "lines": [
+    {
+     "id": "owl.post.7.note",
+     "text": "Did the little ones sleep through the waves?",
+     "direction": "[warm and playful, slowly, like reading a little note aloud]"
+    }
+   ]
+  },
+  "owl.post.7.answer": {
+   "speaker": "nana",
+   "lines": [
+    {
+     "id": "owl.post.7.answer",
+     "text": "All four! Will you carry their thank-you note?",
+     "direction": "[warm and playful, slowly, like reading a little note aloud]"
+    }
+   ]
+  },
+  "owl.post.8.clue": {
+   "speaker": "owl",
+   "lines": [
+    {
+     "id": "owl.post.8.clue",
+     "text": "Who could cut a ribbon with one claw and tie it with the other?",
+     "direction": "[warm and playful, slowly, like reading a little note aloud]"
+    }
+   ]
+  },
+  "owl.post.8.hint": {
+   "speaker": "owl",
+   "lines": [
+    {
+     "id": "owl.post.8.hint",
+     "text": "He scuttles sideways on the sand.",
+     "direction": "[warm and playful, slowly, like reading a little note aloud]"
+    }
+   ]
+  },
+  "owl.post.8.note": {
+   "speaker": "owl",
+   "lines": [
+    {
+     "id": "owl.post.8.note",
+     "text": "Thank you for the shells above our beds!",
+     "direction": "[warm and playful, slowly, like reading a little note aloud]"
+    }
+   ]
+  },
+  "owl.post.8.answer": {
+   "speaker": "crab",
+   "lines": [
+    {
+     "id": "owl.post.8.answer",
+     "text": "I’ll find four more, one for each little pillow.",
+     "direction": "[warm and playful, slowly, like reading a little note aloud]"
+    }
+   ]
+  },
+  "owl.post.9.clue": {
+   "speaker": "owl",
+   "lines": [
+    {
+     "id": "owl.post.9.clue",
+     "text": "Who leaves fans in the mud and rows without a boat?",
+     "direction": "[warm and playful, slowly, like reading a little note aloud]"
+    }
+   ]
+  },
+  "owl.post.9.hint": {
+   "speaker": "owl",
+   "lines": [
+    {
+     "id": "owl.post.9.hint",
+     "text": "Webbed feet make those prints. Find the mother bird.",
+     "direction": "[warm and playful, slowly, like reading a little note aloud]"
+    }
+   ]
+  },
+  "owl.post.9.note": {
+   "speaker": "owl",
+   "lines": [
+    {
+     "id": "owl.post.9.note",
+     "text": "Can you carry a leaf across the pond?",
+     "direction": "[warm and playful, slowly, like reading a little note aloud]"
+    }
+   ]
+  },
+  "owl.post.9.answer": {
+   "speaker": "duck",
+   "lines": [
+    {
+     "id": "owl.post.9.answer",
+     "text": "I sailed it across on my back. A snail came too!",
+     "direction": "[warm and playful, slowly, like reading a little note aloud]"
+    }
+   ]
+  },
+  "owl.post.10.clue": {
+   "speaker": "owl",
+   "lines": [
+    {
+     "id": "owl.post.10.clue",
+     "text": "Two small hooves in the mist. No antlers yet. Who tends the lights?",
+     "direction": "[warm and playful, slowly, like reading a little note aloud]"
+    }
+   ]
+  },
+  "owl.post.10.hint": {
+   "speaker": "owl",
+   "lines": [
+    {
+     "id": "owl.post.10.hint",
+     "text": "Look for the little spotted deer.",
+     "direction": "[warm and playful, slowly, like reading a little note aloud]"
+    }
+   ]
+  },
+  "owl.post.10.note": {
+   "speaker": "owl",
+   "lines": [
+    {
+     "id": "owl.post.10.note",
+     "text": "What helps you find the path in fog?",
+     "direction": "[warm and playful, slowly, like reading a little note aloud]"
+    }
+   ]
+  },
+  "owl.post.10.answer": {
+   "speaker": "juniper",
+   "lines": [
+    {
+     "id": "owl.post.10.answer",
+     "text": "A lantern and a song. Could you take my song request?",
+     "direction": "[warm and playful, slowly, like reading a little note aloud]"
+    }
+   ]
+  },
+  "owl.post.11.clue": {
+   "speaker": "owl",
+   "lines": [
+    {
+     "id": "owl.post.11.clue",
+     "text": "Who can make a stone sing without a beak or wings?",
+     "direction": "[warm and playful, slowly, like reading a little note aloud]"
+    }
+   ]
+  },
+  "owl.post.11.hint": {
+   "speaker": "owl",
+   "lines": [
+    {
+     "id": "owl.post.11.hint",
+     "text": "A little mouse plays music underground.",
+     "direction": "[warm and playful, slowly, like reading a little note aloud]"
+    }
+   ]
+  },
+  "owl.post.11.note": {
+   "speaker": "owl",
+   "lines": [
+    {
+     "id": "owl.post.11.note",
+     "text": "Please play the tune that sounds like rain.",
+     "direction": "[warm and playful, slowly, like reading a little note aloud]"
+    }
+   ]
+  },
+  "owl.post.11.answer": {
+   "speaker": "mouse",
+   "lines": [
+    {
+     "id": "owl.post.11.answer",
+     "text": "I’ll start with one drop. Plink! Then a hundred!",
+     "direction": "[warm and playful, slowly, like reading a little note aloud]"
+    }
+   ]
+  },
+  "owl.post.12.clue": {
+   "speaker": "owl",
+   "lines": [
+    {
+     "id": "owl.post.12.clue",
+     "text": "Who stores winter in a nutshell and knows which boards will hold?",
+     "direction": "[warm and playful, slowly, like reading a little note aloud]"
+    }
+   ]
+  },
+  "owl.post.12.hint": {
+   "speaker": "owl",
+   "lines": [
+    {
+     "id": "owl.post.12.hint",
+     "text": "Look for a bushy tail by the bridge.",
+     "direction": "[warm and playful, slowly, like reading a little note aloud]"
+    }
+   ]
+  },
+  "owl.post.12.note": {
+   "speaker": "owl",
+   "lines": [
+    {
+     "id": "owl.post.12.note",
+     "text": "Could you build a tiny bridge for ants?",
+     "direction": "[warm and playful, slowly, like reading a little note aloud]"
+    }
+   ]
+  },
+  "owl.post.12.answer": {
+   "speaker": "pine",
+   "lines": [
+    {
+     "id": "owl.post.12.answer",
+     "text": "Two twigs and a leaf. They’re marching across already!",
+     "direction": "[warm and playful, slowly, like reading a little note aloud]"
+    }
+   ]
+  },
+  "owl.post.13.clue": {
+   "speaker": "owl",
+   "lines": [
+    {
+     "id": "owl.post.13.clue",
+     "text": "Who flies through water, breathes air and wears a roof of little tiles?",
+     "direction": "[warm and playful, slowly, like reading a little note aloud]"
+    }
+   ]
+  },
+  "owl.post.13.hint": {
+   "speaker": "owl",
+   "lines": [
+    {
+     "id": "owl.post.13.hint",
+     "text": "Find the sea turtle with a patterned shell.",
+     "direction": "[warm and playful, slowly, like reading a little note aloud]"
+    }
+   ]
+  },
+  "owl.post.13.note": {
+   "speaker": "owl",
+   "lines": [
+    {
+     "id": "owl.post.13.note",
+     "text": "What do the stars look like from the sea?",
+     "direction": "[warm and playful, slowly, like reading a little note aloud]"
+    }
+   ]
+  },
+  "owl.post.13.answer": {
+   "speaker": "marina",
+   "lines": [
+    {
+     "id": "owl.post.13.answer",
+     "text": "Like silver seeds! Will you take my drawing up to the pond?",
+     "direction": "[warm and playful, slowly, like reading a little note aloud]"
+    }
+   ]
+  },
+  "owl.post.14.clue": {
+   "speaker": "owl",
+   "lines": [
+    {
+     "id": "owl.post.14.clue",
+     "text": "Who sees the same stars in fresh water and tucks three heads under two wings?",
+     "direction": "[warm and playful, slowly, like reading a little note aloud]"
+    }
+   ]
+  },
+  "owl.post.14.hint": {
+   "speaker": "owl",
+   "lines": [
+    {
+     "id": "owl.post.14.hint",
+     "text": "Three ducklings sleep beside her.",
+     "direction": "[warm and playful, slowly, like reading a little note aloud]"
+    }
+   ]
+  },
+  "owl.post.14.note": {
+   "speaker": "owl",
+   "lines": [
+    {
+     "id": "owl.post.14.note",
+     "text": "Here is the sky from under the sea.",
+     "direction": "[warm and playful, slowly, like reading a little note aloud]"
+    }
+   ]
+  },
+  "owl.post.14.answer": {
+   "speaker": "duck",
+   "lines": [
+    {
+     "id": "owl.post.14.answer",
+     "text": "I see those stars too. Tonight we’ll wave back!",
+     "direction": "[warm and playful, slowly, like reading a little note aloud]"
+    }
+   ]
+  },
+  "owl.post.view.1": {
+   "speaker": "owl",
+   "lines": [
+    {
+     "id": "owl.post.view.1",
+     "text": "See the little green door beyond the orchard? There’s your house, Pip!",
+     "direction": "[gently, with the excitement of sharing a discovery]"
+    }
+   ]
+  },
+  "owl.post.view.2": {
+   "speaker": "owl",
+   "lines": [
+    {
+     "id": "owl.post.view.2",
+     "text": "See the white line on the sand? The tide leaves little pools behind.",
+     "direction": "[gently, with the excitement of sharing a discovery]"
+    }
+   ]
+  },
+  "owl.post.view.3": {
+   "speaker": "owl",
+   "lines": [
+    {
+     "id": "owl.post.view.3",
+     "text": "That striped sail is heading for Puffin Isle. How small it looks from here!",
+     "direction": "[gently, with the excitement of sharing a discovery]"
+    }
+   ]
+  },
+  "owl.post.view.4": {
+   "speaker": "owl",
+   "lines": [
+    {
+     "id": "owl.post.view.4",
+     "text": "Follow the tops of the pines. There’s a path above the mist!",
+     "direction": "[gently, with the excitement of sharing a discovery]"
+    }
+   ]
+  },
+  "owl.post.view.5": {
+   "speaker": "owl",
+   "lines": [
+    {
+     "id": "owl.post.view.5",
+     "text": "See that dark blue patch in the cove? That’s where the water gets deep.",
+     "direction": "[gently, with the excitement of sharing a discovery]"
+    }
+   ]
+  },
+  "mole.shop.intro": {
+   "speaker": "mole",
+   "lines": [
+    {
+     "id": "mole.shop.intro",
+     "text": "I found three old shapes in the rocks! Pick one on the left and brush away the dirt.",
+     "direction": "[gently, with the excitement of sharing a discovery]"
+    }
+   ]
+  },
+  "mole.shop.brush": {
+   "speaker": "mole",
+   "lines": [
+    {
+     "id": "mole.shop.brush",
+     "text": "Brush the dusty patches with your paw. What’s hiding underneath?",
+     "direction": "[gently, with the excitement of sharing a discovery]"
+    }
+   ]
+  },
+  "mole.shop.bench": {
+   "speaker": "mole",
+   "lines": [
+    {
+     "id": "mole.shop.bench",
+     "text": "Bring your find to my workbench in the middle.",
+     "direction": "[gently, with the excitement of sharing a discovery]"
+    }
+   ]
+  },
+  "mole.shop.turn": {
+   "speaker": "mole",
+   "lines": [
+    {
+     "id": "mole.shop.turn",
+     "text": "Tap a piece to turn it. Can you make the picture whole?",
+     "direction": "[gently, with the excitement of sharing a discovery]"
+    }
+   ]
+  },
+  "mole.shop.hint": {
+   "speaker": "mole",
+   "lines": [
+    {
+     "id": "mole.shop.hint",
+     "text": "Try turning the glowing piece until it fits.",
+     "direction": "[gently, with the excitement of sharing a discovery]"
+    }
+   ]
+  },
+  "mole.shop.shelf": {
+   "speaker": "mole",
+   "lines": [
+    {
+     "id": "mole.shop.shelf",
+     "text": "It fits! Let’s put it on the long shelf on the right.",
+     "direction": "[gently, with the excitement of sharing a discovery]"
+    }
+   ]
+  },
+  "mole.shop.empty": {
+   "speaker": "mole",
+   "lines": [
+    {
+     "id": "mole.shop.empty",
+     "text": "This shelf is for your finds. Let’s look in the rocks on the left.",
+     "direction": "[gently, with the excitement of sharing a discovery]"
+    }
+   ]
+  },
+  "mole.shop.full": {
+   "speaker": "mole",
+   "lines": [
+    {
+     "id": "mole.shop.full",
+     "text": "A whole little museum! A sea once covered this very spot.",
+     "direction": "[gently, with the excitement of sharing a discovery]"
+    }
+   ]
+  },
+  "mole.shop.shell": {
+   "speaker": "mole",
+   "lines": [
+    {
+     "id": "mole.shop.shell",
+     "text": "A spiral shell! Long ago, a little sea creature lived inside.",
+     "direction": "[gently, with the excitement of sharing a discovery]"
+    }
+   ]
+  },
+  "mole.shop.leaf": {
+   "speaker": "mole",
+   "lines": [
+    {
+     "id": "mole.shop.leaf",
+     "text": "A fern! The leaf is gone, but its print stayed in the mud.",
+     "direction": "[gently, with the excitement of sharing a discovery]"
+    }
+   ]
+  },
+  "mole.shop.fish": {
+   "speaker": "mole",
+   "lines": [
+    {
+     "id": "mole.shop.fish",
+     "text": "A fish! Look at all the tiny bones along its back.",
+     "direction": "[gently, with the excitement of sharing a discovery]"
+    }
+   ]
+  },
+  "pip.cove.turtles.intro": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.cove.turtles.intro",
+     "text": "Tiny flipper tracks! I wonder who made them. One trail goes to that broken boat.",
+     "direction": "[gentle, delighted, talking softly to a tiny turtle]"
+    }
+   ]
+  },
+  "pip.cove.turtles.boat": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.cove.turtles.boat",
+     "text": "I see little tracks by the old boat.",
+     "direction": "[gentle, delighted, talking softly to a tiny turtle]"
+    }
+   ]
+  },
+  "pip.cove.turtles.hill": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.cove.turtles.hill",
+     "text": "There’s another trail under the pink flowers.",
+     "direction": "[gentle, delighted, talking softly to a tiny turtle]"
+    }
+   ]
+  },
+  "pip.cove.turtles.log": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.cove.turtles.log",
+     "text": "Those tracks lead to the big twisty branch.",
+     "direction": "[gentle, delighted, talking softly to a tiny turtle]"
+    }
+   ]
+  },
+  "pip.cove.turtles.found": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.cove.turtles.found",
+     "text": "A baby turtle! Come on, little one. Follow me.",
+     "direction": "[gentle, delighted, talking softly to a tiny turtle]"
+    }
+   ]
+  },
+  "pip.cove.turtles.arch": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.cove.turtles.arch",
+     "text": "Three little swimmers! Let’s go through the arch on the right.",
+     "direction": "[gentle, delighted, talking softly to a tiny turtle]"
+    }
+   ]
+  },
+  "pip.cove.turtles.empty": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.cove.turtles.empty",
+     "text": "I can see the ocean! I’ll look for little turtles on the beach first.",
+     "direction": "[gentle, delighted, talking softly to a tiny turtle]"
+    }
+   ]
+  },
+  "pip.cove.turtles.reef": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.cove.turtles.reef",
+     "text": "See the coral gardens? Swim up to one to guide a baby out to sea.",
+     "direction": "[gentle, delighted, talking softly to a tiny turtle]"
+    }
+   ]
+  },
+  "pip.cove.turtles.guide": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.cove.turtles.guide",
+     "text": "Tap a bubble to swim. Visit each sea star on the way to the deep blue water.",
+     "direction": "[gentle, delighted, talking softly to a tiny turtle]"
+    }
+   ]
+  },
+  "pip.cove.turtles.hint": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.cove.turtles.hint",
+     "text": "Try the golden bubble. We can swim back any time.",
+     "direction": "[gentle, delighted, talking softly to a tiny turtle]"
+    }
+   ]
+  },
+  "pip.cove.turtles.more": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.cove.turtles.more",
+     "text": "Off you go! Let’s try another patch of coral.",
+     "direction": "[gentle, delighted, talking softly to a tiny turtle]"
+    }
+   ]
+  },
+  "pip.cove.turtles.back": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.cove.turtles.back",
+     "text": "I’ll follow the sandy path back to find the others.",
+     "direction": "[gentle, delighted, talking softly to a tiny turtle]"
+    }
+   ]
+  },
+  "pip.cove.turtles.done": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.cove.turtles.done",
+     "text": "All three made it! Look at those tiny flippers go!",
+     "direction": "[gentle, delighted, talking softly to a tiny turtle]"
+    }
+   ]
+  },
+  "marina.hatchlings": {
+   "speaker": "marina",
+   "lines": [
+    {
+     "id": "marina.hatchlings",
+     "text": "Look who came to see you, Pip! Those three little swimmers remember you from the lagoon.",
+     "direction": "[delighted, warm, surprising a friend]"
+    }
+   ]
+  },
+  "pip.highland.echo.intro": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.highland.echo.intro",
+     "text": "A cave behind the waterfall! Look, three stone pools. What if I get the drops to fall into them?",
+     "direction": "[quiet wonder, listening carefully to an echo]"
+    }
+   ]
+  },
+  "pip.highland.echo.tilt": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.highland.echo.tilt",
+     "text": "Tap the stones to tip them. Can you make the water land in the bowl?",
+     "direction": "[quiet wonder, listening carefully to an echo]"
+    }
+   ]
+  },
+  "pip.highland.echo.help": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.highland.echo.help",
+     "text": "Try tipping the stone with the golden edge.",
+     "direction": "[quiet wonder, listening carefully to an echo]"
+    }
+   ]
+  },
+  "pip.highland.echo.more": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.highland.echo.more",
+     "text": "That pool can sing! I wonder what the others sound like.",
+     "direction": "[quiet wonder, listening carefully to an echo]"
+    }
+   ]
+  },
+  "pip.highland.echo.make": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.highland.echo.make",
+     "text": "I can make up my own song! Four notes. Any way I like.",
+     "direction": "[quiet wonder, listening carefully to an echo]"
+    }
+   ]
+  },
+  "pip.highland.echo.sent": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.highland.echo.sent",
+     "text": "My song went down the stream. I wonder who will hear it.",
+     "direction": "[quiet wonder, listening carefully to an echo]"
+    }
+   ]
+  },
+  "pip.highland.echo.again": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.highland.echo.again",
+     "text": "There’s my song. I can change it, too.",
+     "direction": "[quiet wonder, listening carefully to an echo]"
+    }
+   ]
+  },
+  "pip.deep.echo.reply": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.deep.echo.reply",
+     "text": "That’s my song from the waterfall! You heard it all the way down here!",
+     "direction": "[quiet wonder, listening carefully to an echo]"
+    }
+   ]
+  },
+  "pip.deep.echo.whale": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.deep.echo.whale",
+     "text": "It’s the tune I sent from the waterfall! Did I hear you at Moonwake Cove?",
+     "direction": "[quiet wonder, listening carefully to an echo]"
+    }
+   ]
+  },
+  "pip.day6.start": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.day6.start",
+     "text": "I smell warm hay! There’s a stone arch up the path from Hazel’s house. I’ll see where it goes.",
+     "direction": "[gently, warm and curious, with a smile]"
+    }
+   ]
+  },
+  "pip.end.d6": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.end.d6",
+     "text": "The sun is sinking into the sea. I can see the whole long way we came. Goodnight, little island.",
+     "direction": "[gently, warm and curious, with a smile]"
+    }
+   ]
+  },
+  "owl.post.view.6": {
+   "speaker": "owl",
+   "lines": [
+    {
+     "id": "owl.post.view.6",
+     "text": "Look west, just past Hazel’s roof. Those are the sails of the old windmill!",
+     "direction": "[gently, warm and curious, with a smile]"
+    }
+   ]
+  },
+  "owl.west": {
+   "speaker": "owl",
+   "lines": [
+    {
+     "id": "owl.west",
+     "text": "Look for the stone arch up the path from Hazel’s cottage, west of my tree.",
+     "direction": "[gently, warm and curious, with a smile]"
+    }
+   ]
+  },
+  "pip.west.arrive": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.west.arrive",
+     "text": "Heather Downs! I can see a windmill. I’ll ask that woolly sheep about it.",
+     "direction": "[gently, warm and curious, with a smile]"
+    }
+   ]
+  },
+  "wool.mill": {
+   "speaker": "wool",
+   "lines": [
+    {
+     "id": "wool.mill",
+     "text": "I’m Clover. We need flour for our sunset picnic. Find three golden bundles of wheat around the Downs.",
+     "direction": "[gently, warm and curious, with a smile]"
+    }
+   ]
+  },
+  "wool.up": {
+   "speaker": "wool",
+   "lines": [
+    {
+     "id": "wool.up",
+     "text": "Take the wheat into the mill. Climb the stairs on the right to mend the gears.",
+     "direction": "[gently, warm and curious, with a smile]"
+    }
+   ]
+  },
+  "wool.pour": {
+   "speaker": "wool",
+   "lines": [
+    {
+     "id": "wool.pour",
+     "text": "Now go downstairs and tip the wheat into the millstone on the left.",
+     "direction": "[gently, warm and curious, with a smile]"
+    }
+   ]
+  },
+  "wool.hazel": {
+   "speaker": "wool",
+   "lines": [
+    {
+     "id": "wool.hazel",
+     "text": "Take the flour back through the east arch to Hazel. She’ll bake us a loaf!",
+     "direction": "[gently, warm and curious, with a smile]"
+    }
+   ]
+  },
+  "wool.birds": {
+   "speaker": "wool",
+   "lines": [
+    {
+     "id": "wool.birds",
+     "text": "Follow the path left to Gannet Point. Gale is looking for her chicks.",
+     "direction": "[gently, warm and curious, with a smile]"
+    }
+   ]
+  },
+  "wool.valley": {
+   "speaker": "wool",
+   "lines": [
+    {
+     "id": "wool.valley",
+     "text": "Follow the trail north past the mill. Sorrel’s by the waterfall.",
+     "direction": "[gently, warm and curious, with a smile]"
+    }
+   ]
+  },
+  "wool.bluff": {
+   "speaker": "wool",
+   "lines": [
+    {
+     "id": "wool.bluff",
+     "text": "Follow the path south from the crossroads. I’ll meet you on Sunset Bluff!",
+     "direction": "[gently, warm and curious, with a smile]"
+    }
+   ]
+  },
+  "pip.west.wheat": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.west.wheat",
+     "text": "Three bundles! Now I can take them up to the windmill.",
+     "direction": "[gently, warm and curious, with a smile]"
+    }
+   ]
+  },
+  "pip.west.mill": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.west.mill",
+     "text": "The mill is quiet. I’ll go upstairs and see what’s stuck.",
+     "direction": "[gently, warm and curious, with a smile]"
+    }
+   ]
+  },
+  "pip.west.loft": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.west.loft",
+     "text": "Spare gears! I’ll look on the little workbench by the window.",
+     "direction": "[gently, warm and curious, with a smile]"
+    }
+   ]
+  },
+  "pip.west.fit": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.west.fit",
+     "text": "Which wheel fits the golden space? Look at the size of the gap.",
+     "direction": "[gently, warm and curious, with a smile]"
+    }
+   ]
+  },
+  "pip.west.turn": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.west.turn",
+     "text": "They’re turning! Time to grind our wheat downstairs.",
+     "direction": "[gently, warm and curious, with a smile]"
+    }
+   ]
+  },
+  "pip.west.grind": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.west.grind",
+     "text": "One bundle at a time. Tap the wheat, then turn the stone.",
+     "direction": "[gently, warm and curious, with a smile]"
+    }
+   ]
+  },
+  "pip.west.flour": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.west.flour",
+     "text": "A bag of flour! I’ll take it to Hazel, back through the arch.",
+     "direction": "[gently, warm and curious, with a smile]"
+    }
+   ]
+  },
+  "hog.west": {
+   "speaker": "hog",
+   "lines": [
+    {
+     "id": "hog.west",
+     "text": "Fresh flour! I’ll knead the dough and bring warm bread to Sunset Bluff.",
+     "direction": "[gently, warm and curious, with a smile]"
+    }
+   ]
+  },
+  "pip.west.cottage": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.west.cottage",
+     "text": "Clover’s cottage! A little trail runs past it to the arch back home.",
+     "direction": "[gently, warm and curious, with a smile]"
+    }
+   ]
+  },
+  "gannet.ask": {
+   "speaker": "gannet",
+   "lines": [
+    {
+     "id": "gannet.ask",
+     "text": "My three little ones have wandered off! Find a chick, then listen for the nest that echoes its call.",
+     "direction": "[gently, warm and curious, with a smile]"
+    }
+   ]
+  },
+  "gannet.help": {
+   "speaker": "gannet",
+   "lines": [
+    {
+     "id": "gannet.help",
+     "text": "Tap a chick on the grass. Try the three nests and listen for the same song.",
+     "direction": "[gently, warm and curious, with a smile]"
+    }
+   ]
+  },
+  "gannet.done": {
+   "speaker": "gannet",
+   "lines": [
+    {
+     "id": "gannet.done",
+     "text": "All three tucked in! I’ll bring you a feather for the picnic.",
+     "direction": "[gently, warm and curious, with a smile]"
+    }
+   ]
+  },
+  "pip.west.call": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.west.call",
+     "text": "Listen to the chick. Tap a nest to hear its call, then choose the matching one.",
+     "direction": "[gently, warm and curious, with a smile]"
+    }
+   ]
+  },
+  "pip.west.retry": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.west.retry",
+     "text": "That one sounds different. Let’s listen again.",
+     "direction": "[gently, warm and curious, with a smile]"
+    }
+   ]
+  },
+  "pony.ask": {
+   "speaker": "pony",
+   "lines": [
+    {
+     "id": "pony.ask",
+     "text": "My foals wandered off! Can you pick an apple for each of us? Try the trees inside the stone wall.",
+     "direction": "[gently, warm and curious, with a smile]"
+    }
+   ]
+  },
+  "pony.return": {
+   "speaker": "pony",
+   "lines": [
+    {
+     "id": "pony.return",
+     "text": "Three apples! Little hoofprints! Where do they go?",
+     "direction": "[gently, warm and curious, with a smile]"
+    }
+   ]
+  },
+  "pony.done": {
+   "speaker": "pony",
+   "lines": [
+    {
+     "id": "pony.done",
+     "text": "Two little noses, back home! And an apple for me? Here are some wildflower seeds for your garden.",
+     "direction": "[gently, warm and curious, with a smile]"
+    }
+   ]
+  },
+  "pip.west.fossil": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.west.fossil",
+     "text": "A spiral in the cliff! I’ll show Digby when I get home.",
+     "direction": "[gently, warm and curious, with a smile]"
+    }
+   ]
+  },
+  "mole.west": {
+   "speaker": "mole",
+   "lines": [
+    {
+     "id": "mole.west",
+     "text": "That curl in the cliff is an old shell! Even those high hills used to be under the sea.",
+     "direction": "[gently, warm and curious, with a smile]"
+    }
+   ]
+  },
+  "pip.west.plant": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.west.plant",
+     "text": "These are Sorrel’s seeds. I’ll fetch water from the spring.",
+     "direction": "[gently, warm and curious, with a smile]"
+    }
+   ]
+  },
+  "pip.west.water": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.west.water",
+     "text": "A little water for my wildflowers. Back to the new bed!",
+     "direction": "[gently, warm and curious, with a smile]"
+    }
+   ]
+  },
+  "pip.west.bloom": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.west.bloom",
+     "text": "Poppies and cornflowers! A little bit of the cliffs, right here at home.",
+     "direction": "[gently, warm and curious, with a smile]"
+    }
+   ]
+  },
+  "pip.west.feast": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.west.feast",
+     "text": "Everyone’s here! Let’s share Hazel’s bread and watch the sun go down.",
+     "direction": "[gently, warm and curious, with a smile]"
+    }
+   ]
+  },
+  "pip.west.whale": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.west.whale",
+     "text": "There’s my little singer, just beyond the waves!",
+     "direction": "[gently, warm and curious, with a smile]"
+    }
+   ]
+  },
+  "pip.west.greet": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.west.greet",
+     "text": "I’m off to the western cliffs. I’ll tell you all about it when I get back!",
+     "direction": "[gently, warm and curious, with a smile]"
+    }
+   ]
+  },
+  "pip.west.home": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.west.home",
+     "text": "Back to Heather Downs. Clover will know who needs a hand.",
+     "direction": "[gently, warm and curious, with a smile]"
+    }
+   ]
+  },
+  "pip.west.case": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.west.case",
+     "text": "That spiral looks just like the shell in Digby’s museum!",
+     "direction": "[gently, warm and curious, with a smile]"
+    }
+   ]
+  },
+  "owl.post.15.clue": {
+   "speaker": "owl",
+   "lines": [
+    {
+     "id": "owl.post.15.clue",
+     "text": "Who knows the oldest stories buried in the stone?",
+     "direction": "[gently, warm and curious, with a smile]"
+    }
+   ]
+  },
+  "owl.post.15.hint": {
+   "speaker": "owl",
+   "lines": [
+    {
+     "id": "owl.post.15.hint",
+     "text": "Look for a tunnel digger in goggles.",
+     "direction": "[gently, warm and curious, with a smile]"
+    }
+   ]
+  },
+  "owl.post.15.note": {
+   "speaker": "owl",
+   "lines": [
+    {
+     "id": "owl.post.15.note",
+     "text": "Were the cliffs once under water?",
+     "direction": "[gently, warm and curious, with a smile]"
+    }
+   ]
+  },
+  "owl.post.15.answer": {
+   "speaker": "mole",
+   "lines": [
+    {
+     "id": "owl.post.15.answer",
+     "text": "Yes! Look for sea shells in the rocks.",
+     "direction": "[gently, warm and curious, with a smile]"
+    }
+   ]
+  },
+  "owl.post.16.clue": {
+   "speaker": "owl",
+   "lines": [
+    {
+     "id": "owl.post.16.clue",
+     "text": "Who wears a warm wool coat while the wind turns the sails?",
+     "direction": "[gently, warm and curious, with a smile]"
+    }
+   ]
+  },
+  "owl.post.16.hint": {
+   "speaker": "owl",
+   "lines": [
+    {
+     "id": "owl.post.16.hint",
+     "text": "A sheep looks after the mill.",
+     "direction": "[gently, warm and curious, with a smile]"
+    }
+   ]
+  },
+  "owl.post.16.note": {
+   "speaker": "owl",
+   "lines": [
+    {
+     "id": "owl.post.16.note",
+     "text": "Will the wind be strong enough for baking?",
+     "direction": "[gently, warm and curious, with a smile]"
+    }
+   ]
+  },
+  "owl.post.16.answer": {
+   "speaker": "wool",
+   "lines": [
+    {
+     "id": "owl.post.16.answer",
+     "text": "The sails are turning! Take this note to our baker.",
+     "direction": "[gently, warm and curious, with a smile]"
+    }
+   ]
+  },
+  "owl.post.17.clue": {
+   "speaker": "owl",
+   "lines": [
+    {
+     "id": "owl.post.17.clue",
+     "text": "Who turns a field of gold into a warm brown crust?",
+     "direction": "[gently, warm and curious, with a smile]"
+    }
+   ]
+  },
+  "owl.post.17.hint": {
+   "speaker": "owl",
+   "lines": [
+    {
+     "id": "owl.post.17.hint",
+     "text": "Look for a cook with prickles.",
+     "direction": "[gently, warm and curious, with a smile]"
+    }
+   ]
+  },
+  "owl.post.17.note": {
+   "speaker": "owl",
+   "lines": [
+    {
+     "id": "owl.post.17.note",
+     "text": "Save a slice for the miller, please!",
+     "direction": "[gently, warm and curious, with a smile]"
+    }
+   ]
+  },
+  "owl.post.17.answer": {
+   "speaker": "hog",
+   "lines": [
+    {
+     "id": "owl.post.17.answer",
+     "text": "The end piece is yours, Clover. With extra butter!",
+     "direction": "[gently, warm and curious, with a smile]"
+    }
+   ]
+  },
+  "pony.flowers": {
+   "speaker": "pony",
+   "lines": [
+    {
+     "id": "pony.flowers",
+     "text": "One little nose loves the flowers below the orchard. Can you take an apple there?",
+     "direction": "[warm, curious and encouraging]"
+    }
+   ]
+  },
+  "pony.rocks": {
+   "speaker": "pony",
+   "lines": [
+    {
+     "id": "pony.rocks",
+     "text": "Try the rocks on the high path, near the arch. My little one likes to hide there.",
+     "direction": "[warm, curious and encouraging]"
+    }
+   ]
+  },
+  "pony.rest": {
+   "speaker": "pony",
+   "lines": [
+    {
+     "id": "pony.rest",
+     "text": "Listen to them crunch!",
+     "direction": "[warm, curious and encouraging]"
+    }
+   ]
+  },
+  "pip.west.snack": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.west.snack",
+     "text": "A little pony! I bet an apple would help. I’ll try the orchard gate.",
+     "direction": "[warm, curious and encouraging]"
+    }
+   ]
+  },
+  "pip.west.more": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.west.more",
+     "text": "Off you go! I’ll pick some more apples.",
+     "direction": "[warm, curious and encouraging]"
+    }
+   ]
+  },
+  "pip.west.family": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.west.family",
+     "text": "Both foals! I’ll bring the last apple to Sorrel by the waterfall.",
+     "direction": "[warm, curious and encouraging]"
+    }
+   ]
+  },
+  "pip.cove.cart": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.cove.cart",
+     "text": "Digby left us a little cart! Tap it for a ride between the oak and the beach.",
+     "direction": "[warm and unhurried, speaking to a friend]"
+    }
+   ]
+  },
+  "pip.picnic.share": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.picnic.share",
+     "text": "Who wants pie? Tap a friend and I’ll pass it along.",
+     "direction": "[warm and unhurried, speaking to a friend]"
+    }
+   ]
+  },
+  "pip.picnic.tune": {
+   "speaker": "mouse",
+   "lines": [
+    {
+     "id": "pip.picnic.tune",
+     "text": "You remembered our tune! Ready? I’ll play it for everyone.",
+     "direction": "[excited little whisper]"
+    }
+   ]
+  },
+  "pip.picnic.duck": {
+   "speaker": "duck",
+   "lines": [
+    {
+     "id": "pip.picnic.duck",
+     "text": "One, two, three little beaks. Wait! Who’s got crumbs on their head?",
+     "direction": "[fond and amused]"
+    }
+   ]
+  },
+  "pip.picnic.crab": {
+   "speaker": "crab",
+   "lines": [
+    {
+     "id": "pip.picnic.crab",
+     "text": "I can cut the pie! Snip, snip. Who likes the crust?",
+     "direction": "[chuckling]"
+    }
+   ]
+  },
+  "pip.picnic.hog": {
+   "speaker": "hog",
+   "lines": [
+    {
+     "id": "pip.picnic.hog",
+     "text": "My first pie had a hole in it. This one has a little door for the steam!",
+     "direction": "[warm and unhurried, speaking to a friend]"
+    }
+   ]
+  },
+  "pip.picnic.mole": {
+   "speaker": "mole",
+   "lines": [
+    {
+     "id": "pip.picnic.mole",
+     "text": "I brought a lantern. Oh! The fireflies brought theirs, too.",
+     "direction": "[delighted]"
+    }
+   ]
+  },
+  "pip.picnic.owl": {
+   "speaker": "owl",
+   "lines": [
+    {
+     "id": "pip.picnic.owl",
+     "text": "I’ll save a piece for the night shift. That’s me.",
+     "direction": "[playful, gentle]"
+    }
+   ]
+  },
+  "pip.picnic.encore": {
+   "speaker": "mouse",
+   "lines": [
+    {
+     "id": "pip.picnic.encore",
+     "text": "One last time, before bed. Listen!",
+     "direction": "[excited little whisper]"
+    }
+   ]
+  },
+  "pip.picnic.whoa": {
+   "speaker": "duck",
+   "lines": [
+    {
+     "id": "pip.picnic.whoa.1",
+     "text": "Quack! Did you all hear that?",
+     "direction": "[startled, amazed]"
+    },
+    {
+     "id": "pip.picnic.whoa.2",
+     "speaker": "mole",
+     "text": "Whoa! It came from way out at sea!",
+     "direction": "[astonished]"
+    },
+    {
+     "id": "pip.picnic.whoa.3",
+     "speaker": "mouse",
+     "text": "But that was our tune! Something out there hummed it back!",
+     "direction": "[amazed, breathless]"
+    },
+    {
+     "id": "pip.picnic.whoa.4",
+     "speaker": "crab",
+     "text": "I’ve lived by the sea a long, long time. I’ve never heard it sing.",
+     "direction": "[quiet, full of wonder]"
+    },
+    {
+     "id": "pip.picnic.whoa.5",
+     "speaker": "owl",
+     "text": "Shh, everyone. Listen…",
+     "direction": "[hushed whisper]"
+    }
+   ]
+  },
+  "pip.picnic.reply": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.picnic.reply",
+     "text": "It knows our song! I wonder who’s out there?",
+     "direction": "[softly, wondering]"
+    }
+   ]
+  },
+  "pip.picnic.shell": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.picnic.shell",
+     "text": "There it is again, inside the shell. Who’s singing out there?",
+     "direction": "[quietly curious]"
+    }
+   ]
+  },
+  "owl.post.hello": {
+   "speaker": "owl",
+   "lines": [
+    {
+     "id": "owl.post.hello",
+     "text": "Hoo hoo, Pip! Welcome to Treetop Post. Come see what landed on my desk!",
+     "direction": "[gentle, friendly, speaking slowly to a young helper]"
+    }
+   ]
+  },
+  "owl.post.invite": {
+   "speaker": "owl",
+   "lines": [
+    {
+     "id": "owl.post.invite",
+     "text": "Oh dear! These letters have clues instead of names. Will you help me find who they’re for and deliver them?",
+     "direction": "[gentle, friendly, speaking slowly to a young helper]"
+    }
+   ]
+  },
+  "owl.post.explain": {
+   "speaker": "owl",
+   "lines": [
+    {
+     "id": "owl.post.explain",
+     "text": "I’ll read a clue. Tap the friend it fits. Then you can carry their letter in your satchel.",
+     "direction": "[gentle, friendly, speaking slowly to a young helper]"
+    }
+   ]
+  },
+  "owl.post.checkbag": {
+   "speaker": "owl",
+   "lines": [
+    {
+     "id": "owl.post.checkbag",
+     "text": "Tap a letter to open it. Look for the little envelope over the friend who’s waiting for you.",
+     "direction": "[gentle, friendly, speaking slowly to a young helper]"
+    }
+   ]
+  },
+  "owl.post.take.hog": {
+   "speaker": "owl",
+   "lines": [
+    {
+     "id": "owl.post.take.hog",
+     "text": "Take the letter to Hazel by her cottage, left of my tree. Look for the envelope above her head!",
+     "direction": "[gentle, friendly, speaking slowly to a young helper]"
+    }
+   ]
+  },
+  "owl.post.take.duck": {
+   "speaker": "owl",
+   "lines": [
+    {
+     "id": "owl.post.take.duck",
+     "text": "Take the letter to Mama Duck at the pond. Look for the envelope above her head!",
+     "direction": "[gentle, friendly, speaking slowly to a young helper]"
+    }
+   ]
+  },
+  "owl.post.take.crab": {
+   "speaker": "owl",
+   "lines": [
+    {
+     "id": "owl.post.take.crab",
+     "text": "Take the letter to Grandpa Crab on the beach, down to the right of my tree.",
+     "direction": "[gentle, friendly, speaking slowly to a young helper]"
+    }
+   ]
+  },
+  "owl.post.take.mole": {
+   "speaker": "owl",
+   "lines": [
+    {
+     "id": "owl.post.take.mole",
+     "text": "Take the letter to Digby in the Burrow. Look for the envelope above his head!",
+     "direction": "[gentle, friendly, speaking slowly to a young helper]"
+    }
+   ]
+  },
+  "owl.post.take.mouse": {
+   "speaker": "owl",
+   "lines": [
+    {
+     "id": "owl.post.take.mouse",
+     "text": "Take the letter to Fern. She’s by the singing crystals in the Burrow.",
+     "direction": "[gentle, friendly, speaking slowly to a young helper]"
+    }
+   ]
+  },
+  "owl.post.take.seal": {
+   "speaker": "owl",
+   "lines": [
+    {
+     "id": "owl.post.take.seal",
+     "text": "Take the letter to Pearl on the beach at Seagrass Cove.",
+     "direction": "[gentle, friendly, speaking slowly to a young helper]"
+    }
+   ]
+  },
+  "owl.post.take.nana": {
+   "speaker": "owl",
+   "lines": [
+    {
+     "id": "owl.post.take.nana",
+     "text": "Take the letter to Nana Puff on Puffin Isle. Look for her by the pufflings’ house.",
+     "direction": "[gentle, friendly, speaking slowly to a young helper]"
+    }
+   ]
+  },
+  "owl.post.take.juniper": {
+   "speaker": "owl",
+   "lines": [
+    {
+     "id": "owl.post.take.juniper",
+     "text": "Take the letter to Juniper on the lower slopes of the Highlands.",
+     "direction": "[gentle, friendly, speaking slowly to a young helper]"
+    }
+   ]
+  },
+  "owl.post.take.pine": {
+   "speaker": "owl",
+   "lines": [
+    {
+     "id": "owl.post.take.pine",
+     "text": "Take the letter to Pine. Look by the rope bridge in the Highlands.",
+     "direction": "[gentle, friendly, speaking slowly to a young helper]"
+    }
+   ]
+  },
+  "owl.post.take.marina": {
+   "speaker": "owl",
+   "lines": [
+    {
+     "id": "owl.post.take.marina",
+     "text": "Dive into the Deep and take this letter to Marina.",
+     "direction": "[gentle, friendly, speaking slowly to a young helper]"
+    }
+   ]
+  },
+  "owl.post.take.wool": {
+   "speaker": "owl",
+   "lines": [
+    {
+     "id": "owl.post.take.wool",
+     "text": "Take the letter to Clover by the windmill in Heather Downs.",
+     "direction": "[gentle, friendly, speaking slowly to a young helper]"
     }
    ]
   }

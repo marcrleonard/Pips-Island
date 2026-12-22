@@ -80,9 +80,13 @@ def build(out, hosted=False, include_voices=False):
     body += '\n' + '\n'.join(f'// ===== {file} =====\n' + (ROOT / file).read_text(encoding='utf-8')
                              for file in files)
     shell = (ROOT / 'src/shell.html').read_text(encoding='utf-8')
+    world_map = art_dir / 'world-map.webp'
     if hosted:
+        shutil.copyfile(world_map, asset_dir / world_map.name)
+        shell = shell.replace('WORLD_MAP_URL', 'assets/' + world_map.name)
         resources = {entry['src']: out.parent / entry['src']
                      for group in ('atlases', 'terrain') for entry in art[group].values()}
+        resources['assets/' + world_map.name] = asset_dir / world_map.name
         for scene in chunks:
             url = f'assets/dialogue-{scene}.json'
             resources[url] = out.parent / url
@@ -103,6 +107,8 @@ def build(out, hosted=False, include_voices=False):
         shell = shell.replace('<!--OFFLINE-->', '<button class="btn ghost" id="offline" hidden></button>')
         size = sum(path.stat().st_size for path in resources.values())
         body += '\n' + (PWA / 'register.js').read_text().replace('GAME_SIZE', str(round(size / 1_000_000)))
+    else:
+        shell = shell.replace('WORLD_MAP_URL', data_url(world_map, 'image/webp'))
     html = shell.replace('<!--SCRIPTS-->', '<script>\n(() => {\n' + body + '\n})();\n</script>')
     out.write_text(html, encoding='utf-8')
     if hosted:

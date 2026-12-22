@@ -3,7 +3,7 @@
 // Each quest belongs to a day. Day 1: the island and the burrow. Day 2: Digby's new tunnel and Seagrass Cove.
 const QUEST_DAY = Object.fromEntries(STORY.quests.map(q => [q.id, q.day]));
 const dayQuests = () => Object.entries(S.quests).filter(([k]) => QUEST_DAY[k] === S.day).map(([,v]) => v);
-const sceneDims = sc => sc==='cave' ? [CW,CH] : sc==='cove' ? [VW,VH] : sc==='isle' ? [IW,IH] : sc==='highland' ? [HW,HH] : sc==='deep' ? [DW,DH] : [W,H];
+const sceneDims = sc => isWest(sc) ? (inMill(sc)?[512,362]:[1536,1024]) : atShore(sc) ? [1536,1024] : wideHall(sc) ? [780,362] : sc==='moonwake' ? [1448,1086] : sc==='meadow' ? [W,H] : smallScene(sc) ? [600,450] : sc==='cave' ? [CW,CH] : sc==='cove' ? [VW,VH] : sc==='isle' ? [IW,IH] : sc==='highland' ? [HW,HH] : sc==='deep' ? [DW,DH] : [W,H];
 
 // Pip notices something before anyone has asked: she wonders aloud, and whoever it belongs to gets a "!".
 function earlyFind(qid, friendId, convoId){
@@ -113,6 +113,7 @@ function findCovePath(px,py,x,y){
 }
 // How deep Pip is: 0 on dry ground, rising to 1 a little way into the water. He wades first, then swims.
 function swimDepth(x,y){
+  if (atShore(S.scene)) return shoreDepth(x,y);
   if (S.scene==='cove') { if (x > DOCK.x0 && y > DOCK.y0 && y < DOCK.y1) return 0; return Math.max(0, Math.min(1, (y - waterline(x) + 4) / 40)); }
   if (S.scene==='isle') return isleDepth(x,y);
   if (S.scene==='deep') return 1;   // fully underwater: Pip always swims
@@ -472,6 +473,11 @@ function drawCove(t){
   drawBoat(t);
 
   const ents = [];
+  const arch=visits.strand;
+  ents.push({y:arch.y-18,f:()=>{
+    cached('shore-arch',arch.x,arch.y-18,[-88,-128,88,30],()=>paintStorySprite('shore-arch',arch.x,arch.y-18),{shadow:58,h:80});
+    if (!S.home.turtles) sparkle(arch.x,arch.y-48,t);
+  }});
   S.wood.forEach(w => ents.push({y:w.y, f:() => (w.state==='beach' || w.state==='float') && styled(w.x, w.y, [-30,-30,34,36], () => drawWood(w,t), w.state==='beach' ? {shadow:20, h:8} : {})}));
   ents.push({y:COVE_LADDER.y, f:() => {
     const L = COVE_LADDER;
@@ -556,9 +562,11 @@ function coveDecos(){
   return out;
 }
 function startDay2(quiet){
+  S.picnic=null;
   document.getElementById('end').hidden = true;
   S.timers.clear();
   Object.values(S.quests).forEach(q => { q.state = 'done'; });
+  S.baking = { picked:[], stage:'gather', visited:false };
   S.day = 2; S.ending = 0; S.finished = false; S.dialog = null; dlg.hidden = true;
   S.quests.dig = { state:'new' };
   S.quests.pools = { state:'new', seen:0 };

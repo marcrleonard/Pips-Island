@@ -45,9 +45,17 @@ function caveWalkable(x,y){
 // ---------- Scene switching ----------
 // Never leave Pip on a spot he can't walk off (an arrival point, or an old save): nudge him to the nearest ground.
 function unstickPlayer(){
-  const P = S.player, ok = { cave:caveWalkable, cove:coveWalkable, isle:isleWalkable, highland:highlandWalkable, deep:deepWalkable }[S.scene] || walkable;
+  const P = S.player, ok = sceneWalkable(S.scene);
   if (ok(P.x,P.y)) return;
-  for (let r=10; r<=240; r+=10) for (let a=0; a<Math.PI*2; a+=Math.PI/12) { const x=P.x+Math.cos(a)*r, y=P.y+Math.sin(a)*r; if (ok(x,y)) { P.x=x; P.y=y; return; } }
+  const reach = S.scene==="island" ? 700 : 480;  // Old saves may be beyond either northern beach.
+  for (let r=10; r<=reach; r+=10) for (let a=0; a<Math.PI*2; a+=Math.PI/12) { const x=P.x+Math.cos(a)*r, y=P.y+Math.sin(a)*r; if (ok(x,y)) { P.x=x; P.y=y; return; } }
+}
+function rideCart(){
+  if(!['island','cove'].includes(S.scene) || !S.visitedCove || S.day<2 || S.dialog || S.ending || S.trans || pendingDialogue===S)return;
+  const to=S.scene==='island'?'cove':'island';
+  goTo(to);
+  Object.assign(S.trans,{cart:true,half:1.15,label:to==='cove'?'To Seagrass Cove':'Home to the oak'});
+  chime([392,523,659],.1);
 }
 function goTo(scene){
   if (!S.trans) {
@@ -67,7 +75,14 @@ function updateTrans(dt){
   if (!T.swapped && T.t >= half) {
     T.swapped = true; S.scene = T.to; S.trail = []; cam.snap = true;
     const P = S.player;
-    if (T.sail) arriveBy(T); else
+    if (T.cart) {
+      Object.assign(P,T.to==='island'?{x:1150,y:1000}:{x:339,y:520});
+      S.coveLadderArmed=false;S.doorArmed=false;
+    }
+    else if (isWest(T.to) || isWest(T.from)) enterWest(T);
+    else if (visits[T.to] || visits[T.from]) enterVisit(T);
+    else if (T.to==='kitchen' || T.from==='kitchen') enterKitchenDoor(T.to);
+    else if (T.sail) arriveBy(T); else
     if (T.to==='cave' && T.from==='cove') { P.x = 995; P.y = 245; S.ladder2Armed = false; }
     else if (T.to==='cave') { P.x = shaft.x; P.y = shaft.y - 75; S.shaftArmed = false; }
     else if (T.to==='cove') { P.x = 255; P.y = 470; S.coveLadderArmed = false; }
@@ -83,9 +98,16 @@ function updateTrans(dt){
   }
   if (T.t >= 2*half) {
     S.trans = null;
+    renderQuests();
     if (T.sail) return arrived(T);
+    if (isWest(T.to) || isWest(T.from)) return westWelcome();
+    if (visits[S.scene]) return visitWelcome();
+    if (S.scene==='kitchen' && !S.baking.visited) {
+      S.baking.visited=true;
+      speak(bakingHint());
+    }
     if (S.scene==='cave' && !S.visitedCave) { S.visitedCave = true; speak('pip.cave.first'); }
-    if (S.scene==='cove' && !S.visitedCove) { S.visitedCove = true; speak('pip.cove.first'); }
+    if (S.scene==='cove' && !S.visitedCove) { S.visitedCove = true; renderQuests(); speak(['pip.cove.first','pip.cove.cart']); }
     if (S.scene==='highland' && !S.visitedHighland) { S.visitedHighland = true; speak('pip.highland.first'); }
     if (S.scene==='deep' && !S.visitedDeep) { S.visitedDeep = true; speak('pip.deep.first'); }
   }
@@ -138,7 +160,16 @@ function updateCave(dt){
   const ds = d2(P.x,P.y,shaft.x,shaft.y);
   if (ds > 60) S.shaftArmed = true;
   if (S.shaftArmed && ds < 30 && !S.dialog) goTo('island');
-  if (digStage()===2) { const dl = d2(P.x,P.y,CAVE_LADDER2.x,CAVE_LADDER2.y); if (dl > 80) S.ladder2Armed = true; if (S.ladder2Armed && dl < 46 && !S.dialog) goTo('cove'); }
+  if (digStage()===2) {
+    const dl=d2(P.x,P.y,CAVE_LADDER2.x,CAVE_LADDER2.y);
+    if(dl>80)S.ladder2Armed=true;
+    if(S.ladder2Armed && dl<46 && !S.dialog && !S.trans){
+      if(S.day===2 && q.dig.state!=='done'){
+        q.dig.state='done';chime([523,659,784],.12);renderQuests();
+      }
+      goTo('cove');
+    }
+  }
   // Digby walks to the end of his tunnel, then starts digging
   S.npcs.forEach(n => { if (n.walk) { if (!n.route) sendNpc(n, n.walk.x, n.walk.y, 'cave'); if (stepNpc(n, dt, 95)) { n.walk = null; n.face = 1; n.digging = true; for (const g in grids) delete grids[g]; } } });
   for (const g of S.glowcaps) {
@@ -427,6 +458,10 @@ function drawCave(t){
   drawPoolFish(t);
 
   const ents = [];
+  const door=visits.workshop;
+  ents.push({y:door.y-16,f:()=>cached('mine-door',door.x,door.y-16,[-52,-97,52,8],()=>{
+    paintStorySprite('mine-door',door.x,door.y-16);
+  },{shadow:39,h:66})});
   STALAGS.forEach((st,i) => ents.push({y:st.y, f:() => cached('stalag'+i, st.x, st.y, [-st.r-2,-st.r*2.7,st.r+2,4], () => { groundContact(st.x,st.y,st.r*.84,4); drawStalag(st); }, {ink:'#3a2c25'})}));
   LANTERNS.forEach((L,i) => ents.push({y:L.y, f:() => drawLantern(L,t,i)}));
   S.glowcaps.forEach(g => ents.push({y:g.y, f:() => drawGlowcap(g,t)}));
@@ -439,6 +474,7 @@ function drawCave(t){
   // light and darkness
   const P = S.player, lt = S.lightT;
   const lights = [ {x:P.x, y:P.y-24, r:200 + lt*40 + (S.hasLantern ? 80 : 0), c: S.hasLantern ? '255,214,140' : undefined, g:0.2}, {x:shaft.x, y:shaft.y+30, r:200, c:'255,236,170', g:0.25} ];
+  lights.push({x:door.x,y:door.y-54,r:95,c:'255,185,87',g:.26});
   LANTERNS.forEach((L,i) => { const v = S.lit[i]; lights.push(v > 0 ? {x:L.x+9, y:L.y-24, r:40 + 230*v, c:'255,206,120', g:0.3} : {x:L.x+9, y:L.y-24, r:22, a:0.5}); });
   if (S.quests.glow.state==='done' && lt > 0.5) for (let i=0;i<3;i++) lights.push({x:cpool.x, y:cpool.y, r:70, c:'255,170,90', g:0.2});
   S.moths.forEach(m => { const L = LANTERNS[m.i]; lights.push({x:L.x+9+Math.cos(m.a)*m.r, y:L.y-30+Math.sin(m.a)*m.r*0.6, r:16, a:0.6}); });
@@ -453,6 +489,7 @@ function drawCave(t){
   drawFog(lights, 0.54 - 0.27*lt);
   ctx.setTransform(DPR*cam.z,0,0,DPR*cam.z,-cam.x*DPR*cam.z,-cam.y*DPR*cam.z);
   drawSparksAndMoths(t);
+  if (!S.home.dig) sparkle(door.x,door.y-58,t);
   drawMarkers(t);
   drawPops();
   drawTargetRing();

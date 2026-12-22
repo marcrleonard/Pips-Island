@@ -37,6 +37,7 @@ const darkLevel = () => S.anems ? 1 - S.anems.filter(a => a.lit).length / 3 : 1;
 
 function updateDeep(dt){
   const P = S.player, q = S.quests;
+  updateCalf();
   // surface back to the cove
   const ds = d2(P.x,P.y,SURFACE.x,SURFACE.y);
   if (ds > 80) S.surfaceArmed = true;
@@ -47,6 +48,7 @@ function updateDeep(dt){
       pl.taken = true; q.pearls.have++; chime([1047,1319,1568],0.08); renderQuests();
       earlyFind('pearls','crab','pip.early.pearl');
       pop(pl.x, pl.y-36, `${q.pearls.have} pearl${q.pearls.have===1?'':'s'}`);
+      if (q.pearls.have===3) S.home.pearl=true;
       if (q.pearls.have===3 && q.pearls.state!=='done') gameDelay(() => { if (!S.dialog && q.pearls.state!=='done') speak(q.pearls.state==='new' ? 'pip.pearls.all.early' : 'pip.pearls.all'); }, 600);
     }
   }
@@ -273,8 +275,16 @@ function drawDeep(t){
   ctx.restore();
 
   S.dfish.forEach(f => drawDFish(f,t));
+  if (S.home.turtles?.free.length===3){
+    for(let i=0;i<3;i++){
+      const a=t*.57+i*.48;
+      const x=MARINA_SPOT.x+124*Math.sin(a),y=MARINA_SPOT.y-95+27*Math.cos(a)+6*Math.sin(t*3+i);
+      paintStorySprite('hatchling',x,y,Math.cos(a)>0?1:-1,.9,.09*Math.sin(t*4+i));
+    }
+  }
 
   drawSeabedDetails();
+  drawCalf(t);
   const ents = [];
   D_KELP.forEach(([x,y,s]) => ents.push({y, f:() => drawKelp(x,y,300*s+120,s,t)}));
   S.pearls.forEach(pl => ents.push({y:pl.y, f:() => drawPearl(pl,t)}));
@@ -332,6 +342,7 @@ function marinaHint(){
 }
 function talkDay5(npc){
   const q = S.quests;
+  if (npc.id==='pine')return speak('pine.after'), true;
   if (npc.id === 'marina') {
     if (allDone()) return speak('marina.end', startEnding), true;
     const first = !S.metOwl; S.metOwl = true;
@@ -339,6 +350,7 @@ function talkDay5(npc){
     const busy = friendsToday().find(f => q[f.id].state === 'active');
     const ids = [];
     if (first) ids.push('marina.first'); else ids.push(hint ? 'marina.again.next' : 'marina.again.busy');
+    if (first && S.home.turtles?.free.length===3) ids.push('marina.hatchlings');
     if (hint) ids.push(hint); else if (busy) ids.push('marina.remind.' + busy.id);
     if (first) ids.push('marina.close.first'); else if (hint) ids.push('marina.close.next');
     return speak(ids), true;
@@ -394,6 +406,8 @@ function startDay5(quiet){
   startDay4(true);
   Object.values(S.quests).forEach(q => { q.state = 'done'; });
   S.day = 5;
+  // The previous day's repairs stay in place on return visits.
+  finishClimb();
   S.quests.pearls = { state:'new', have:0 };
   S.quests.jellies = { state:'new', have:0 };
   S.quests.anemones = { state:'new', have:0 };

@@ -2,8 +2,25 @@
 // ---------- Input ----------
 const keys = {};
 addEventListener('keydown', e => {
-  if (dayMenu.open || e.target.closest?.('button') || e.defaultPrevented) return;
+  if (recipe.open || reader.open || S.climbing!=null || dayMenu.open || e.target.closest?.('button') || e.defaultPrevented) return;
+  if (running && S.scene==='echo' && !S.dialog && !S.trans && (e.key===' '||e.key==='Enter')){
+    const i=echoPools.findIndex(x=>d2(S.player.x,S.player.y,x,194)<45);
+    if(i>=0){ e.preventDefault(); setGoal(echoPools[i],125); return; }
+  }
+  if (running && S.scene==='workshop' && !S.dialog && !S.trans && (e.key===' '||e.key==='Enter')){
+    const {x,y}=S.player;
+    if (y<219){ S.digTarget=null; setGoal(x,Math.min(y,190)); e.preventDefault(); return; }
+  }
+  if (running && S.scene==='nursery' && !S.dialog && !S.trans && !S.ending && (e.key===' '||e.key==='Enter')){
+    if (startNearbyBath()) { e.preventDefault(); return; }
+  }
+  if (running && S.scene==='home' && !S.dialog && !S.trans && (e.key===' '||e.key==='Enter')){
+    if (pickKeepsake()) { e.preventDefault(); return; }
+  }
   if (S.dialog && (e.key===' '||e.key==='Enter')) { advance(); e.preventDefault(); return; }
+  if (S.picnic && (e.key==='Enter'||e.key===' ')){
+    e.preventDefault();if(!e.repeat)supperTap({x:supperX,y:supperY});return;
+  }
   keys[e.key.toLowerCase()] = true;
 });
 addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
@@ -11,8 +28,10 @@ let dragging = false;
 function toWorld(e){ const r = cvs.getBoundingClientRect(); return { x: cam.x + (e.clientX - r.left)/cam.z, y: cam.y + (e.clientY - r.top)/cam.z }; }
 cvs.addEventListener('pointerdown', e => {
   if (S.dialog) { advance(); return; }
-  if (S.ending) return;
+  if (S.picnic)return supperTap(toWorld(e));
+  if (S.ending || S.climbing!=null) return;
   dragging = true; const p = toWorld(e);
+  touchScenery(p);
   for (const n of S.npcs) {
     if (n.scene !== S.scene) continue;
     // The branch and its hint bubble sit well away from the walkable trunk.

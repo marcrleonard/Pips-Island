@@ -7,7 +7,7 @@ function init(){
   S = {
     t: 0, timers: new Set(),
     player: { x:1150, y:1000, face:1, walk:0, moving:false, target:null },
-    trail: [],
+    trail: [], home: {beds:[0,0,0]},
     quests: {
       duck: { state:'new', found:0 },
       berry: { state:'new', have:0 },

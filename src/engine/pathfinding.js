@@ -7,7 +7,7 @@ const grids = {};
 function gridKey(scene){ return scene==='cave' ? 'cave'+digStage() : scene; }
 function startGrid(scene){
   const [SW,SH] = sceneDims(scene);
-  const raw = scene==='cave' ? caveWalkable : scene==='cove' ? coveWalkable : scene==='isle' ? isleWalkable : scene==='highland' ? highlandWalkable : scene==='deep' ? deepWalkable : walkable;
+  const raw = sceneWalkable(scene);
   const gw = Math.ceil(SW/GRID), gh = Math.ceil(SH/GRID);
   // Route checks sample the walkable shape thousands of times per tap; remember each answer on a 4 px lattice
   // (0 unknown, 1 blocked, 2 open). It lives with the grid, so it's thrown away whenever the grids are.
@@ -102,9 +102,23 @@ function findPath(scene, sx, sy, tx, ty){
   return out;
 }
 function setGoal(x, y){
+  if (S.scene==='island' && S.day>=2 && Math.abs(x-house.x)<58 && y>house.y-100 && y<house.y+32) {
+    x=house.x-16; y=house.y+50;
+  }
+  if (bakingOutside()){
+    const goal=foragePoint();
+    if (Math.abs(x-goal.x)<60 && y>=goal.y-115 && y<goal.y+14) [x,y]=[goal.x,goal.y+22];
+  }
+  if (S.scene==='kitchen') [x,y]=kitchenGoal(x,y);
+  else [x,y]=visitGoal(x,y);
   // A tap up the exposed trail should enter through the gap between the rocks.
   if (S.scene==='island' && S.day>=4 && y<NORTH_PATH.y && Math.abs(x-NORTH_PATH.x)<60){
     x=NORTH_PATH.x; y=NORTH_PATH.y;
+  }
+  // A second tap can reopen a station without walking away first.
+  if (S.atRecipe && (S.scene==='kitchen' || bakingOutside())){
+    const target=bakingOutside()?foragePoint():kitchenTargets()[0];
+    if (target && d2(x,y,target.x,target.y)<44) S.atRecipe=false;
   }
   const P = S.player;
   const path = S.scene==='cove' ? findCovePath(P.x,P.y,x,y) : findPath(S.scene,P.x,P.y,x,y);

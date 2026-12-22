@@ -65,7 +65,7 @@ function convo(id){
   return c.lines.map(l => ({ ...l, speaker: l.speaker || c.speaker }));
 }
 function speak(ids, after){
-  const names = [].concat(ids).filter(Boolean);
+  const names = [].concat(S.mailLines||[],ids).filter(Boolean);
   if (pendingDialogue === S) return;
   const scenes = new Set(names.map(dialogueScene).filter(Boolean));
   const show = () => openDialog(names.flatMap(convo), after);

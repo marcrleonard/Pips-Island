@@ -8,7 +8,14 @@ const itemPictures = {
   lantern:'trail-lantern', eel:'sand-eel', plank:'bridge-plank-icon',
   seed:'thistle-seed-icon', pearl:'loose-pearl', jelly:'glow-jelly', sealantern:'anemone-lantern'
 };
+const portraits={
+  duck:'mama-duck',hog:'hazel',crab:'grandpa-crab',mole:'digby',seal:'pearl-seal',
+  puffin:'captain-puff',nana:'nana-puff',juniper:'juniper',pine:'pine-squirrel',lark:'lark',pony:'west-pony'
+};
 const questPictures = {
+  ...Object.fromEntries(Object.entries(portraits).map(([key,value])=>['face-'+key,value])),
+  cart:'mole-cart',
+  flour:'west-grain',brood:'west-chick',orchard:'west-apple',turtles:'hatchling', post:'satchel', fossil:'ammonite',
   duck:'duckling', berry:'berry-cluster', glow:'glowcap', song:'song-crystal-2',
   dig:'burrow-opening', pools:'sea-star', wood:'driftwood', shell:'spiral-shell',
   sail:'sailboat', eels:'sand-eel', hide:'pebble', trail:'trail-lantern',

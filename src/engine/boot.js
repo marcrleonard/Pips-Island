@@ -8,7 +8,10 @@ const loadingBar = document.getElementById('loading-progress');
 function showSceneLoading(load){
   const waiting = load && load.done < load.total;
   loadingPanel.hidden = !waiting;
-  if (!waiting) return;
+  if (!waiting) {
+    loadingPanel.classList.remove('opening');
+    return;
+  }
   const label = 'Loading ' + sceneLabels[load.scene];
   if (loadingLabel.textContent !== label) loadingLabel.textContent = label;
   loadingBar.max = load.total;
@@ -16,7 +19,8 @@ function showSceneLoading(load){
 }
 function frame(now){
   const dt = Math.min(0.05, (now-last)/1000); last = now;
-  if (dayMenu.open) { requestAnimationFrame(frame); return; }
+  soundscape();
+  if (dayMenu.open || reader.open || recipe.open) { requestAnimationFrame(frame); return; }
   if (running && (sceneLoad?.scene !== S.scene || sceneDay !== S.day)) {
     sceneLoad = S.trans?.swapped ? S.trans.load : prepareScene(S.scene);
     sceneDay = S.day;
@@ -32,7 +36,13 @@ function frame(now){
   requestAnimationFrame(frame);
 }
 
-function begin(){ document.getElementById('title').hidden = true; running = true; chime([523,659,784],0.1); }
+function begin(){
+  const title = document.getElementById('title');
+  if (!title.hidden) loadingPanel.classList.add('opening');
+  title.hidden = true;
+  running = true;
+  chime([523,659,784],0.1);
+}
 const saved = readSave();
 if (saved) {
   document.getElementById('start').textContent = 'Keep playing';
@@ -44,9 +54,11 @@ document.getElementById('start').addEventListener('click', () => {
   if (location.hash === '#day2') { startDay2(); return; }
   if (location.hash === '#day3') { startDay3(); return; }
   if (location.hash === '#day4') { startDay4(); return; }
+  if (location.hash === '#day6') { startDay6(); return; }
   if (location.hash === '#day5') { startDay5(); return; }
   if (saved) {
     restoreSave(saved);
+    if(saved.picnic)return;
     if (saved.progress) gameDelay(() => speak('pip.welcome'), 400);
     else if (saved.day >= 2) gameDelay(() => speak(`pip.day${saved.day}.start`), 400);
     else gameDelay(() => speak('pip.start'), 400);

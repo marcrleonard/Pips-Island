@@ -44,6 +44,7 @@ body {
   background: var(--paper); border-radius: 999px; font: 700 15px/1 var(--read);
   box-shadow: 0 2px 0 rgba(52,67,58,.18); transition: opacity .3s;
 }
+.quest.mail { pointer-events:auto; cursor:pointer; border:0; }
 .quest.locked { opacity: .55; }
 @media (max-width: 560px) { .quest .label { display: none; } .quest { padding-right: 10px; } }
 .quest.done { background: #e4f1d3; }
@@ -174,7 +175,57 @@ body {
 .btn.ghost { background: transparent; box-shadow: none; color: var(--ink-soft); }
 #offline { font-size: 15px; padding: 8px; }
 #offline:disabled { text-decoration: none; cursor: default; color: var(--moss); }
-#title { overflow-y: auto; }
+/* Keep the entire illustrated route visible, including the northern lookout. */
+#title, #loading.opening {
+  background: url('WORLD_MAP_URL') center / contain no-repeat, radial-gradient(ellipse, #407f81, #113f4a);
+  backdrop-filter: none;
+}
+#title {
+  padding: 0; overflow-y: auto; align-content: end; gap: 20px;
+  padding-bottom: max(14px, env(safe-area-inset-bottom));
+}
+#title .inner { padding: 12px 18px; max-width: min(94vw, 700px); outline: none; border-radius: 35px; }
+#title .end-actions { flex-direction: row; flex-wrap: wrap; justify-content: center; }
+#title .btn { font-size: clamp(17px, 2.5vw, 22px); }
+#title .ghost { font-size: 15px; padding: 9px; }
+#title .intro, #title .tip { position: absolute; clip-path: inset(100%); width: 1px; height: 1px; overflow: hidden; }
+#loading.opening { text-shadow: 0 1px 4px #14363c; }
+#loading.opening #loading-label { padding: 8px 20px; background: #153c3ee8; border-radius: 20px; }
+@media (max-aspect-ratio: 1/1) {
+  #title { grid-template-rows: 1fr 66.67vw 1fr; align-content: center; padding: 0; gap: 0; }
+  #title .intro, #title .tip { position: static; clip-path: none; width: auto; height: auto; overflow: visible; }
+  #title .intro { text-align: center; max-width: 350px; padding: 0 30px; }
+  #title h1 { color: var(--paper); text-shadow: 0 3px 0 #193e39; font-size: clamp(30px, 6vh, 54px); }
+  #title .intro p { color: var(--paper); margin: 8px 0 0; font-size: 16px; }
+  #title .inner { grid-row: 3; max-width: min(84vw, 420px); text-align: center; }
+  #title .tip { margin: 10px 0 0; }
+}
+@media (max-aspect-ratio: 1/1) and (min-aspect-ratio: 3/4) {
+  #title .tip, #title .intro p { display: none; }
+}
+@media (max-height: 510px) and (orientation: landscape) {
+  #title .inner { padding: 7px 10px; }
+  #title .btn { padding: 10px 15px; }
+  #title .ghost { font-size: 13px; padding: 5px; }
+  #title { padding-bottom: 6px; }
+}
+@media (min-aspect-ratio: 17/10) {
+  #title, #loading.opening { background-position: left center, center; }
+  #title { align-content: center; justify-items: end; padding: 42px 0 0; }
+  #title .inner { box-sizing: border-box; width: clamp(145px, calc(100vw - 150vh - 16px), 290px); margin-right: max(8px, calc((100vw - 150vh - 290px)/2)); border-radius: 18px; }
+  #title .end-actions { flex-direction: column; gap: 12px; }
+  #title .inner { padding: 20px 10px; }
+  #title .tip { position: static; clip-path: none; width: auto; height: auto; font-size: 14px; }
+  #title .btn { padding-inline: 6px; }
+  #title .ghost { font-size: 15px; }
+}
+@media (min-aspect-ratio: 17/10) and (max-height: 520px) {
+  #title .tip { display: none; }
+  #title .end-actions { gap: 5px; }
+  #title .inner { padding: 10px 6px; }
+}
+.quest.handin { opacity:1; color:#4d3717; background:linear-gradient(#fff6cf,#f6d895); gap:5px; }
+.quest.handin .dot { background:#fff9df; }
 #voice { margin-right: 52px; }
 #gear {
   position: fixed; z-index: 4; top: calc(12px + env(safe-area-inset-top, 0px));
@@ -191,6 +242,9 @@ body {
 .menu-sheet { padding: 24px; outline: 1.5px dashed #96764a77; outline-offset: -9px; border-radius: 28px; }
 #day-menu h2 { margin: 0 0 16px; font: 800 28px/1.1 var(--display); }
 #day-menu p { margin: 0 0 20px; font-size: 17px; }
+#sound-controls { display:flex; gap:8px; margin:0 0 14px; }
+#sound-controls button { flex:1; min-height:44px; border:1px solid #95714677; background:var(--paper); border-radius:20px; font:700 15px var(--read); color:var(--ink); cursor:pointer; }
+#sound-controls [aria-pressed=true] { background:#dfebc8; }
 #days { display: grid; gap: 8px; margin-bottom: 16px; }
 #days button {
   border: 0; border-radius: 16px; background: #fffbef; color: var(--ink);
@@ -200,15 +254,81 @@ body {
 #days button[aria-current] { background: #e4edc8; box-shadow: inset 0 0 0 2px var(--moss); }
 #days button:active { transform: translateY(2px); }
 #days small { display: block; font: 700 14px/1.3 var(--read); color: #586537; }
+#days .destinations { display: block; color: var(--ink-soft); font: 400 14px/1.3 var(--read); margin-top: 2px; }
 #days svg, #days img { width: 42px; height: 42px; object-fit: contain; flex: none; }
 #day-menu .btn { min-height: 44px; }
 #day-menu .ghost { margin-top: 10px; }
-@media (max-height: 480px) and (min-width: 560px) {
+@media (max-height: 720px) and (min-width: 560px) {
   #day-menu { width: min(580px, 94vw); }
   #days { grid-template-columns: 1fr 1fr; }
   .menu-sheet { padding: 16px 20px; }
   #days button { font-size: 16px; }
 }
+/* A read-aloud picture book. The cover is the view from Pip's pillow. */
+#bedtime {
+  --size:min(46vw,78vh,570px);
+  max-width:none; max-height:none; padding:0; border:0; background:none;
+  color:#523921; overflow:visible; font-family:var(--display);
+}
+#bedtime::backdrop { background:radial-gradient(ellipse at 50% 54%,#44291dc9,#140f1aee); }
+#bedtime button { cursor:pointer; font:inherit; color:inherit; border:0; padding:0; }
+#bedtime .spread {
+  display:flex; position:relative; background:#ffefcd; border:5px solid #26595b;
+  border-radius:20px; box-shadow:0 3px #e4cc90,0 7px #275052,0 15px 35px #120a09a8;
+  overflow:hidden;
+}
+#bedtime .picture { width:var(--size); height:var(--size); background:#183b41; display:block; }
+#bedtime canvas { width:100%; height:100%; display:block; }
+#bedtime .leaf {
+  width:calc(var(--size)*.84); display:flex; align-items:center; justify-content:center; flex-direction:column;
+  background:var(--fibre),linear-gradient(90deg,#cfa97480,transparent 10%),radial-gradient(#fff9ea,#f7e5bb);
+  border-left:1px solid #96704780;
+}
+#bedtime .words { font:800 clamp(23px,4.7vmin,46px)/1.24 var(--display); text-align:center; margin:6% 10%; text-wrap:balance; }
+#bedtime .stars { letter-spacing:5px; color:#bc7722; font-size:clamp(18px,3vmin,27px); }
+#bedtime .round {
+  width:clamp(44px,7vmin,60px); height:clamp(44px,7vmin,60px); border-radius:50%; background:#ffedc5;
+  font:800 28px/1 var(--display); box-shadow:0 3px 0 #b58954,0 4px 9px #38200b44; display:grid; place-items:center;
+}
+#bedtime .close { position:absolute; top:8px; right:8px; }
+#bedtime .turns { display:flex; justify-content:space-between; position:absolute; bottom:4%; left:57%; right:3%; }
+#bedtime .next { background:#ffca5f; }
+#bedtime .next.finish { background:#88b867; color:#fff; }
+#bedtime .repeat { color:#286365; background:#fff7e1; }
+#bedtime .repeat svg { width:55%; height:55%; }
+#bedtime.cover .picture { width:min(92vw,106vh,880px); height:auto; aspect-ratio:4/3; }
+#bedtime.cover .leaf { position:absolute; width:auto; bottom:4%; left:3%; border-radius:14px; padding:10px 16px; box-shadow:0 3px #ae773f; }
+#bedtime.cover .words { margin:0; font-size:clamp(19px,4vmin,36px); }
+#bedtime.cover .turns { left:auto; }
+#bedtime.cover .stars, #bedtime.cover .repeat, #bedtime.cover .back { display:none; }
+@media (max-aspect-ratio: 4/5) {
+  #bedtime:not(.cover) .spread { flex-direction:column; }
+  #bedtime { --size:min(90vw,54vh); }
+  #bedtime .leaf { width:100%; padding:10px 0 71px; }
+  #bedtime .words { margin:10px 5%; }
+  #bedtime .turns { left:5%;right:5%;bottom:14px; }
+  #bedtime:not(.cover) .repeat { position:absolute; bottom:14px; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  #bedtime[open] { animation:unfold .32s ease-out; }
+  @keyframes unfold { from { opacity:0; transform:translateY(12px) scale(.94); } }
+}
+#recipe {
+  width:min(94vw,116vh,760px); padding:0; max-height:98vh; border:4px solid #844823;
+  border-radius:22px; background:var(--fibre),#ffedcb; color:#573719;
+  box-shadow:0 6px #472414,0 16px 50px #23110180;
+}
+#recipe::backdrop { background:#271707b8; }
+#recipe header { display:flex; align-items:center; gap:5px; padding:5px; }
+#recipe .instruction { flex:1; font:800 clamp(15px,3.5vmin,25px)/1.1 var(--display); text-align:center; }
+#recipe .station { position:relative; aspect-ratio:3/2; }
+#recipe canvas { width:100%; height:100%; display:block; }
+#recipe .station button { position:absolute; border:none; background:none; padding:0; cursor:pointer; touch-action:none; }
+#recipe .station button:focus-visible { outline:3px solid #fff5af; border-radius:35%; }
+#recipe .station button:active { transform:translateY(2px); }
+#recipe header button { border:0; background:#efbb65; border-radius:100%; font:800 24px/1 var(--display); color:#573719; width:42px; height:42px; cursor:pointer; }
+#recipe .counter { font:800 clamp(15px,3.5vmin,22px) var(--display); padding:0 6px; }
+@media (max-height:350px){ #recipe {width:104vh;} }
 </style>
 
 <canvas id="game" aria-label="Pip's Island game world"></canvas>
@@ -244,9 +364,11 @@ body {
 </div>
 
 <div class="card" id="title">
-  <div class="inner">
+  <div class="intro">
     <h1>Pip's Island</h1>
     <p>Pip the little otter wakes up on a sunny island. Friends need help today!</p>
+  </div>
+  <div class="inner">
     <div class="end-actions">
       <button class="btn" id="start">Let's go</button>
       <!--OFFLINE-->
@@ -273,9 +395,36 @@ body {
     <circle cx="12" cy="12" r="3.4"/>
   </svg>
 </button>
+<dialog id="recipe" aria-labelledby="recipe-hint">
+  <header>
+    <button aria-label="Hear a hint" class="hint">?</button>
+    <span class="instruction" id="recipe-hint" aria-live="polite"></span>
+    <span class="counter"></span>
+    <button aria-label="Come back later" class="leave">×</button>
+  </header>
+  <div class="station"><canvas width="1080" height="720"></canvas></div>
+</dialog>
+<dialog id="bedtime" aria-label="One Little Star">
+  <div class="spread">
+    <button class="picture" aria-label="Turn the page"><canvas></canvas></button>
+    <div class="leaf">
+      <div class="stars" aria-hidden="true"></div>
+      <div class="words" aria-live="polite"></div>
+      <button class="round repeat" aria-label="Read this page aloud">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path d="M16 8q4 4 0 8m3-11q7 7 0 14"/></svg>
+      </button>
+    </div>
+    <div class="turns">
+      <button class="round back" aria-label="Previous page">←</button>
+      <button class="round next" autofocus aria-label="Next page">→</button>
+    </div>
+    <button class="round close" aria-label="Put the book down">×</button>
+  </div>
+</dialog>
 <dialog id="day-menu" aria-labelledby="menu-heading">
   <div class="menu-sheet">
     <h2 id="menu-heading">Choose a day</h2>
+    <div id="sound-controls"><button id="music"></button><button id="nature"></button></div>
     <div id="days"></div>
     <div id="day-confirm" hidden>
       <p>This will replace your saved game.</p>

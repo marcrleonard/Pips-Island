@@ -3,7 +3,7 @@
 
 // The island's ground is drawn once into a big image (see bakedGround) and stamped each frame.
 const BANK = 22;
-const SEA_RIPPLES = Array.from({length:90}, (_,i) => [(i*397)%W, (i*233)%H]).filter(([x,y]) => edgeD(x,y) < -80);
+const SEA_RIPPLES = Array.from({length:90}, (_,i) => [(i*397)%W, (i*233)%H]).filter(([x,y]) => y>470 && edgeD(x,y) < -80);
 function landPath(grow, dy=0){ polyPath(grow ? offsetPoly(ISLAND, grow) : ISLAND, 0, dy); }
 function drawGroundStatic(){
   const L = LOOK.light;
@@ -478,6 +478,7 @@ function marker(x,y,t,kind){
 function npcMarker(n){
   const q = S.quests;
   if (S.ending) return null;
+  if (S.day===6) return westMarker(n);
   if (S.day===5) {
     if (n.id==='marina') { if (allDone()) return 'ready';
       const waiting = dayQuests().some(x => x.state==='active') || friendsToday().some(f => S.hinted.has(f.owner) && q[f.id].state==='new');

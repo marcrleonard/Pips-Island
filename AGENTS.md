@@ -115,6 +115,8 @@ eases smoothly. It can lean past world edges so the text box never covers Pip.
 
 ## The art style and its performance rules
 
+Before making an interior, read [the interior art guide](docs/interior-art.md). Give each place a distinct, explorable layout. Target 2400 × 1800 for a 600 × 450 room and use overlapping paintings when one image lacks detail.
+
 Look: soft 2.5D. Rounded volumes lit from the upper left, long soft shadows to the lower right, a warm golden-hour
 grade, faint paper grain, no outlines. Reference renders and the tuning lab are in `tools/art-lab/`
 (`lab.html` = sliders, `speed.html` = real-time proof, `render.html` = still renderer). Marc approved this look. He

@@ -221,6 +221,45 @@
     "voice": "Loretta (Fish Official: warm, gentle, soft, measured Southern grandmother in her mid-seventies). Slow, like the tide. Alternative: Rose 01f7cb7b18384446a4e13792c17aad5e (calm, smooth, early eighties).",
     "speed": 0.86
    }
+  },
+  "wool": {
+   "name": "Clover",
+   "description": "gentle sheep and miller",
+   "voice": {
+    "pitch": 1.05,
+    "rate": 0.9
+   },
+   "fish": {
+    "reference_id": "81953f2b736a441bba2214d463cb07a1",
+    "voice": "Jade",
+    "speed": 0.96
+   }
+  },
+  "pony": {
+   "name": "Sorrel",
+   "description": "shaggy pony",
+   "voice": {
+    "pitch": 0.9,
+    "rate": 0.9
+   },
+   "fish": {
+    "reference_id": "01f7cb7b18384446a4e13792c17aad5e",
+    "voice": "Rose",
+    "speed": 0.95
+   }
+  },
+  "gannet": {
+   "name": "Gale",
+   "description": "kind northern gannet",
+   "voice": {
+    "pitch": 1.2,
+    "rate": 0.9
+   },
+   "fish": {
+    "reference_id": "43ef9f00cf0242c1acc011fdc80a902e",
+    "voice": "Stanley",
+    "speed": 1.03
+   }
   }
  },
  "about": "Speakers. 'voice' tunes the browser fallback voice. 'fish.reference_id' is the Fish Audio voice model to use for this character (pick or clone one on fish.audio and paste its id). 'description' is acting direction for humans. 'fish.voice' is a note naming the chosen voice; browse others at https://fish.audio/discovery."
