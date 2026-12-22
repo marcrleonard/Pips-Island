@@ -89,9 +89,9 @@ function talkDay3(npc){
     e.lastCatch=e.have;
     if (e.state==='done') return speak(sleepCount()===4?'nana.bath.goodnight':'nana.after'), true;
     if (e.have >= 4) {
-      e.state='active';
-      if (S.scene==='nursery') speak('nana.nests');
-      else speak('nana.inside',()=>{ e.invitedIn=true; goTo('nursery'); });
+      if (!e.breakfast && !e.served.length) inviteBreakfast();
+      else if (S.scene==='nursery') speak('nana.nests');
+      else speak('nana.inside',()=>goTo('nursery'));
       return true;
     }
     if (e.state==='new') return speak(['nana.ask.open', e.have ? `nana.ask.already.${e.have}` : 'nana.ask.need', 'nana.ask.close'], () => { e.state='active'; S.hinted.add('nana'); }), true;
@@ -100,7 +100,12 @@ function talkDay3(npc){
   if (npc.id==='pebble') {
     const h = q.hide;
     if (h.state==='done') return speak('pebble.after'), true;
-    if (h.state==='new') return speak('pebble.ask', () => { h.state='active'; h.found = 0; hidePebble(npc, 0); }), true;
+    if (h.state==='new'){
+      offer('pebble.hello','Play hide and seek',()=>speak('pebble.ask',()=>{
+        h.state='active'; h.found=0; hidePebble(npc,0);
+      }));
+      return true;
+    }
     // Pip reached Pebble's hiding spot.
     h.found++; chime([784,988,1175,1568],0.08); pop(npc.x, npc.y-50, 'Found me!'); renderQuests();
     if (h.found >= 3) { npc.x = 1290; npc.y = 470; npc.hiding = null; return speak(['pebble.found.3', goTell('pebble')], () => { h.state='done'; chime([523,659,784,1046],0.12); }), true; }
@@ -259,10 +264,10 @@ function drawEelBody(x, y, ang, s = 1){
   circ(9, -1, 1.2, '#2e3138'); ctx.restore();
 }
 function drawEel(e, t){
-  // just caught: the eel zips into Pip's paws with a little sparkle
+  // just caught: the eel zips into Pip's paws
   if (e.caught) { const a = (t - (e.caughtAt ?? -9)) / 0.45; if (a >= 1) return;
     const P = S.player, x = e.cx + (P.x - e.cx)*a, y = e.cy + (P.y - 28 - e.cy)*a;
-    drawEelBody(x, y, a*6, 1 - a*0.4); sparkle(x + 8, y - 10, t*3); return; }
+    drawEelBody(x, y, a*6, 1 - a*0.4); return; }
   const ph = eelPhase(e, t);
   ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = 1.6;
   const r = (t*1.2 + e.ph) % 1; ctx.globalAlpha = 1 - r;

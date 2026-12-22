@@ -4,10 +4,11 @@ const GRID = 20;
 const grids = {};
 // The grid is built a few cells per frame in the background (warmGrid) so the first tap in a scene doesn't freeze the
 // game; a tap before it's done finishes the rest at once.
-function gridKey(scene){ return scene==='cave' ? 'cave'+digStage() : scene; }
+function gridKey(scene){ return joinedLand(scene)?'mainland': scene==='cave' ? 'cave'+digStage() : scene; }
 function startGrid(scene){
-  const [SW,SH] = sceneDims(scene);
-  const raw = sceneWalkable(scene);
+  const joined=joinedLand(scene);
+  const [SW,SH] = joined?[islandOrigin+W,H]:sceneDims(scene);
+  const raw = joined?landWalk:sceneWalkable(scene);
   const gw = Math.ceil(SW/GRID), gh = Math.ceil(SH/GRID);
   // Route checks sample the walkable shape thousands of times per tap; remember each answer on a 4 px lattice
   // (0 unknown, 1 blocked, 2 open). It lives with the grid, so it's thrown away whenever the grids are.
@@ -61,7 +62,9 @@ function lineClear(G,ax,ay,bx,by){
   return true;
 }
 function findPath(scene, sx, sy, tx, ty){
+  const offset=joinedLand(scene)?landOffset(scene):0;
   const G = getGrid(scene);
+  sx+=offset; tx+=offset;
   let [ax,ay] = cellOf(G,sx,sy), [bx,by] = cellOf(G,tx,ty);
   const st = nearestOpen(G,ax,ay), en = nearestOpen(G,bx,by);
   if (!st || !en) return null;
@@ -99,11 +102,13 @@ function findPath(scene, sx, sy, tx, ty){
     while (far+1 < pts.length && lineClear(G, cx, cy, pts[far+1].x, pts[far+1].y)) far++;
     out.push(pts[far]); cx = pts[far].x; cy = pts[far].y; k = far+1;
   }
+  if(offset) for(const p of out) p.x-=offset;
   return out;
 }
 function setGoal(x, y){
-  if (S.scene==='island' && S.day>=2 && Math.abs(x-house.x)<58 && y>house.y-100 && y<house.y+32) {
-    x=house.x-16; y=house.y+50;
+  const homeX=house.x+(joinedLand(S.scene) && S.scene==='downs'?islandOrigin:0);
+  if ((S.scene==='island'||joinedLand(S.scene)) && S.day>=2 && Math.abs(x-homeX)<58 && y>house.y-100 && y<house.y+32) {
+    x=homeX-16; y=house.y+50;
   }
   if (bakingOutside()){
     const goal=foragePoint();
@@ -111,10 +116,6 @@ function setGoal(x, y){
   }
   if (S.scene==='kitchen') [x,y]=kitchenGoal(x,y);
   else [x,y]=visitGoal(x,y);
-  // A tap up the exposed trail should enter through the gap between the rocks.
-  if (S.scene==='island' && S.day>=4 && y<NORTH_PATH.y && Math.abs(x-NORTH_PATH.x)<60){
-    x=NORTH_PATH.x; y=NORTH_PATH.y;
-  }
   // A second tap can reopen a station without walking away first.
   if (S.atRecipe && (S.scene==='kitchen' || bakingOutside())){
     const target=bakingOutside()?foragePoint():kitchenTargets()[0];

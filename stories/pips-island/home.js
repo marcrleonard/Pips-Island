@@ -31,16 +31,10 @@ function homeHud(){
 }
 function drawPipHouse(t){
   const {x,y}=pipDoor;
-  faded(x,y-22,[-96,-140,96,20],()=>cached('pip-cottage',x,y-22,[-120,-134,120,32],()=>{
-    // The cottage was painted in lamplight. Match the orchard's softer daylight
-    // once in the cached sprite, leaving the contact shadow and grass untouched.
-    seatInGrass(x,y-15,76,27,()=>{
-      ctx.save();
-      ctx.filter='saturate(86%) contrast(83%) brightness(106%)';
-      paintStorySprite('pip-cottage',x,y-22);
-      ctx.restore();
-    });
-  },{shadow:78,h:114}));
+  const box=[-66,-110,88,20];
+  faded(x,y-22,box,()=>cached('pip-cottage',x,y-22,box,()=>{
+    seatInGrass(x+10,y-20,54,22,()=>paintStorySprite('pip-cottage',x,y-22));
+  },{shadow:51,h:94}));
   if (!S.home.visited || (S.day>=4 && !S.home.repaired)) sparkle(x,y-56,t);
 }
 function homeWelcome(){
@@ -80,15 +74,17 @@ function homeGoal(x,y){
   // A tap at the foot of the screen can reach the stairs on wide phones.
   if (Math.abs(x-300)<57 && y>=Math.max(300,cam.y+cam.vh-24)) return [300,400];
   if (S.scene==='home'){
-    if (x<210 && y<224) return [116,236];
+    if (x<210 && y<224){ S.homeNear=null; return [116,236]; }
     if (x>=215 && x<446 && y>98 && y<156){
-      S.keepsake=nearestKeepsake(x);
+      S.homeNear=null; S.keepsake=nearestKeepsake(x);
       return [shelfX[S.keepsake],218];
     }
   } else {
     if (S.home.wild && Math.abs(x-224)<36 && y>245 && y<354) return [224,341];
-    if (S.home.star && S.home.star!=='orchard' && Math.abs(x-starBed.x)<40 && y>starBed.y-65 && y<starBed.y+20) return [starBed.x,starBed.y+32];
-    if (x>438 && y<159) return [508,158];
+    if (S.home.star && S.home.star!=='orchard' && Math.abs(x-starBed.x)<40 && y>starBed.y-95 && y<starBed.y+20){
+      S.homeNear=null; return [starBed.x,starBed.y+32];
+    }
+    if (x>438 && y<159){ S.homeNear=null; return [508,158]; }
     if (x<141 && y<174) return [99,164];
     for (const [bx,by] of beds) if (Math.abs(x-bx)<50 && y>by-72 && y<by+24) return [bx,by+38];
   }
@@ -116,7 +112,10 @@ function updateHome(){
   if (inside){
     S.keepsake=-1;
     if (spot==='steps') return S.day>=4 && h.repaired ? goTo('garden') : speak('pip.home.steps');
-    if (spot==='bed') return climbIntoBed();
+    if (spot==='bed'){
+      if (h.bookmark) return climbIntoBed();
+      return offer('pip.book.offer','Read together',climbIntoBed);
+    }
     if (spot===1 && h.beacon?.whales){
       whaleCall();return speak('pip.home.whales');
     }
@@ -145,8 +144,10 @@ function updateHome(){
     return;
   }
   if (spot===step){
-    if (step==='shed') h.seeds=true;
-    else h.water=true;
+    if (step==='shed') return offer('pip.garden.offer','Plant seeds',()=>{
+      h.seeds=true; chime([523,784],.12); renderQuests(); speak('pip.garden.plant');
+    });
+    h.water=true;
     chime([523,784],.12);
   } else if (typeof spot==='number' &&
       ((step==='plant' && !h.beds[spot]) || (step==='water' && h.beds[spot]===1))){
@@ -164,8 +165,8 @@ function drawHome(t,ents){
     if (S.day<4 || !h.repaired) paintStorySprite('stairs',1072*600/1448,280*600/1448);
     else sparkle(505,109,t);
     if (S.surprise){
-      paintStorySprite('hazel',401,247);
-      paintStorySprite('digby',455,236);
+      roomCharacter('hazel',401,247);
+      roomCharacter('digby',455,236,-1);
     }
     paintStorySprite('star-book',119,135);
     sparkle(127,114,t);

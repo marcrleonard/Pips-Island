@@ -1,0 +1,47 @@
+# Main island art checks
+
+Use Hazel’s cottage as the daylight reference for buildings and Digby’s entrance as the reference for grass and moss meeting the ground. Keep the island paintings at their existing resolution for small adjustments.
+
+## When to scroll and when to change maps
+
+Keep scrolling while Pip can see his next steps. A hill, a bend, a bridge or a new job can all stay in the same view. Use overlapping art tiles if the walk outgrows one painting. A tile boundary alone is no reason to stop walking.
+
+Change maps where the next view is naturally hidden or the way Pip moves changes. On the north route the mist marks the climb. Keep the switchbacks, bridge and crown together so Pip can see what he climbed. The waterfall hides Echo Falls. At the summit the flowering arch frames the way into Starbell Hollow.
+
+For two outdoor maps on the same island, follow the North Path example. Carry grass and the trail right off the edge on both sides. Keep the slope, walking direction, path width and colours close. Leave the coastline beside the trail. A freestanding gate on a beach reads as a portal.
+
+![The west trail running off the edge above Hazel’s cottage](screenshots/west-trail.jpg)
+
+![Continuous Day 6 view across the inlet and the mill road](screenshots/heather-crossing.jpg)
+
+Heather Downs and the main island scroll together on Day 6. The headland painting joins two detailed landscapes. Keep the same camera, active walk, minimap and audio fade across the bend. Test a single tap across the join in each direction and reload a save halfway along the trail.
+
+### Check a crossing in the game
+
+1. On the first morning, walk up to the obstacle. Check that the destination is suggested and the reason to wait is clear.
+2. On the first open day, tap the far end of the painted trail and walk back from the other side. Pip should arrive on the continuation of that path with room to turn around.
+3. Compare the playable ground, minimap and view on a wide and a tablet-sized screen. Check for old beach edges or scraps of water across the path. Check nearby pickups after a shoreline moves.
+4. For every sparkle, tap the star and the object from a distance and up close. Aim the walk at the usable spot even when the star is above it. Hide the star while the action is unavailable or finished. A repeating star should repeat its action.
+
+## Pip’s cottage
+
+The current version keeps the teal door, brass star, single window and low turf roof. The short stone path leads into the southwest orchard. Keep this version at its current brightness. Pip’s plaster and chimney are a little lighter, but the contrast and size are close to Hazel’s.
+
+| Exterior | Mean brightness | Contrast (standard deviation) | Dark tenth | Light tenth | Drawn width × height |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Hazel | 140.0 | 40.5 | 87.6 | 197.5 | 123 × 108 |
+| Pip | 145.4 | 39.8 | 94.5 | 202.3 | 126 × 106 |
+
+Pip averages 5.4 points brighter on a 0–255 scale. The contrast differs by only 0.7 points. The darker doorway and small warm window should still read clearly against the plaster. Avoid a global contrast filter or a new painting to correct this small difference.
+
+## Repeating the comparison
+
+1. Use the sprite rectangles for `hazel-cottage` and `pip-cottage` in [the art manifest](../stories/pips-island/art/manifest.json). Resolve the atlas filenames there.
+2. For pixels with alpha at least 230 out of 255, calculate encoded sRGB luma as `0.2126 R + 0.7152 G + 0.0722 B`. Report the mean, population standard deviation, and 10th and 90th percentiles. This compares the painted surfaces without terrain, shadows, sparkle or HUD.
+3. Compare both in the running game at the same zoom, with Pip clear of the buildings so neither fades. Check the roof edge, scale, shadows at the steps, and how bright the windows feel against the neighbouring grass. These measurements describe the current art, not a rigid target.
+
+## Interaction cues
+
+- The red mailbox stays visible independently of the oak. Its sparkle means a letter is ready to sort. The ladder and tree fade together when they obscure Pip.
+- The west trail above Hazel’s is visible from Day 1. Fallen stones block the trail until Day 6. Walk west into Heather Downs and east to return. The small inlet north of the path is scenery. Seagrass Cove is reached through Digby’s tunnel.
+- Use the painted mist at the northern trailhead. Avoid overlapping circles for moving cloud shadows or chimney smoke.

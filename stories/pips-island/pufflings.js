@@ -10,9 +10,12 @@ const lullabies=[[0,1],[1,2,0],[0,2,1,0],[0,1,2,1,0]];
 const puffSong=lullabies[3].map(n=>shellTones[n]);
 const sleepCount=()=>S.home.pufflings?.filter(p=>p?.stage==='asleep').length || 0;
 let puffIndex, tuneTimer, litShell=-1, puffGuide=false;
-function inviteBath(first=[]){
+function inviteBath(first=[],next){
   S.home.bathInvite=true;
-  speak([...first,'nana.bath.invite']);
+  offer([...first,'nana.bath.offer'],'Bath time',()=>{
+    S.home.bathReady=true;
+    speak('nana.bath.plan',next);
+  });
 }
 function startNearbyBath(){
   if (S.quests.eels.state!=='done') return false;
@@ -22,6 +25,10 @@ function startNearbyBath(){
   if (!['hunt','tub','nest','tucked','bath-items'].every(k=>storyAtlases['puff-'+k]?.bmp)) return false;
   clearGoal(); dragging=false;
   for (const k in keys) keys[k]=false;
+  if (!S.home.bathReady && !S.home.pufflings?.some(Boolean)){
+    inviteBath([],startNearbyBath);
+    return true;
+  }
   puffIndex=i;
   const flock=S.home.pufflings??=[];
   if (!flock[i] || (flock[i].stage==='hunt' && flock[i].level<sleepCount())){

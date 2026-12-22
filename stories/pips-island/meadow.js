@@ -73,9 +73,13 @@ function updateMeadow(){
   if (i<0) return;
   chime([bellNotes[i]],.22);
   if (v.bells.includes(i)) return;
-  v.bells.push(i);
-  renderQuests();
-  if (v.bells.length===3) speak('pip.highland.listen');
+  const remember=()=>{
+    v.bells.push(i);
+    renderQuests();
+    if (v.bells.length===3) speak('pip.highland.listen');
+  };
+  if (!v.bells.length) offer('pip.highland.bells.offer','Find the bells',remember);
+  else remember();
 }
 function drawMeadow(t){
   drawStoryGround('meadow',W,H,()=>{

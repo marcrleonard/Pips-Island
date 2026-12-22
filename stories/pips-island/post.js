@@ -66,6 +66,7 @@ async function openPost(start=false,archive=false){
     await Promise.all([...sceneAtlases.treehouse.map(a=>loadStoryAtlas(a).ready),loadSceneDialogue('island')]);
   } catch (error) { console.warn('Could not load the post office',error); return; }
   if (state!==S || scene!==S.scene || S.dialog || S.trans || recipe.open || dayMenu.open || S.ending) return;
+  if (scene==='island' && start && d2(S.player.x,S.player.y,mailbox.x,mailbox.y)>68) return;
   if (start && !S.home.post?.[S.day]) invitePost();
   else if (archive) paintPostArchive();
   else {
@@ -80,7 +81,8 @@ function postText(text,x,y,size=25,width=510,color='#513321'){
   bench.fillText(text,x,y,width);
 }
 function postPicture(name,x,y,size){
-  const {atlas,rect}=STORY_ART.sprites[name];
+  const hd=STORY_ART.sprites['close-'+name];
+  const {atlas,rect}=storyAtlases[hd?.atlas]?.bmp ? hd : STORY_ART.sprites[name];
   const w=rect[2],h=rect[3],k=size/Math.max(w,h);
   bench.drawImage(storyAtlases[atlas].bmp,...rect,x-w*k/2,y-h*k/2,w*k,h*k);
 }

@@ -5,7 +5,8 @@ function draw(){
   ctx.setTransform(1,0,0,1,0,0);
   ctx.fillStyle = S.scene==='cave' ? '#11202e' : (GROUND_EDGE || C.sea); ctx.fillRect(0,0,cvs.width,cvs.height);
   ctx.setTransform(DPR*cam.z,0,0,DPR*cam.z,-cam.x*DPR*cam.z,-cam.y*DPR*cam.z);
-  if (isWest(S.scene)) drawWest(t); else if (visits[S.scene]) drawVisit(t); else if (S.scene==='kitchen') drawKitchen(t); else if (S.scene==='cave') drawCave(t); else if (S.scene==='cove') drawCove(t); else if (S.scene==='isle') drawIsle(t); else if (S.scene==='highland') drawHighland(t); else if (S.scene==='deep') drawDeep(t); else drawIsland(t);
+  if (joinedLand(S.scene)) drawMainland(t);
+  else if (isWest(S.scene)) drawWest(t); else if (visits[S.scene]) drawVisit(t); else if (S.scene==='kitchen') drawKitchen(t); else if (S.scene==='cave') drawCave(t); else if (S.scene==='cove') drawCove(t); else if (S.scene==='isle') drawIsle(t); else if (S.scene==='highland') drawHighland(t); else if (S.scene==='deep') drawDeep(t); else drawIsland(t);
   drawOverlays(t);
 }
 function drawIslandTree(tree, index){
@@ -14,9 +15,32 @@ function drawIslandTree(tree, index){
     () => seatInGrass(x,y+3*s,(kind==='birch'?10:16)*s,0,() => drawTree(tree)),
     {shadow:30*s, shy:4, h:(kind==='pine' ? 100 : 110)*s}));
 }
+// Render both neighbourhoods in the same view. Only the active side draws
+// Pip and the target ring, even when a tap sends him across the whole bend.
+function drawMainland(t){
+  const offset=landOffset(S.scene), localX=cam.x;
+  ctx.save();
+  ctx.translate(-offset,0);
+  cam.x=localX+offset;
+  ctx.save();ctx.translate(islandOrigin,0);cam.x-=islandOrigin;
+  drawStoryGround('island',W,H,drawGroundStatic);
+  ctx.restore();cam.x+=islandOrigin;
+  if (cam.x<2200 && storyTerrain.headland?.can) ctx.drawImage(storyTerrain.headland.can,0,0,2200,H);
+  if (cam.x<1536 && storyTerrain.downs?.can) blitGround(storyTerrain.downs,1536,1024);
+  if (cam.x<1540 || S.scene==='downs') drawWest(t,'downs');
+  if (cam.x+cam.vw>islandOrigin || S.scene==='island'){
+    ctx.translate(islandOrigin,0);cam.x-=islandOrigin;
+    drawIsland(t);
+  }
+  ctx.restore();cam.x=localX;
+}
 function drawIsland(t){
-  drawStoryGround('island', W, H, drawGroundStatic);
+  if (!joinedLand(S.scene)) drawStoryGround('island', W, H, drawGroundStatic);
   cached('cottage-path',house.x,house.y,[-52,-10,182,94],()=>{ doorTrack(house.x-15,house.y,165,70,-23,21); cottageStones(); });
+  cached('home-path',pipDoor.x,pipDoor.y,[-35,-38,137,70],()=>{
+    doorTrack(pipDoor.x,pipDoor.y-22,110,63,-11,17);
+    cottageStones({x:pipDoor.x+13,y:pipDoor.y-23});
+  });
   cached('burrow-path',burrow.x,burrow.y,[-50,28,50,122],()=>doorTrack(burrow.x,burrow.y+43,-18,52,3,22));
   drawBigTreeShadow();
   drawOrchardLight(t);
@@ -30,7 +54,7 @@ function drawIsland(t){
   if (S.home.star==='orchard') drawFallenStar(t);
   // y-sorted entities
   const ents = [];
-  if(S.day===6) addWestGate(ents);
+  if(S.day<6) addRockfall(ents);
   ents.push({y:pipDoor.y-22, f:()=>drawPipHouse(t)});
   trees.forEach((tree, i) => {
     const paint = () => drawIslandTree(tree, i);
@@ -56,15 +80,18 @@ function drawIsland(t){
     drawTuft(s.x,s.y,t,wig);
     if (wig===1) circ(s.x+4, s.y-36 - Math.sin(t*14)*2, 5, '#f6d55c');
   }, {shadow:20, h:30, key:'tuft:'+s.x, fps:12})}));
-  // The oak, ladder and mailbox share one silhouette. Fading the composite
-  // once keeps the rails from appearing opaque against a translucent trunk.
+  // Only the ladder belongs to the oak. The postbox stands on the verge.
+  if (!S.ending) ents.push({y:mailbox.y,f:()=>{
+    const {x,y}=mailbox;
+    cached('oak-mailbox',x,y,[-24,-56,24,9],()=>{
+      seatInGrass(x,y,10,0,()=>paintStorySprite('postbox',x,y,1,.84));
+    },{shadow:10,h:48});
+    if (todayPost().some(l=>availablePost(l) && !postState(l))) sparkle(x,y-45,t);
+  }});
   const {x,y}=visits.treehouse;
   const oakBox=[-190,-270,190,54];
-  ents.push({y,f:()=>faded(bigTree.x,y,oakBox,()=>{
-    if(!S.ending){
-      shadow(x,y,17,42);
-      shadow(x-55,y-8,10,56);
-    }
+  ents.push({y,f:()=>faded(bigTree.x,y,[-154,-270,190,54],()=>{
+    if(!S.ending) shadow(x,y,17,42);
     cached(S.ending?'bigtree':'oak-post',bigTree.x,bigTree.y,oakBox,()=>{
       drawBigTree(0);
       if(S.ending)return;
@@ -73,11 +100,9 @@ function drawIsland(t){
       ctx.shadowOffsetX=4;ctx.shadowOffsetY=5;
       paintStorySprite('post-ladder',0,0);ctx.restore();
       for(const side of [-1,1])groundContact(x+side*13,y+side*6,7,2.6,.58);
-      seatInGrass(x-55,y-8,10,0,()=>paintStorySprite('postbox',x-55,y-8));
     });
-    if(!S.ending && !S.home.post?.[S.day])sparkle(x-56,y-61,t);
   })});
-  ents.push({y:house.y, f:() => { cached('house'+S.quests.berry.state, house.x, house.y, [-75,-114,74,20], () => seatInGrass(house.x,house.y+4,54,20,()=>drawHouse(0)), {shadow:50, shy:1, h:94}); drawHouseFx(t); }});
+  ents.push({y:house.y, f:() => { cached('house'+S.quests.berry.state, house.x, house.y, [-75,-114,74,20], () => seatInGrass(house.x,house.y+4,54,20,()=>drawHouse(0)), {shadow:50, shy:1, h:94}); }});
   ents.push({y:burrow.y+50, f:() => { cached('mound', burrow.x, burrow.y, [-94,-60,94,65], () => seatInGrass(burrow.x,burrow.y+46,73,24,()=>drawMound(0)), {shadow:80, shy:40, h:60}); drawMoundFx(t); }});
   if (!S.ending) drawNest();
   if (!S.shell.taken) ents.push({y:S.shell.y, f:() => styled(S.shell.x, S.shell.y, [-16,-40,34,6], () => drawShell(S.shell,t), {shadow:12, h:10, key:'shell', fps:8})});
@@ -86,11 +111,11 @@ function drawIsland(t){
   });
   S.npcs.forEach(n => {
     if (n.scene!=='island') return;
-    if (n.id==='owl') { if (!S.ending) ents.push({y:bigTree.y+21, f:() => drawNpcStyled(n,t)}); return; }
+    if (n.id==='owl') { if (!S.ending) ents.push({y:visits.treehouse.y+1, f:() => drawNpcStyled(n,t)}); return; }
     if (n.id==='duck' && S.day>=2 && !S.ending) return;
     ents.push({y:n.y, f:() => drawNpcStyled(n,t,false)});
   });
-  ents.push({y:S.player.y, f:() => drawPipStyled(t)});
+  if(S.scene==='island') ents.push({y:S.player.y, f:() => drawPipStyled(t)});
   if (S.day >= 4) ents.push({y:NORTH_PATH.y+NP_SIGN.dy, f:drawNorthSign});
   // swimming ducklings sit on pond, draw before entities sorted (pond is ground)
   S.ducklings.forEach(d => { if (d.state==='swim') styled(d.x, d.y, [-26,-24,26,8], () => drawSwimDuck(d.x,d.y,d.face||1,t, S.day>=2 ? 1.35 : 1), {key:'swim:'+S.ducklings.indexOf(d), fps:12}); });
@@ -108,7 +133,7 @@ function drawIsland(t){
 
   if (S.day>=2 && S.baking.stage!=='done') sparkle(house.x-16,house.y-18,t);
   // markers
-  drawMarkers(t);
+  drawMarkers(t,'island');
 
   // butterflies
   for (const b of S.butterflies) {
@@ -120,14 +145,8 @@ function drawIsland(t){
     ctx.fillStyle = b.c;
     ell(b.x-4*fl, b.y, 5*fl+1, 4, b.c); ell(b.x+4*fl, b.y, 5*fl+1, 4, b.c);
   }
-  // drifting cloud shadows and gulls
-  for (const c of S.clouds) {
-    ctx.fillStyle='rgba(52,67,58,.06)';
-    [[0,0,120,50],[-80,14,80,36],[90,10,90,40]].forEach(([dx,dy,rx,ry]) => { ctx.beginPath(); ctx.ellipse(c.x+dx*c.s,c.y+dy*c.s,rx*c.s,ry*c.s,0,0,Math.PI*2); ctx.fill(); });
-  }
   for (const g of S.gulls) drawGull(g,t);
-  drawPops();
-  drawTargetRing();
+  if (S.scene==='island'){ drawPops(); drawTargetRing(); }
 }
 function drawPops(){
   ctx.font = '800 20px Grandstander, system-ui, sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
@@ -143,8 +162,8 @@ function drawTargetRing(){
   if (S.player.goal && !S.ending) { const T=S.player.goal; ctx.strokeStyle='rgba(255,250,240,.8)'; ctx.lineWidth=3; ctx.beginPath(); ctx.ellipse(T.x,T.y,12,6,0,0,Math.PI*2); ctx.stroke(); }
 }
 const MARK_Y = { wool:71,gannet:71,pony:94, owl:55, duck:48, hog:52, crab:52, mole:62, mouse:56, seal:50, puffin:70, nana:72, pebble:44, willow:118, juniper:66, pine:62, lark:42, marina:54 };
-function drawMarkers(t){
-  S.npcs.forEach(n => { if (n.scene!==S.scene) return; if (!S.ending && mailFor(n.id)){
+function drawMarkers(t,scene=S.scene){
+  S.npcs.forEach(n => { if (n.scene!==scene) return; if (!S.ending && mailFor(n.id)){
     paintStorySprite('letter',n.x,n.y-MARK_Y[n.id]+Math.sin(t*3)*3); return;
   }
   const k = npcMarker(n); if (k) marker(n.x, n.y - MARK_Y[n.id], t, k); });

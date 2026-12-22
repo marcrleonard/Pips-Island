@@ -23,7 +23,7 @@ works for players who are still learning to read.
 - **Day 3:** sail with Captain Puff to Puffin Isle, feed the pufflings in Nana’s house and investigate the dark lighthouse at dusk.
 - **Day 4:** the north wind clears the mist — climb the High Path up into the Cloudtop Highlands, above the clouds. Slip through the flowering arch at the summit to explore Starbell Hollow. Find three musical flowers among the looping trails, then take their tune up to Blossom Lookout.
 - **Day 5:** dive from the cove into the Deep — a sunlit kelp lagoon that drops into a glowing trench, with Marina the sea turtle.
-- **Day 6** opens the Wildflower Cliffs. Find the stone arch up the path from Hazel’s cottage. The crossroads in Heather Downs leads west to Gannet Point, north to Hidden Valley and south to Sunset Bluff. The flower arch in the valley connects to western Starbell Hollow.
+- **Day 6** opens the Wildflower Cliffs. Follow the cleared west trail above Hazel’s cottage into Heather Downs. The crossroads in Heather Downs leads west to Gannet Point, north to Hidden Valley and south to Sunset Bluff. The flower arch in the valley connects to western Starbell Hollow.
 
 <p align="center">
   <img src="docs/screenshots/heather-downs.jpg" alt="Windmill in Heather Downs" width="49%">
@@ -47,11 +47,11 @@ Look for golden wheat, then take the mill stairs to the spare gears by the windo
   <img src="docs/screenshots/deep.jpg" alt="Pip swims among kelp and glowing jellyfish with Marina the sea turtle" width="49%">
 </p>
 
-Look for the green door in the southwest orchard, south of Hazel’s kitchen. Pip’s house opens on Day 1. Tap a keepsake to hear its story. On Day 4, Hazel and Digby repair the steps to Willow Garden. Find seeds at the shed, plant all three beds, then fill the can at the spring and water the sprouts. The flowers stay in bloom and Pip takes a bouquet home.
+Look for the teal door with the gold star in the southwest orchard, south of Hazel’s kitchen. Pip’s house opens on Day 1. Tap a keepsake to hear its story. On Day 4, Hazel and Digby repair the steps to Willow Garden. Find seeds at the shed, plant all three beds, then fill the can at the spring and water the sprouts. The flowers stay in bloom and Pip takes a bouquet home.
 
 Tap the book on Pip’s quilt to read *One Little Star* with his bear. Closing it marks your page. Finish it to find a fallen star among the apple trees. It waits on the shelf until you can plant it in Willow Garden and water it at the spring.
 
-Climb the ladder by the red postbox on Bramble’s oak. Visit the desk on the left for a new set of three letters each day. Match the clue to a portrait and look for an envelope over the recipient. When you reach the day’s new region, tap the satchel to sort another letter. That friend sends one back with you. Reread replies on the right of the treehouse or at Pip’s house. Mail is optional and the hints are free.
+Tap the red postbox or climb the ladder and visit the desk on the left. Bramble asks if you’d like to help with three letters each day. Match the clue to a portrait, choose **Take letter** and listen for directions. Look for an envelope over the recipient. When you reach the day’s new region, tap the satchel to sort another letter. That friend sends one back with you. Reread replies on the right of the treehouse or at Pip’s house. Mail is optional and the hints are free.
 
 <p align="center">
   <img src="docs/screenshots/treehouse.jpg" alt="Bramble’s sorting desk high above the island" width="49%">
@@ -90,11 +90,11 @@ At the first picnic, tap a friend to pass the pie and hear what they remember. F
 ## What makes it nice
 
 - **Cozy by design.** No fail states, no timers, no scores. Friends point you to the next thing one gentle hint at a time.
-- **Fully voiced.** Each character has a voice. All 635 current lines have recordings. Browser speech is available as a fallback.
+- **Fully voiced.** Each character has a voice. All 679 current lines have recordings. Browser speech is available as a fallback.
 - **Tap to walk.** Pip finds his own way around trees, ponds and rocks. Arrow keys and WASD work too.
 - **Picks up where you left off.** Progress saves automatically in the browser.
 - **Storybook art.** Painted cast, props and textured terrain, with Canvas 2D lighting, water and effects.
-- **Play offline.** A single HTML file can include the game, artwork and all 635 recordings. The hosted game loads each area as you reach it.
+- **Play offline.** A single HTML file can include the game, artwork and all 679 recordings. The hosted game loads each area as you reach it.
 
 Tap the gear to pause, start over or choose any of the six days. Confirming a day replaces the current save with that morning.
 

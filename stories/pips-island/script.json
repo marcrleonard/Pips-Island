@@ -2076,11 +2076,6 @@
    "speaker": "mouse",
    "lines": [
     {
-     "id": "mouse.ask.1",
-     "text": "Oh, hello! I'm Fern. I'm making up a song for the picnic.",
-     "direction": "[sing-song, cheerful]"
-    },
-    {
      "id": "mouse.ask.2",
      "text": "These crystals sing when you touch them.",
      "item": {
@@ -2949,11 +2944,6 @@
   "pebble.ask": {
    "speaker": "pebble",
    "lines": [
-    {
-     "id": "pebble.ask.1",
-     "text": "Hi! I'm Pebble! Do you want to play hide and seek?",
-     "direction": "[bouncy, excited]"
-    },
     {
      "id": "pebble.ask.2",
      "text": "I'll hide, and you find me. Ready? Close your eyes!",
@@ -5794,8 +5784,8 @@
    "speaker": "pip",
    "lines": [
     {
-     "id": "pip.day6.start",
-     "text": "I smell warm hay! There’s a stone arch up the path from Hazel’s house. I’ll see where it goes.",
+     "id": "pip.day6.start.trail",
+     "text": "I smell warm hay! The rocks are gone from the west trail. I wonder where it leads!",
      "direction": "[gently, warm and curious, with a smile]"
     }
    ]
@@ -5824,8 +5814,8 @@
    "speaker": "owl",
    "lines": [
     {
-     "id": "owl.west",
-     "text": "Look for the stone arch up the path from Hazel’s cottage, west of my tree.",
+     "id": "owl.west.trail",
+     "text": "Follow the path above Hazel’s cottage. Keep going left, past the wildflowers, to Heather Downs.",
      "direction": "[gently, warm and curious, with a smile]"
     }
    ]
@@ -5874,8 +5864,8 @@
    "speaker": "wool",
    "lines": [
     {
-     "id": "wool.hazel",
-     "text": "Take the flour back through the east arch to Hazel. She’ll bake us a loaf!",
+     "id": "wool.hazel.trail",
+     "text": "Take the flour along the path to the right, back to Hazel. She’ll bake us a loaf!",
      "direction": "[gently, warm and curious, with a smile]"
     }
    ]
@@ -5974,8 +5964,8 @@
    "speaker": "pip",
    "lines": [
     {
-     "id": "pip.west.flour",
-     "text": "A bag of flour! I’ll take it to Hazel, back through the arch.",
+     "id": "pip.west.flour.trail",
+     "text": "A bag of flour! I’ll follow the path to the right to get back to Hazel.",
      "direction": "[gently, warm and curious, with a smile]"
     }
    ]
@@ -5994,8 +5984,8 @@
    "speaker": "pip",
    "lines": [
     {
-     "id": "pip.west.cottage",
-     "text": "Clover’s cottage! A little trail runs past it to the arch back home.",
+     "id": "pip.west.cottage.trail",
+     "text": "Clover’s cottage! The trail below it leads back home.",
      "direction": "[gently, warm and curious, with a smile]"
     }
    ]
@@ -6651,6 +6641,256 @@
      "id": "owl.post.take.wool",
      "text": "Take the letter to Clover by the windmill in Heather Downs.",
      "direction": "[gentle, friendly, speaking slowly to a young helper]"
+    }
+   ]
+  },
+  "mouse.offer": {
+   "speaker": "mouse",
+   "lines": [
+    {
+     "id": "mouse.offer",
+     "text": "I need a friend to play the second part of my picnic tune. Will you play it back to me?",
+     "direction": "[warm, gently inviting, with a little excitement]"
+    }
+   ]
+  },
+  "hog.recipe.offer": {
+   "speaker": "hog",
+   "lines": [
+    {
+     "id": "hog.recipe.offer",
+     "text": "Pip, I’ve promised everyone blueberry pie, and my jars are all mixed up! Will you bake with me?",
+     "direction": "[warm, gently inviting, with a little excitement]"
+    }
+   ]
+  },
+  "hog.recipe.plan": {
+   "speaker": "hog",
+   "lines": [
+    {
+     "id": "hog.recipe.plan",
+     "text": "First we’ll match the jars to find flour. Then we’ll follow a bee for honey and pick berries for our pie.",
+     "direction": "[gently explaining, unhurried and encouraging]"
+    }
+   ]
+  },
+  "mole.shop.offer": {
+   "speaker": "mole",
+   "lines": [
+    {
+     "id": "mole.shop.offer",
+     "text": "There’s a little fish in one of these rocks. Imagine that! Will you help me fill my fossil shelf?",
+     "direction": "[warm, gently inviting, with a little excitement]"
+    }
+   ]
+  },
+  "mole.shop.plan": {
+   "speaker": "mole",
+   "lines": [
+    {
+     "id": "mole.shop.plan",
+     "text": "Brush a rock clean, then turn the pieces on my workbench until the picture fits.",
+     "direction": "[gently explaining, unhurried and encouraging]"
+    }
+   ]
+  },
+  "nana.offer": {
+   "speaker": "nana",
+   "lines": [
+    {
+     "id": "nana.offer",
+     "text": "Four little beaks and only one of me! Will you help me give the pufflings their breakfast?",
+     "direction": "[warm, gently inviting, with a little excitement]"
+    }
+   ]
+  },
+  "nana.bath.offer": {
+   "speaker": "nana",
+   "lines": [
+    {
+     "id": "nana.bath.offer",
+     "text": "Oh, those sticky little feathers! Will you help me wash the pufflings and tuck them in?",
+     "direction": "[warm, gently inviting, with a little excitement]"
+    }
+   ]
+  },
+  "nana.bath.plan": {
+   "speaker": "nana",
+   "lines": [
+    {
+     "id": "nana.bath.plan",
+     "text": "Pick a nest. We’ll find a favourite toy, scrub away the bubbles and sing a sleepy song.",
+     "direction": "[gently explaining, unhurried and encouraging]"
+    }
+   ]
+  },
+  "pip.book.offer": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.book.offer",
+     "text": "There’s a story about a little star on my pillow. Shall we climb into bed and read it together?",
+     "direction": "[warm, gently inviting, with a little excitement]"
+    }
+   ]
+  },
+  "pip.garden.offer": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.garden.offer",
+     "text": "Three empty flower beds! Shall we plant our own little garden and water it together?",
+     "direction": "[warm, gently inviting, with a little excitement]"
+    }
+   ]
+  },
+  "pip.beacon.offer": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.beacon.offer",
+     "text": "Boats need this light to find their way home. Shall we look for clues in the keeper’s book and fix the lamp?",
+     "direction": "[warm, gently inviting, with a little excitement]"
+    }
+   ]
+  },
+  "pip.beacon.search": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.beacon.search",
+     "text": "The light’s back! Shall we look through the telescope for that moon in the keeper’s book?",
+     "direction": "[warm, gently inviting, with a little excitement]"
+    }
+   ]
+  },
+  "pip.cove.turtles.offer": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.cove.turtles.offer",
+     "text": "These baby turtles need a path through the coral. Shall we guide them out to sea?",
+     "direction": "[warm, gently inviting, with a little excitement]"
+    }
+   ]
+  },
+  "pip.highland.echo.offer": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.highland.echo.offer",
+     "text": "Listen! Each pool has a different voice. Shall we tip the stones to wake all three and make our own song?",
+     "direction": "[warm, gently inviting, with a little excitement]"
+    }
+   ]
+  },
+  "gannet.offer": {
+   "speaker": "gannet",
+   "lines": [
+    {
+     "id": "gannet.offer",
+     "text": "My chicks have lost their nests in the wind. Will you help each chick find the nest that sings its song?",
+     "direction": "[warm, gently inviting, with a little excitement]"
+    }
+   ]
+  },
+  "wool.offer": {
+   "speaker": "wool",
+   "lines": [
+    {
+     "id": "wool.offer",
+     "text": "My mill won’t turn! Will you help me fit the spare wheels so we can make flour?",
+     "direction": "[warm, gently inviting, with a little excitement]"
+    }
+   ]
+  },
+  "wool.grind": {
+   "speaker": "wool",
+   "lines": [
+    {
+     "id": "wool.grind",
+     "text": "Now we can grind the wheat! Will you feed it in and turn the stone with me?",
+     "direction": "[warm, gently inviting, with a little excitement]"
+    }
+   ]
+  },
+  "mouse.hello": {
+   "speaker": "mouse",
+   "lines": [
+    {
+     "id": "mouse.ask.1",
+     "text": "Oh, hello! I'm Fern. I'm making up a song for the picnic.",
+     "direction": "[sing-song, cheerful]"
+    }
+   ]
+  },
+  "pebble.hello": {
+   "speaker": "pebble",
+   "lines": [
+    {
+     "id": "pebble.ask.1",
+     "text": "Hi! I'm Pebble! Do you want to play hide and seek?",
+     "direction": "[bouncy, excited]"
+    }
+   ]
+  },
+  "pip.highland.bells.offer": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.highland.bells.offer",
+     "text": "That flower sounds like a bell! Shall we find all three and play their song at the lookout?",
+     "direction": "[gently encouraging, inviting a friend along]"
+    }
+   ]
+  },
+  "pip.cove.turtles.beach": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.cove.turtles.beach",
+     "text": "Baby turtles! Shall we follow the flipper tracks and help all three find the lagoon?",
+     "direction": "[gently encouraging, inviting a friend along]"
+    }
+   ]
+  },
+  "owl.picnic.offer": {
+   "speaker": "owl",
+   "lines": [
+    {
+     "id": "owl.picnic.offer",
+     "text": "Hazel’s pie smells wonderful. Shall we gather our friends and share it under my tree?",
+     "direction": "[gently encouraging, inviting a friend along]"
+    }
+   ]
+  },
+  "pony.tracks": {
+   "speaker": "pony",
+   "lines": [
+    {
+     "id": "pony.tracks",
+     "text": "Once you’ve picked an apple, look for little hoofprints. They’ll lead you to my foals.",
+     "direction": "[gently encouraging, inviting a friend along]"
+    }
+   ]
+  },
+  "pip.west.apples": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.west.apples",
+     "text": "Tiny hoofprints by the apples! Shall we pick some fruit and follow the tracks to find the foals?",
+     "direction": "[gently encouraging, inviting a friend along]"
+    }
+   ]
+  },
+  "pip.west.blocked": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.west.blocked",
+     "text": "Oh! Rocks have fallen across the path to Wildflower Cliffs. I’ll come back when the way is clear.",
+     "direction": "[mild surprise, then bright and hopeful]"
     }
    ]
   }

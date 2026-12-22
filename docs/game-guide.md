@@ -16,7 +16,8 @@ A **day** is a chapter. You can spend as long as you like in it. Time of day on 
 
 - **Move.** Tap or click a destination. Pip finds a route around obstacles. Drag to steer him, or use the arrow keys or WASD. In water he wades, then swims. In the Deep he swims everywhere.
 - **Talk.** Walk up to a friend or tap them. An exclamation mark invites attention. A letter means Pip has mail for that friend. The letter and their usual conversation now play together. Keep advancing to hear the request or complete the hand-in.
-- **Listen.** The portrait and name identify the speaker. Some lines show an item and a count. Tap the dialogue card, press Enter or use Space to advance. The check mark closes the conversation. The speaker button controls narration. In the cog menu, Music and Island sounds can be changed independently. The background tune borrows Fern’s notes. Listen for birds, surf, drips, footsteps and splashes. Try tapping the pond reeds or a grazing sheep.
+- **Listen.** The portrait and name identify the speaker. Some lines show an item and a count. Tap the dialogue card, press Enter or use Space to advance. The check mark closes the conversation. The speaker button controls narration. In the cog menu, Music and Island sounds can be changed independently. Fern’s tune plays near the oak. Listen for plucked strings indoors, a skipping tune near the mill, gentle calls by the shore, long notes in the Highlands and a glassy melody underwater. Listen for birds, surf, drips, footsteps and splashes. Try tapping the pond reeds or a grazing sheep.
+- **Accept an invitation.** When a friend asks for help, choose the named activity or **Maybe later**. Tapping the scenery won’t pick for you. Return to the friend or tap the activity again when you’re ready. Required jobs still need to be finished before the picnic.
 - **Read the task row.** A row can show a count, a next action or a check. Some change as a job unfolds. An arrow from the item to a portrait means *bring this to that friend*. A green completed row means the job is over. Finishing the conversation matters. In the mill, for example, three bundles become a gear puzzle, then flour, then a delivery.
 - **Find your bearings.** Tap the small map to enlarge it and tap again to shrink it. It shows the current area. The white frame shows what’s on screen. Some rooms hide the map. The scenery gives directions too, especially path junctions, gaps in stone walls, stairs and light on water.
 - **Explore a room.** Walk over to a shelf, tool or other point of interest. A close-up activity can open. Use its hint control to repeat instructions or reveal a useful choice. Close it to walk around again. Most interiors have a mat, stairs or a doorway along the lower edge.
@@ -56,7 +57,7 @@ Pip’s Island
 ├── North Path ── Cloudtop Highlands
 │   ├── Waterfall ── Echo Falls
 │   └── Rope bridge ── Crown ── Starbell Hollow ── Blossom Lookout
-└── Stone arch above Hazel’s ── Heather Downs
+└── West trail above Hazel’s ── Heather Downs
     ├── Old Windmill ── Gear loft
     ├── Gannet Point
     ├── Hidden Valley ── western Starbell Hollow
@@ -65,14 +66,16 @@ Pip’s Island
 
 | First available | How to get there | What opens next |
 | --- | --- | --- |
-| Day 1 | Look for the green door southwest of Hazel, the ladder at the oak and the earth mound northeast of the pond | Pip’s bedroom and shelf, the post office, the Burrow and Digby’s workshop |
+| Day 1 | Look for the teal door south of Hazel beside the apple trees, the ladder at the oak and the earth mound northeast of the pond | Pip’s bedroom and shelf, the post office, the Burrow and Digby’s workshop |
 | Day 2 | Enter Hazel’s front door or take the new upper tunnel in the Burrow | Baking at home with Hazel, the beach and the optional turtle rescue |
 | Day 3 | Talk to Captain Puff and walk to the boat at the end of the cove dock | Puffin Isle, the nursery and the lighthouse. The lighthouse puzzle opens Moonwake Cove |
 | Day 4 | Visit Pip’s house for the repaired stairs. Walk north from the island for the mountain | Willow Garden and the lower Highlands. Pine’s bridge opens the crown and its route into Starbell Hollow |
 | Day 5 | Go back to the cove and approach the glow on the lower rock shelf | The Deep. A song sent from Echo Falls brings a particular visitor |
-| Day 6 | Follow the west path uphill from Hazel’s cottage to the stone arch | Heather Downs and its four branches. Hidden Valley also links to Starbell Hollow |
+| Day 6 | Follow the cleared west trail above Hazel’s cottage | Heather Downs and its four branches. Hidden Valley also links to Starbell Hollow |
 
-The map has two useful loops. The little loop is a trip to Hazel’s kitchen, out to gather ingredients and back. The long loop opens on Day 6. Go north, climb the repaired bridge, cross Starbell Hollow, take the western passage into Hidden Valley, head down through Heather Downs and leave by the east arch. Pip comes home near Hazel’s cottage.
+The west trail is visible on the first morning. Tap the fallen rocks to hear Pip’s clue. On Day 6 the trail clears and leads directly into Heather Downs. The High Path is optional.
+
+The map has two useful loops. The little loop is a trip to Hazel’s kitchen, out to gather ingredients and back. The long loop opens on Day 6. Go north, climb the repaired bridge, cross Starbell Hollow, take the western passage into Hidden Valley, head down through Heather Downs and follow the east trail home. Pip comes home near Hazel’s cottage.
 
 ## The cast
 
@@ -103,6 +106,10 @@ Other animals tell pieces of the story without a conversation. The bee leads Pip
 
 ## Home
 
+![Pip’s cottage among the apple trees](screenshots/pip-orchard.jpg)
+
+Find the teal door with the gold star on the [southwest side of the island](screenshots/island-overview.jpg).
+
 ![Pip’s home](screenshots/pips-house.jpg)
 
 ### A shelf that changes
@@ -122,7 +129,7 @@ Enter the cottage in the southwest. Tap a keepsake on the shelf to hear about it
 
 1. Approach the bed on the left. Pip hops in and opens **One Little Star**.
 2. Turn through the five illustrated pages, including the title. The story shows a falling star, a bed and a drink of water. Closing partway keeps a bookmark.
-3. Finish the last page. Look among the apple trees near Pip’s own house, a little southeast of his door. This is the **home orchard**. The walled orchard in Hidden Valley belongs to a different adventure.
+3. Finish the last page. Look among the apple trees near Pip’s own house, a little northeast of his door. This is the **home orchard**. The walled orchard in Hidden Valley belongs to a different adventure.
 4. Walk to the sparkle. If the stairs are still broken, Pip keeps the star. Reading the book never advances the day.
 5. Once the garden is open, plant it in the small bed toward the lower right. If Pip needs water, visit the spring and come back. With water already available, it can bloom immediately.
 
@@ -140,12 +147,12 @@ Two extra plots have their own stories. The star goes to the lower right. **Sorr
 
 ![Bramble’s treehouse](screenshots/treehouse.jpg)
 
-Climb the ladder beside the red mailbox. The left desk starts the day’s post. The middle window has a different observation each morning. The right shelf holds answers from friends. Once there are replies, Pip can also read them at home.
+Tap the red mailbox at the oak or stop beside it to check the post. It sparkles when a letter is ready to sort. You can also climb the ladder and use the desk on the left. Bramble explains the mix-up and asks for help. Choose **Maybe later** to keep exploring or **I’ll help!** to hear how to play. The middle window has a different observation each morning. The right shelf holds answers from friends. Once there are replies, Pip can also read them at home.
 
-Each day has three letters. The first is available at the desk. The second opens once Pip discovers the day’s destination. Deliver that second letter to unlock a letter **from** its recipient. The starting choices grow from two faces on Day 1 to three on Days 2 and 3, then four for the last three mornings.
+Each day has three letters. The first is available at the mailbox and the desk. The second opens once Pip discovers the day’s destination. Deliver that second letter to unlock a letter **from** its recipient. The starting choices grow from two faces on Day 1 to three on Days 2 and 3, then four for the last three mornings.
 
 1. Hear the clue and pick a portrait. A mistaken guess brings a stronger hint. The Hint button is available immediately.
-2. When the envelope goes into Pip’s satchel, check the name and destination. A carried letter and a delivered letter are different states.
+2. Read the letter and check its destination. **Leave it here** keeps it at the desk. **Take letter** packs it in Pip’s satchel and Bramble tells Pip where to go. Open the letter again and choose **Where do I go?** to hear the directions again.
 3. Travel to the friend with the envelope. Let them read the note and answer. A friend can receive mail before their main story request.
 4. Tap the mail row when another clue is ready. There’s no need to climb back up to the desk for every letter.
 5. Deliver the return letter. Open the reply shelf to leaf through the archive. There are 18 possible replies.
@@ -174,12 +181,12 @@ The following route includes optional visits at natural pauses. Skip any section
 
 ### The island wakes up
 
-1. **Meet Bramble.** Walk north from the starting clearing to the oak and tap the owl on the right branch. Listen to his first clue. Tap the ladder separately to visit the post office if you want to start the mail route.
+1. **Meet Bramble.** Walk north from the starting clearing to the oak and tap the owl on the right branch. Listen to his first clue. Tap the red mailbox to check the post or the ladder to explore the treehouse.
 2. **Find Mama Duck.** Follow the trail northeast toward the pond. She needs three missing ducklings. Look for grass that gives a little wiggle. Walk into the patch. A duckling pops out and starts following Pip.
 3. **Search the northern edge.** Check near the top of the island below the mist. The North Path is closed today. You can find the duckling without entering the mist.
 4. **Loop down the east.** Visit the grass east of the central clearing, then continue toward Grandpa Crab on the southeast shore. He’s missing his shell. Remember that the coast continues all the way around.
 5. **Look for berries along the way.** Walk through fruiting bushes. There are six possible bushes and Hazel needs five. A comfortable route passes the bushes above the oak to the west, below the clearing, farther southeast and near the eastern beach. Two more are on Hazel’s side of the island.
-6. **Cross the south.** Search the grass southwest of the clearing around the home orchard. The third duckling joins the procession. Keep going west and then north along the shoreline for Grandpa’s shell near the end of the west path.
+6. **Cross the south.** Search the grass southwest of the clearing around the home orchard. The third duckling joins the procession. Keep going west and then north along the shoreline for Grandpa’s shell on the beach below the west trail.
 7. **Make the deliveries.** Visit Hazel beside her cottage with five berries. Return to Mama Duck and watch the little ones join her in the water. Bring the shell across the island to Grandpa. Finish each thank-you conversation.
 8. **Optional · Go home.** Duck inside the green door. Check the broken stairs, read the picture book to the last page and look for its star outside. Keeping the star for a few mornings is part of the story.
 
@@ -198,7 +205,7 @@ The following route includes optional visits at natural pauses. Skip any section
 
 ![Pip and his friends round the picnic blanket](screenshots/first-picnic.jpg)
 
-Tap any sparkling friend to pass over a little pie. Pick the order yourself. Tapping the blanket or pressing Enter or Space also serves an unserved friend. Listen to what each guest remembers. Fern plays both phrases from the crystal cave. Everyone can wait while you choose, and the game remembers who has eaten if you leave midway.
+Choose **Start picnic** when Bramble asks. Tap any sparkling friend to pass over a little pie. Pick the order yourself. Tapping the blanket or pressing Enter or Space also serves an unserved friend. Listen to what each guest remembers. Fern plays both phrases from the crystal cave. Everyone can wait while you choose, and the game remembers who has eaten if you leave midway.
 
 After the sixth guest, Fern plays her tune one last time and the island goes quiet. Something far out at sea hums it back. The friends jump, talk it over, then look out at the water together to hear it again. Three lights ripple where the notes come from. Finish Pip’s line and choose **Wake up for Day 2**. Later, once the shell appears on the shelf at home, tap it for another clue.
 
@@ -231,9 +238,9 @@ The first rock has five dusty places and a four-piece picture. The second has se
 
 ### Optional · Hazel’s blueberry pie
 
-![Hazel’s kitchen](screenshots/kitchen.jpg)
+![Hazel asks Pip to bake a pie](screenshots/hazel-invitation.jpg)
 
-Visit the cottage from Day 2 onward. The recipe is a small expedition. It starts fresh each morning, so it’s a good one to finish before the closing conversation.
+Visit the cottage from Day 2 onward. Choose **Bake a pie** when Hazel asks. If you chose **Maybe later**, tap Hazel or the pantry to try again. The recipe is a small expedition. It starts fresh each morning, so it’s a good one to finish before the closing conversation.
 
 1. Search the pantry on the right. Turn over six pictures and match three pairs to find the flour.
 2. Leave by the lower doorway. Find the bee south of the cottage and follow it from stop to stop until it leads Pip to honey.
@@ -258,7 +265,7 @@ Return through the bottom of the lagoon. If the lagoon asks for more hatchlings,
 1. Ride Digby’s cart to the cove or follow the Burrow route back to the dock. Speak to Captain Puff and walk to the very end of the jetty. If Pip is already standing on it, walk away and approach again. The boat crosses with him.
 2. On Puffin Isle, remember the landing in the lower left. Captain Puff is the guide here. Look for Nana Puff inland, toward the upper right. You can meet her inside as well.
 3. Search the southern shallows east of the landing. Four small ripple patches mark the fishing spots. Wait at a ripple while a silver eel jumps. Pip catches it near the top of its arc. If it misses, adjust Pip’s position slightly and let it leap again.
-4. With four eels, return to Nana or enter her home. Walk to each of the four nests. Pip gives one eel to each puffling. **The fourth feeding completes breakfast.** Going back outside and talking to Nana again is unnecessary.
+4. With four eels, return to Nana or enter her home. Accept Nana’s invitation to feed the pufflings and walk to each of the four nests. Pip gives one eel to each puffling. **The fourth feeding completes breakfast.** Going back outside and talking to Nana again is unnecessary.
 5. Find Pebble near Nana’s part of the island. Talk to start the game. Look for a slight wiggle. Check the pink flowers to the west, then a rock on the eastern side, then an empty burrow toward the north. Walk close each time.
 6. Do any optional island visits before speaking to Captain Puff again. When the jobs are done he sails everyone home for the picnic.
 
@@ -266,7 +273,7 @@ Return through the bottom of the lagoon. If the lagoon asks for more hatchlings,
 
 ![A puffling ready to be tucked in](screenshots/puffling-bedtime.jpg)
 
-Tap a nest after breakfast. Pick the bird’s favourite toy, soap the marked spots, rinse the bubbles and tap the towel. Listen to the shell notes and play them back. Tap or pull up the quilt to tuck the bird in.
+Choose **Bath time** when Nana asks, or tap a nest later to start. Pick the bird’s favourite toy, soap the marked spots, rinse the bubbles and tap the towel. Listen to the shell notes and play them back. Tap or pull up the quilt to tuck the bird in.
 
 | Puffling | Favourite toy |
 | --- | --- |
@@ -352,7 +359,7 @@ The answer has a later consequence. Look out to sea from Sunset Bluff on Day 6. 
 
 ![Heather Downs and the old windmill](screenshots/heather-downs.jpg)
 
-Leave the oak going west. Take the trail above Hazel’s cottage to the moss-covered stone passage. It opens into Heather Downs. The east trail returns to the island. Walk toward the crossroads and meet Clover. From here you can do the three jobs in any order.
+Leave the oak going west. Stay on the path above Hazel’s cottage as it curves west past the inlet. The view scrolls straight into Heather Downs. The little spur to the water ends at the beach. The east trail returns to the island. Walk toward the crossroads and meet Clover. From here you can do the three jobs in any order.
 
 | From Heather Downs | Destination | Reason to go |
 | --- | --- | --- |
@@ -372,7 +379,7 @@ The little stone cottage along the east path is a landmark with a clue. The buil
 2. Enter the mill. The hopper and the flour chute are on the left. Walk to the stairs on the far right and go up to the loft.
 3. Search by the round window on the right for the spare wheels. Then cross to the machinery on the left. Compare the size of each wheel with the outlined socket. Fill the sockets left to right, **small, large, medium**. An incorrect wheel leaves the other gears in place.
 4. Look for the stair opening near the central beam. Go down and approach the millstone on the left. Add one bundle and turn the stone. Repeat for the second and third bundles. The flour is ready after the third turn.
-5. Leave by the lower exit. Follow the east path through the stone arch. Find Hazel outside her cottage and give her the flour. If she has mail, stay for the flour hand-in at the end of the exchange. The flour delivery completes the job. Baking the optional blueberry pie is a separate recipe.
+5. Leave by the lower exit. Follow the east path past the cottage and back to the oak. Find Hazel outside her cottage and give her the flour. If she has mail, stay for the flour hand-in at the end of the exchange. The flour delivery completes the job. Baking the optional blueberry pie is a separate recipe.
 6. Return to the Downs. Clover’s next clue depends on the jobs still open.
 
 ### Three chicks at Gannet Point

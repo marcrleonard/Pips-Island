@@ -21,7 +21,8 @@ function frame(now){
   const dt = Math.min(0.05, (now-last)/1000); last = now;
   soundscape();
   if (dayMenu.open || reader.open || recipe.open) { requestAnimationFrame(frame); return; }
-  if (running && (sceneLoad?.scene !== S.scene || sceneDay !== S.day)) {
+  if (running && (sceneDay !== S.day ||
+      (sceneLoad?.scene !== S.scene && !(joinedLand(sceneLoad?.scene) && joinedLand(S.scene))))) {
     sceneLoad = S.trans?.swapped ? S.trans.load : prepareScene(S.scene);
     sceneDay = S.day;
   }
@@ -49,6 +50,7 @@ if (saved) {
   document.getElementById('newgame').hidden = false;
 }
 document.getElementById('start').addEventListener('click', () => {
+  if (!saved) resetSoundChoices();
   begin();
   // Testing shortcut: open the game with #day2 at the end of the link to start on Day 2
   if (location.hash === '#day2') { startDay2(); return; }

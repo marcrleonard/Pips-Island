@@ -3,7 +3,7 @@
 
 // The island's ground is drawn once into a big image (see bakedGround) and stamped each frame.
 const BANK = 22;
-const SEA_RIPPLES = Array.from({length:90}, (_,i) => [(i*397)%W, (i*233)%H]).filter(([x,y]) => y>470 && edgeD(x,y) < -80);
+const SEA_RIPPLES = Array.from({length:90}, (_,i) => [(i*397)%W, (i*233)%H]).filter(([x,y]) => y>470 && !headland(x+22,y) && edgeD(x,y) < -80);
 function landPath(grow, dy=0){ polyPath(grow ? offsetPoly(ISLAND, grow) : ISLAND, 0, dy); }
 function drawGroundStatic(){
   const L = LOOK.light;
@@ -115,12 +115,6 @@ function drawCattail(d,t){
   ctx.beginPath(); ctx.moveTo(d.x+3,d.y); ctx.quadraticCurveTo(d.x+10,d.y-14,d.x+14,d.y-22); ctx.stroke();
   ctx.save(); ctx.translate(d.x+sw, d.y-40-d.v*10); ctx.rotate(sw*0.02);
   ctx.fillStyle='#8a5a3c'; ctx.beginPath(); ctx.roundRect(-3,-12,6,14,3); ctx.fill(); ctx.restore();
-}
-function drawHouseFx(t){
-  const {x,y} = house;
-  for (let i=0;i<4;i++){ const k=((t*0.35)+i/4)%1; ctx.globalAlpha = 0.5*(1-k); circ(x+21+Math.sin(k*6+i)*8, y-116-k*70, 6+k*10, '#fffaf0'); }
-  if (S.quests.berry.state==='done') for (let i=0;i<3;i++){ ctx.globalAlpha=.5; circ(x-28+i*3,y-42-((t*12+i*5)%14),2,'#fffaf0'); }
-  ctx.globalAlpha = 1;
 }
 function drawHouse(t){
   const {x,y} = house;
@@ -284,6 +278,7 @@ function drawOtter(P,t){
   const stepping=P.moving && Math.abs(stride)>.39;
   const pose=stepping ? (stride>=0 ? 'pip-walk-a' : 'pip-walk-b')
     : !carrying && S.dialog?.lines[S.dialog.i]?.speaker==='pip' ? 'pip-talking' : 'pip-idle-pose';
+  if (smallScene(S.scene)) return roomCharacter(pose,x,y+4,P.face||1);
   // All land poses share the same sole line. Only the lantern swings.
   if (paintStorySprite(pose,x,y,P.face||1)){
     if (carrying){
@@ -598,10 +593,10 @@ function doorTrack(x,y,dx,dy,bend,width){
   ctx.restore();
 }
 
-function cottageStones(){
+function cottageStones(door=house){
   const R=rng(39);
   for(const [dx,dy,w] of [[-13,9,13],[2,21,11],[19,32,12],[42,40,9],[64,50,8],[90,56,7]]){
-    const x=house.x+dx,y=house.y+dy;
+    const x=door.x+dx,y=door.y+dy;
     groundContact(x+1,y+1,w+1,5,.32);
     const rim=[];
     for(let j=0;j<10;j++){

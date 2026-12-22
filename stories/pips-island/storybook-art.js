@@ -68,7 +68,7 @@ const caveGround = () => ['cave', 'cave-digging', 'cave-open'][digStage()];
 // Only the trail ends extend beyond the original paintings. Feather each
 // strip once on decode, then share it between the camera and the little map.
 const trailEnds = {
-  island: ['island-north'],
+  island: ['island-north','island-west'],
   highland: ['highland-north','highland-south'],
   meadow: ['meadow-south']
 };
@@ -77,6 +77,18 @@ function trailStrip(bmp, south, name){
   c.width=bmp.width; c.height=bmp.height;
   const g=c.getContext('2d');
   g.save();
+  if (name==='island-west'){
+    // Feather only the three internal seams. The grass reaches the west edge.
+    g.drawImage(bmp,0,0);
+    g.globalCompositeOperation='destination-in';
+    for (const horizontal of [true,false]){
+      const fade=g.createLinearGradient(0,0,horizontal?c.width:0,horizontal?0:c.height);
+      if (!horizontal){ fade.addColorStop(0,'transparent'); fade.addColorStop(.14,'black'); }
+      fade.addColorStop(horizontal ? .74 : .86,'black');fade.addColorStop(1,'transparent');
+      g.fillStyle=fade;g.fillRect(0,0,c.width,c.height);
+    }
+    g.restore();bmp.close?.();return c;
+  }
   if (south) { g.translate(0,c.height); g.scale(1,-1); }
   // Keep the detailed central trail as far toward the edge as possible.
   for (let i=0; i<c.width; i++){
@@ -93,6 +105,7 @@ function trailStrip(bmp, south, name){
   return c;
 }
 function terrainForScene(scene){
+  if (joinedLand(scene)) return ['island',...trailEnds.island,'headland','downs'];
   if (scene==='lighthouse') return ['lighthouse','beacon-lit'];
   if (trailEnds[scene]) return [scene,...trailEnds[scene]];
   if (scene === 'cave') return [caveGround()];
@@ -101,11 +114,16 @@ function terrainForScene(scene){
 }
 
 function prepareScene(scene){
-  const groups = [...sceneAtlases[scene]];
+  const requested=scene;
+  const groups = joinedLand(scene) ? [...sceneAtlases.island,'westprops'] : [...sceneAtlases[scene]];
+  if (joinedLand(scene)) scene='island';
+  if (smallScene(scene)) groups.push('room-pip');
+  if (['home','treehouse','workshop','nursery','kitchen'].includes(scene)) groups.push('room-friends');
+  if (scene==='nursery' || inMill(scene)) groups.push('room-nests');
   if (scene==='island' && S.day===1) groups.push('kitchen-props','quest-items');
   if ((scene==='island'||scene==='cove') && S.day>=2) groups.push('mole-cart');
   if (scene==='garden') groups.push('westprops');
-  if (S.day===6 && ['island','meadow','downs'].includes(scene)) groups.push('west-pass');
+  if (S.day===6 && scene==='meadow') groups.push('west-pass');
   if (scene !== 'deep') groups.push('pip-poses', 'pip-extras');
   if (scene === 'island') {
     groups.push('round3-mist');
@@ -118,7 +136,7 @@ function prepareScene(scene){
     ...terrainForScene(scene).map(name => loadStoryGround(name).ready),
     loadSceneDialogue(isWest(scene)?'island':atShore(scene)?'cove':scene==='moonwake' ? 'isle' : scene==='kitchen' || scene==='garden' ? 'island' : scene==='hollow' ? 'highland' : visits[scene]?.from || scene),
   ];
-  const load = { scene, done: 0, total: requests.length };
+  const load = { scene:requested, done: 0, total: requests.length };
   for (const request of requests) request.catch(console.warn).finally(() => load.done++);
   return load;
 }
@@ -149,6 +167,51 @@ function paintStorySprite(name, x, y, face = 1, scale = 1, angle = 0){
   return true;
 }
 
+// Stamp directly from the painting onto the room canvas. A cached outdoor
+// pose would have been rasterized at a lower density before the camera zoom.
+function nativeDensity(sprite){
+  return Math.min(sprite.rect[2]/sprite.draw[2],sprite.rect[3]/sprite.draw[3]);
+}
+const pipDensity = Math.min(...['idle-pose','walk-a','walk-b','talking'].map(
+  pose=>nativeDensity(STORY_ART.sprites['close-pip-'+pose])));
+
+// Contact points [x, y, half-width] measured from the soles. The far
+// foot sits slightly higher in the painting than the near one.
+const roomFeet={
+  'pip-idle-pose':[[-5,0,8],[9,-1.5,8]],
+  'pip-talking':[[-5,0,8],[9,-1.5,8]],
+  'pip-walk-a':[[-9,0,8]], 'pip-walk-b':[[-9,0,8]],
+  'nana-puff':[[0,0,5],[6,-2,5]],
+  bramble:[[0,0,6],[7,-2,5]],
+  digby:[[-4,0,7],[10,-3,7]],
+  'west-wool':[[-20,-1,6],[-10,-3,5],[3,0,7],[10,-2,5]],
+};
+function roomCharacter(name,x,y,face=1,size=1,lift=0){
+  const close='close-'+name, hd=STORY_ART.sprites[close];
+  const key=loadStoryAtlas(hd.atlas).bmp ? close : name;
+  const sprite=STORY_ART.sprites[key], pip=name.startsWith('pip-');
+  // All four poses share one limit so Pip never changes size mid-stride.
+  const limit=pip && key===close ? pipDensity : nativeDensity(sprite);
+  const k=Math.min(size,limit/(cam.z*DPR));
+  const perch=name==='bramble', nest=name.startsWith('chick-');
+  const rx=sprite.draw[2]*(nest ? .44 : .34);
+  ctx.save();
+  ctx.translate(x,y);
+  ctx.scale(face*k,k);
+  if (!perch){
+    ctx.save();
+    ctx.rotate(face*.19);
+    groundContact(face*rx*.38,-1,rx*1.45,rx*.32,.29);
+    ctx.restore();
+  }
+  const feet=roomFeet[name];
+  if (feet){
+    for (const [dx,dy,r] of feet) groundContact(dx,dy-.7,r,1.9,.68-lift*.014);
+  } else groundContact(0,-1,rx,3,.6);
+  ctx.restore();
+  paintStorySprite(key,x,y-lift-(sprite.draw[1]+sprite.draw[3])*k,face,k);
+}
+
 // Recover fine brush edges before the tablet enlarges a panorama. One bounded
 // luminance pass at decode time, with the same correction in each color channel.
 function westTerrain(bmp){
@@ -167,14 +230,41 @@ function westTerrain(bmp){
   g.putImageData(pixels,0,0);bmp.close?.();
   return c;
 }
+// Feather the seams once at decode time. Preserve the original detailed
+// mill, cottage and fields. The wider painting supplies the bend and cliffs.
+function featherLand(bmp,name){
+  const c=name==='downs'?westTerrain(bmp):document.createElement('canvas');
+  if (name==='headland'){ c.width=bmp.width; c.height=bmp.height; }
+  const g=c.getContext('2d');
+  if (name==='headland'){ g.drawImage(bmp,0,0); bmp.close?.(); }
+  g.save();
+  g.globalCompositeOperation='destination-in';
+  function fade(x,y,u,v){
+    const grad=g.createLinearGradient(x,y,u,v);
+    grad.addColorStop(0,'black');grad.addColorStop(1,'transparent');
+    g.fillStyle=grad;g.fillRect(0,0,c.width,c.height);
+  }
+  if (name==='headland') fade(c.width*islandOrigin/2200,0,c.width*.96,0);
+  else {
+    fade(0,939,0,1024);
+    fade(1485,0,1536,0);
+    // The old eastern path turns south below the cottage.
+    g.beginPath();g.rect(0,638,c.width,c.height);g.clip();
+    fade(1130,0,1315,0);
+  }
+  g.restore();
+  return c;
+}
 function loadStoryGround(name){
   if (storyTerrain[name]) return storyTerrain[name];
   const asset = STORY_ART.terrain[name];
   const layer = storyTerrain[name] = { can: null, k: asset.scale, edge: asset.edge };
   layer.ready = residentImage(asset.src, bmp => {
     if (storyTerrain[name] !== layer) return bmp.close?.();   // the scene was left before it finished
-    if (asset.scale) layer.can=isWest(name) && !inMill(name) ? westTerrain(bmp) : bmp;
+    if (name==='headland' || name==='downs') layer.can=featherLand(bmp,name);
+    else if (asset.scale) layer.can=isWest(name) && !inMill(name) ? westTerrain(bmp) : bmp;
     else {
+      if (name==='island-west') layer.bounds=[0,300,720,860];
       layer.south=name.endsWith('-south');
       layer.can=trailStrip(bmp,layer.south,name);
     }
@@ -186,18 +276,33 @@ function loadStoryGround(name){
 
 // The original painter covers missing terrain, with the same geometry and layer order.
 function drawStoryGround(name, w, h, paint, options){
-  if (storyTerrainScene !== S.scene) {
+  const region=joinedLand(S.scene)?'mainland':S.scene;
+  if (storyTerrainScene !== region) {
     const keep = new Set([...terrainForScene(S.scene), ...(S.trans ? terrainForScene(S.trans.to) : [])]);
     for (const id in storyTerrain) if (!keep.has(id)) { storyTerrain[id].can?.close?.(); delete storyTerrain[id]; }
     clearGround();
-    storyTerrainScene = S.scene;
+    storyTerrainScene = region;
   }
   const layer = loadStoryGround(name);
   if (layer.can) {
     blitGround(layer,w,h);
+    // Continue the floor into the narrow margins beside a tall dialogue card.
+    const extra=cam.y+cam.vh-h;
+    if (extra>0 && S.dialog && smallScene(S.scene)){
+      ctx.save();
+      ctx.translate(0,2*h);
+      ctx.scale(1,-1);
+      const depth=Math.min(extra,h);
+      ctx.drawImage(layer.can,0,(h-depth)*layer.k,w*layer.k,depth*layer.k,0,h-depth,w,depth);
+      ctx.restore();
+    }
     for (const id of trailEnds[name] || []){
       const strip=loadStoryGround(id);
       if (!strip.can) continue;
+      if (strip.bounds){
+        if (cam.x<strip.bounds[2]) ctx.drawImage(strip.can,...strip.bounds);
+        continue;
+      }
       const height=w*strip.can.height/strip.can.width, y=strip.south?h-height:0;
       if (cam.y<height+y && cam.y+cam.vh>y) ctx.drawImage(strip.can,0,y,w,height);
     }

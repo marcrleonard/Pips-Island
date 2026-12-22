@@ -1,8 +1,13 @@
 // A single reusable wash of filtered noise, with short events on the audio clock.
-// The musical phrase is the tune that the child learns from Fern.
+// The home island keeps the tune the child learns from Fern.
 const soundChoices={music:true,nature:true};
 try{Object.assign(soundChoices,JSON.parse(localStorage.getItem('pips-island:sound')));}catch{}
 let soundMix;
+function resetSoundChoices(){
+  soundChoices.music=soundChoices.nature=true;
+  try{localStorage.removeItem('pips-island:sound');}catch{}
+  syncSoundControls();
+}
 function syncSoundControls(){
   for(const name of ['music','nature']){
     const b=document.getElementById(name);
@@ -50,7 +55,7 @@ function soundscape(){
   const cave=sc==='cave'||sc==='workshop'||sc==='echo';
   const surf=['cove','isle','strand','lagoon','moonwake','bluff','gannet'].includes(sc);
   const meadow=['island','downs','vale','highland','meadow','garden','treehouse'].includes(sc);
-  const musicRoom=cave||sc==='hollow'||sc==='moonwake'||S.calfStart!=null||S.show||S.ending;
+  const musicRoom=sc==='cave'||sc==='echo'||S.quests.song?.playing||sc==='hollow'||sc==='moonwake'||S.calfStart!=null||S.show||S.ending;
   const duck=S.dialog?.voiced && voiceOn;
   m.music.gain.setTargetAtTime(quiet||!soundChoices.music||musicRoom?0:duck?.22:1,now,.11);
   m.nature.gain.setTargetAtTime(quiet||!soundChoices.nature?0:duck?.32:1,now,.12);
@@ -79,18 +84,120 @@ function soundscape(){
       else if(!meadow&&!surf)softNote(m.nature,now,185,104,.09,.026);
     }
   }
-  if(soundChoices.music && !musicRoom && now>=m.beat){
-    const pattern=SONG_ROUNDS[Math.floor(m.phrase/2)%2], i=m.phrase%2;
-    const root=NOTES[pattern[0]]/4;
-    softNote(m.music,now,root,root,3.4,.037);
-    softNote(m.music,now+.48,root*1.5,root*1.5,2.6,.019);
-    pattern.forEach((n,j)=>{
-      const f=NOTES[n]/(i?2:1), t=now+.76*j;
-      softNote(m.music,t,f,f,1.87,.031);
-      softNote(m.music,t,f*2,f*2,.55,.006);
-    });
-    m.beat=now+(i?9.6:4.8);m.phrase++;
+  if(soundChoices.music && !musicRoom)scoreTick(m,now,sc);
+}
+// Original small ensembles. Each bar holds a low open chord and a melody
+// in MIDI pitches. Zero leaves air, especially for the distant answering calls.
+const islandScores={
+  // Lamplight. Fingerpicked lute and a bowed low string, in six.
+  hearth:{step:.41,pluck:[0,2,3,1,2,3],bars:[
+    [[50,57,65,69],[0,0,69,72,74,0]], [[48,55,64,67],[76,0,74,72,0,0]],
+    [[46,53,62,65],[69,0,65,67,69,0]], [[45,52,60,64],[64,0,0,0,0,0]],
+    [[50,57,65,69],[0,65,69,74,0,76]], [[53,60,65,69],[77,0,76,72,0,69]],
+    [[43,50,58,65],[67,0,69,70,0,67]], [[48,55,64,67],[64,0,0,0,0,0]],
+    [[46,53,62,65],[65,0,69,72,0,74]], [[45,52,60,64],[76,0,72,69,0,64]],
+    [[50,57,62,65],[62,0,0,65,0,64]], [[50,57,62,69],[62,0,0,0,0,0]]
+  ]},
+  // The mill road. A skipping reed tune with alternating bass and offbeats.
+  downs:{step:.32,pluck:[0,-1,2,1,-1,3],bars:[
+    [[48,55,64,67],[64,67,69,72,0,69]], [[53,60,65,69],[67,0,65,64,0,0]],
+    [[50,57,62,65],[62,65,69,74,0,72]], [[43,50,59,62],[71,0,67,0,0,0]],
+    [[45,52,60,64],[69,72,76,79,0,76]], [[53,60,65,69],[77,0,72,69,0,65]],
+    [[43,50,59,62],[67,69,71,74,0,71]], [[48,55,64,67],[72,0,0,0,0,0]]
+  ]},
+  // Tide pools. Two short calls, then space for the waves.
+  tide:{step:.56,pluck:[0,1,2,-1,3,-1],bars:[
+    [[41,48,57,64],[0,0,72,76,0,79]], [[48,55,64,67],[76,0,72,0,0,0]],
+    [[43,50,57,62],[0,67,69,74,0,0]], [[45,52,60,64],[72,0,0,0,0,0]],
+    [[41,48,57,60],[0,0,69,72,0,76]], [[40,47,55,62],[74,0,71,67,0,0]],
+    [[50,57,62,65],[65,69,72,74,0,69]], [[43,50,60,62],[67,0,0,0,0,0]]
+  ]},
+  // Above the clouds. Long airy phrases across an open fifth.
+  heights:{step:.63,pluck:[0,-1,1,-1],bars:[
+    [[43,50],[74,0,0,71]], [[45,52],[72,0,69,0]], [[40,47],[67,0,64,0]], [[48,55],[0,0,0,0]],
+    [[43,50],[67,0,71,74]], [[50,57],[81,0,0,79]], [[48,55],[76,0,74,72]], [[43,50],[71,0,0,0]]
+  ]},
+  // Underwater. Slowly opening chords, with glassy suspended notes.
+  deep:{step:.88,pluck:[0,-1,2,-1,-1],bars:[
+    [[38,45,60],[0,69,0,0,64]], [[41,48,57],[65,0,0,0,0]],
+    [[36,43,55],[0,64,0,67,0]], [[45,52,60],[69,0,0,0,0]],
+    [[38,45,60],[0,0,72,74,0]], [[40,47,55],[71,0,0,0,0]],
+    [[41,48,57],[0,69,0,67,0]], [[36,43,55],[64,0,0,0,0]]
+  ]}
+};
+function locationScore(sc){
+  if (['home','kitchen','treehouse','nursery','workshop','mill','loft','lighthouse'].includes(sc)) return 'hearth';
+  if (['downs','vale','bluff'].includes(sc)) return 'downs';
+  if (['highland','meadow'].includes(sc)) return 'heights';
+  if (['isle','strand','lagoon','cove','gannet'].includes(sc)) return 'tide';
+  return sc==='deep'?'deep':'fern';
+}
+function instrument(bus,t,pitch,len,vol,tone){
+  const a=bus.context, o=a.createOscillator(), g=a.createGain();
+  const harmonics={
+    lute:[0,1,.48,.22,.12,.045,.032],bow:[0,1,.32,.22,.095,.04],
+    reed:[0,1,.11,.24,.032,.05],air:[0,1,.12,.025],glass:[0,1,.045,.01,.12]
+  }[tone];
+  const waves=soundMix.waves??={};
+  o.setPeriodicWave(waves[tone]??=a.createPeriodicWave(new Float32Array(harmonics.length),new Float32Array(harmonics)));
+  o.frequency.value=440*2**((pitch-69)/12);
+  const attack=tone==='lute'?.009:tone==='bow'?.53:tone==='glass'?.18:.085;
+  const peak=t+Math.min(len*.3,attack);
+  g.gain.setValueAtTime(0,t);
+  g.gain.linearRampToValueAtTime(vol,peak);
+  if(tone!=='lute') g.gain.linearRampToValueAtTime(vol*.62,t+len*.64);
+  g.gain.exponentialRampToValueAtTime(.00001,t+len);
+  o.connect(g).connect(bus);o.start(t);o.stop(t+len+.01);
+}
+function playBar(bus,t,name,index){
+  const {bars,step,pluck}=islandScores[name];
+  const [chord,notes]=bars[index%bars.length], span=step*notes.length;
+  const fluid=name==='deep'||name==='heights';
+  if(name!=='downs') instrument(bus,t,chord[0],span*1.46,.018,'bow');
+  pluck.forEach((k,i)=>{
+    if(k<0)return;
+    const start=t+i*step+(i%2?.014:0);
+    instrument(bus,start,chord[k],fluid?3.7:2.25,i===0?.033:.024,fluid?'glass':'lute');
+    if(name==='hearth') instrument(bus,start+.011,chord[k]+12,1.13,.007,'lute');
+  });
+  notes.forEach((n,i)=>{
+    if(!n)return;
+    let end=i+1;
+    while(end<notes.length && !notes[end])end++;
+    const start=t+step*i, voice=name==='deep'?'glass':name==='downs'?'reed':'air';
+    instrument(bus,start,n,Math.min(end-i,3)*step*1.42,.022,voice);
+    if(i===0 || fluid) instrument(bus,start+step*1.5,n,step*2,.004,'air');
+  });
+  return span;
+}
+function scoreTick(m,now,sc){
+  const name=locationScore(sc);
+  if(name!==m.score){
+    // Fade the whole previous phrase, including already scheduled notes.
+    if(m.part)m.part.gain.setTargetAtTime(0,now,.38);
+    m.part=actx.createGain();m.part.connect(m.music);
+    // Sustained tones carry further than Fern's short chimes.
+    const level={fern:1,hearth:.68,downs:.73,tide:.72,heights:.4,deep:.45}[name];
+    m.part.gain.setValueAtTime(m.score?0:level,now);
+    m.part.gain.setTargetAtTime(level,now,.32);
+    m.score=name;m.phrase=0;m.beat=now+.025;
   }
+  if(now+.12<m.beat)return;
+  const t=Math.max(now+.015,m.beat);
+  if(name!=='fern'){
+    m.beat=t+playBar(m.part,t,name,m.phrase++);
+    return;
+  }
+  const pattern=SONG_ROUNDS[Math.floor(m.phrase/2)%2], i=m.phrase%2;
+  const root=NOTES[pattern[0]]/4;
+  softNote(m.part,t,root,root,3.4,.037);
+  softNote(m.part,t+.48,root*1.5,root*1.5,2.6,.019);
+  pattern.forEach((n,j)=>{
+    const f=NOTES[n]/(i?2:1), at=t+.76*j;
+    softNote(m.part,at,f,f,1.87,.031);
+    softNote(m.part,at,f*2,f*2,.55,.006);
+  });
+  m.beat=t+(i?9.6:4.8);m.phrase++;
 }
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden && actx){

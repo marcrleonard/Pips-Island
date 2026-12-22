@@ -19,8 +19,10 @@ function talk(npc){
 function talkFriend(npc){
   if (S.day===6 && talkWest(npc)) return;
   if (npc.id==='nana' && S.scene==='nursery' && S.quests.eels.state==='done')
-    return speak(sleepCount()===4?'nana.bath.goodnight':'nana.bath.invite');
+    return sleepCount()===4 ? speak('nana.bath.goodnight') :
+      S.home.bathReady ? speak('nana.bath.plan') : inviteBath();
   if (npc.id==='hog' && S.day>=2) {
+    if (S.scene==='kitchen' && S.baking.stage==='gather' && !S.baking.accepted) return inviteBaking();
     if (S.scene==='kitchen' || bakingOutside()) return speak(bakingHint());
     if (S.baking.stage!=='done') return speak(['hog.d2','hog.kitchen.invite']);
   }
@@ -34,6 +36,7 @@ function talkFriend(npc){
     if (S.day===5) return speak('owl.d5');
     // On Day 4 Bramble just waves Pip toward the newly-open North Path; Willow hosts up in the highlands.
     if (S.day===4) return speak('owl.d4');
+    if (allDone() && S.day===1) return offer('owl.picnic.offer','Start picnic',()=>speak('owl.end.d1',startEnding));
     if (allDone()) return speak(`owl.end.d${S.day}`, startEnding);
     // Bramble drip-feeds: one new friend at a time, or a gentle reminder about one already started.
     const first = !S.metOwl;
@@ -80,7 +83,9 @@ function talkFriend(npc){
   if (npc.id === 'mouse') {
     const sg = q.song;
     if (sg.state==='done') return speak('mouse.after');
-    if (sg.state==='new') return speak('mouse.ask', () => { sg.state='active'; sg.round=0; playSequence(); });
+    if (sg.state==='new') return offer(['mouse.hello','mouse.offer'],'Play with Fern',()=>speak('mouse.ask',()=>{
+      sg.state='active'; sg.round=0; playSequence();
+    }));
     return speak('mouse.again', () => playSequence());
   }
 }

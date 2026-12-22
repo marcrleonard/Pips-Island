@@ -5,6 +5,12 @@ const finds=[
   {art:'fish-stone',name:'Fish skeleton',line:'fish',x:132,y:127},
 ];
 const caseX=i=>576+i*70;
+function inviteDig(next){
+  offer('mole.shop.offer','Find fossils',()=>{
+    S.home.dig.accepted=true;
+    speak(next?'mole.shop.plan':'mole.shop.intro',next);
+  });
+}
 function digStep(){
   const d=S.home.dig;
   if (!d?.held) return d?.display.length===3?'full':'intro';
@@ -37,6 +43,13 @@ function workshopGoal(x,y){
   S.digTarget=spot;
   return [spot.x,spot.y];
 }
+function startRock(d,i){
+  const level=d.display.length;
+  const turns=level===0?[1,0,3,0]:level===1?[2,3,1,2]:[1,0,2,3,2,0,3,1,2];
+  d.held={i,dust:Array.from({length:5+level*2},(_,i)=>i),turns};
+  renderQuests();
+  return openFossil();
+}
 function updateWorkshop(){
   const p=S.player, d=S.home.dig, step=digStep();
   let spot=S.digTarget;
@@ -50,11 +63,8 @@ function updateWorkshop(){
   if (byRocks) S.atRocks=true;
   clearGoal();S.digTarget=null;
   if (spot.kind==='rock' && step==='intro' && !d.display.includes(spot.i)){
-    const level=d.display.length;
-    const turns=level===0?[1,0,3,0]:level===1?[2,3,1,2]:[1,0,2,3,2,0,3,1,2];
-    d.held={i:spot.i,dust:Array.from({length:5+level*2},(_,i)=>i),turns};
-    renderQuests();
-    return openFossil();
+    if (!d.accepted && !d.display.length) return inviteDig(()=>startRock(d,spot.i));
+    return startRock(d,spot.i);
   }
   if ((spot.kind==='bench' && step==='bench') || (spot.kind==='rock' && step==='brush')) return openFossil();
   if (spot.kind==='case'){
@@ -71,7 +81,7 @@ function updateWorkshop(){
 }
 function drawWorkshop(t){
   const d=S.home.dig, step=digStep();
-  cached('workshop-digby',459,169,[-50,-90,50,8],()=>paintStorySprite('digby',459,169,-1,1.35),{shadow:18,h:50});
+  roomCharacter('digby',451,178,-1,1.35);
   finds.forEach((f,i)=>{
     if (d?.display.includes(i)) paintStorySprite(f.art,caseX(i),129);
     else if (step==='intro' || (step==='brush' && d.held.i===i)) sparkle(f.x,f.y,t+i);

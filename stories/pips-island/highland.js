@@ -401,8 +401,9 @@ function drawHLantern(L,t){
     ctx.fillStyle = on ? '#ffe08a' : '#4a4038'; ctx.beginPath(); ctx.roundRect(L.x+4,L.y-42,15,18,3); ctx.fill();
     ctx.strokeStyle='#3a2a22'; ctx.lineWidth=2; ctx.strokeRect(L.x+4,L.y-42,15,18);
   }
-  if (on) { if (!painted) circ(L.x+11,L.y-33,3.4,'#7ff0dc'); sparkle(L.x+24, L.y-48, t*0.7+L.x); }
-  else { // a pulsing ring says "relight me"
+  if (on) { if (!painted) circ(L.x+11,L.y-33,3.4,'#7ff0dc'); }
+  else {
+    sparkle(L.x+24,L.y-48,t*0.7+L.x);
     const k = (t*0.8 + L.x*0.01) % 1; ctx.strokeStyle=`rgba(255,224,138,${0.6*(1-k)})`; ctx.lineWidth=2.4;
     ctx.beginPath(); ctx.ellipse(L.x+11,L.y+2,12+k*22,(12+k*22)*0.4,0,0,Math.PI*2); ctx.stroke();
   }
@@ -712,7 +713,7 @@ const NP_SIGN = { dx: 52, dy: 70 };
 // Bake the bank once for both the island and its map. Keep the shoulders
 // covered after the pass opens, with a clear gap above the trail.
 function northBank(){
-  const open=S.day>=4, key=open?'north-open':'north-closed';
+  const open=S.day>=4, key=S.day===6?'north-west':open?'north-open':'north-closed';
   if (GROUND[key]) return GROUND[key].can;
   if (!artReady('mist-puff-1')) return null;
   const can=document.createElement('canvas'), screen=ctx;
@@ -732,6 +733,11 @@ function northBank(){
       gap.addColorStop(.64,'black'); gap.addColorStop(1,'transparent');
       ctx.globalCompositeOperation='destination-out';
       ctx.fillStyle=gap; ctx.fillRect(0,0,W,can.height);
+      if (S.day===6){
+        const inlet=ctx.createLinearGradient(0,0,380,0);
+        inlet.addColorStop(0,'black');inlet.addColorStop(1,'transparent');
+        ctx.fillStyle=inlet;ctx.fillRect(0,0,380,can.height);
+      }
     }
   } finally { ctx=screen; }
   GROUND[key]={can};

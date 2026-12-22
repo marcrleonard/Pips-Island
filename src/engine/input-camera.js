@@ -3,6 +3,12 @@
 const keys = {};
 addEventListener('keydown', e => {
   if (recipe.open || reader.open || S.climbing!=null || dayMenu.open || e.target.closest?.('button') || e.defaultPrevented) return;
+  if (running && S.scene==='island' && !S.dialog && !S.trans && !S.ending &&
+      (e.key===' '||e.key==='Enter') && d2(S.player.x,S.player.y,mailbox.x,mailbox.y)<64){
+    e.preventDefault();
+    if (!e.repeat){ S.byMailbox=true; openPost(true); }
+    return;
+  }
   if (running && S.scene==='echo' && !S.dialog && !S.trans && (e.key===' '||e.key==='Enter')){
     const i=echoPools.findIndex(x=>d2(S.player.x,S.player.y,x,194)<45);
     if(i>=0){ e.preventDefault(); setGoal(echoPools[i],125); return; }
@@ -17,7 +23,12 @@ addEventListener('keydown', e => {
   if (running && S.scene==='home' && !S.dialog && !S.trans && (e.key===' '||e.key==='Enter')){
     if (pickKeepsake()) { e.preventDefault(); return; }
   }
-  if (S.dialog && (e.key===' '||e.key==='Enter')) { advance(); e.preventDefault(); return; }
+  if (S.dialog && (e.key===' '||e.key==='Enter')) {
+    e.preventDefault();
+    if (!answers.hidden) { if (!e.repeat) acceptButton.focus(); }
+    else advance();
+    return;
+  }
   if (S.picnic && (e.key==='Enter'||e.key===' ')){
     e.preventDefault();if(!e.repeat)supperTap({x:supperX,y:supperY});return;
   }

@@ -35,6 +35,11 @@ function updateEcho(){
   if(e.lit.length<3 && e.lit.includes(i)){
     chime([echoPitches[i]],.4);return;
   }
+  if (!e.lit.length && !e.slopes.some(Boolean))
+    return offer(echoLine('offer'),'Make music',()=>openPool(i,e));
+  openPool(i,e);
+}
+function openPool(i,e){
   for(const k in keys) keys[k]=false;
   S.echoPool=i;
   if(e.lit.length===3){

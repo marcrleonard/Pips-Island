@@ -32,6 +32,10 @@ function updateTower(){
   if (!name || d2(S.player.x,S.player.y,...towerSpots[name])>26) return;
   S.towerTarget=null;
   if (name==='lamp' && beacon().lit) return speak('pip.beacon.lit');
+  const b=beacon();
+  if (!b.read && !b.lit) return offer('pip.beacon.offer','Read the book',()=>openTower('log'));
+  if (name==='scope' && b.lit && !b.found && !b.searching)
+    return offer('pip.beacon.search','Look for it',()=>{b.searching=true;openTower(name);});
   openTower(name);
 }
 function drawBeacon(t){
@@ -208,7 +212,7 @@ function moonWalkable(x,y){
 }
 function moonGoal(x,y){
   if (x>553 && x<907 && y>799) return [664,892];
-  if (x>579 && x<989 && y<267) return [780,303];
+  if (x>579 && x<989 && y<267){ S.byMoonArch=false; return [780,303]; }
   for (const [px,py] of moonPools){
     if (Math.abs(x-px)<115 && Math.abs(y-py)<85) return [px,py+80];
   }

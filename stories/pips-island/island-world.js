@@ -21,7 +21,7 @@ const pond = { x:1450, y:640, r:115 };
 function pondLoop(a){ return { x: pond.x + Math.cos(a)*62, y: pond.y + 6 + Math.sin(a)*24, face: Math.sin(a) > 0 ? -1 : 1 }; }
 const bigTree = { x:1180, y:860 };
 const house = { x: 590, y: 990 };
-const pipDoor = {x:710,y:1360};
+const pipDoor = {x:713,y:1510};
 const nest = { x: 1505, y: 805 };
 const sealRock = { x: 2255, y: 560 };
 const burrow = { x: 1820, y: 455 };
@@ -38,6 +38,14 @@ const PATHS = [
 const pathPts = [];
 PATHS.forEach(([a,c,b]) => { for (let i=0;i<=48;i++){ const t=i/48, u=1-t; pathPts.push([u*u*a[0]+2*u*t*c[0]+t*t*b[0], u*u*a[1]+2*u*t*c[1]+t*t*b[1]]); } });
 const nearPath = (x,y,m) => pathPts.some(([px,py]) => d2(x,y,px,py) < m);
+// The western headland joins the old coast. Its upper and lower beaches
+// follow the new painting. Keep scatter on the original seed sequence.
+function westShore(x){
+  return x<135 ? 885+x*.31 : x<245 ? 927+(x-135)*.92 : 1028+(x-245)*.7;
+}
+function headland(x,y){
+  return x>=15 && x<370 && y>Math.max(416,531-x*.34) && y<westShore(x);
+}
 function onSand(x,y){ const e = edgeD(x,y); return e <= -6 && e > -38; }
 const POIS = [[1150,1000],[1820,470],[house.x,house.y],[nest.x,nest.y],[1450,790],[700,1050],[2040,1250],[300,720],[500,1300],[1250,320],[1900,950],bigTree.x?[bigTree.x,bigTree.y]:[0,0],
   [550,800],[920,520],[1030,1130],[1330,1260],[1800,1500],[620,1460],[pond.x,pond.y],[NORTH_PATH.x,NORTH_PATH.y]];
@@ -49,13 +57,13 @@ function northLimit(x){
   return 261+Math.min(195,dx*.22);
 }
 function walkable(x,y){
-  if (S?.day===6 && onWestBank('island',x,y)) return false;
-  if (y<northLimit(x) || edgeD(x,y)<-32) return false;
+  if (y<northLimit(x) || (!headland(x,y) && edgeD(x,y)<-32)) return false;
+  if (S.day<6 && x<158 && Math.abs(y-668)<60) return false;
   if (d2(x,y,pond.x,pond.y) < pond.r + 14) return false;
   if (d2(x,y,bigTree.x,bigTree.y+20) < 46) return false;
   if (d2(x,y,house.x,house.y-12) < 52) return false;
   if (d2(x,y,burrow.x,burrow.y) < 52) return false;
-  if (Math.abs(x-pipDoor.x)<77 && y>pipDoor.y-86 && y<pipDoor.y-16) return false;
+  if (Math.abs(x-pipDoor.x-11)<52 && y>pipDoor.y-74 && y<pipDoor.y-17) return false;
   if (northPathBlocked(x,y)) return false;
   for (const t of trees) if (d2(x,y,t.x,t.y) < 26) return false;
   for (const r of rocks) if (d2(x,y,r.x,r.y) < r.s*0.8) return false;

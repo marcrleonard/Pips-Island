@@ -106,6 +106,7 @@ function restoreSave(d){
     if (S.baking.stage==='gather') nextIngredient();
   }
   if (p.scene==='kitchen') Object.assign(S.npcs.find(n=>n.id==='hog'),hazelInside);
+  if (p.scene==='island') S.byMailbox=S.byRockfall=true;
   if (p.scene==='treehouse') S.atDesk=S.atShelf=true;
   S.scene = p.scene; P.x = p.player.x; P.y = p.player.y; P.face = p.player.face;
   if(d.day===6){

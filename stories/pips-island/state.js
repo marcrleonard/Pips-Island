@@ -21,8 +21,8 @@ function init(){
     glowcaps: GLOWCAP_SPOTS.map(([x,y]) => ({x,y,taken:false})),
     crystals: CRYSTALS.map(c => ({...c, flash:0, armed:true})),
     ducklings: [ {x:500,y:1300,state:'hidden'}, {x:1250,y:320,state:'hidden'}, {x:1900,y:950,state:'hidden'} ],
-    bushes: [[550,800],[920,520],[1030,1130],[1330,1260],[1800,1500],[620,1460]].map(([x,y]) => ({x,y,berry:true})),
-    shell: { x:300, y:720, taken:false },
+    bushes: [[550,848],[920,520],[1030,1130],[1330,1260],[1800,1500],[620,1460]].map(([x,y]) => ({x,y,berry:true})),
+    shell: { x:220, y:995, taken:false },
     npcs: [
       { id:'owl', name:'Bramble the Owl', x:bigTree.x+112, y:bigTree.y-100, talkAt:{x:bigTree.x+4,y:bigTree.y,r:78}, near:false, perch:true },
       { id:'duck', name:'Mama Duck', x:1450, y:790, near:false },
@@ -37,7 +37,6 @@ function init(){
     finished: false,
     prints: [], lastPrint: null,
     gulls: Array.from({length:3}, (_,i) => ({ x: i*900, y: 300 + i*520, v: 70 + i*15, p: i })),
-    clouds: Array.from({length:5}, (_,i) => ({ x: i*560, y: 200 + (i*370)%1400, s: 0.8 + (i%3)*0.3 })),
     butterflies: Array.from({length:7}, (_,i) => ({ x: 600+i*230, y: 500 + (i%3)*330, p: i*1.7, c: ['#ffd36e','#f7a9c0','#ffffff','#b9d8ff'][i%4] })),
   };
   S.npcs.forEach(n => { n.scene = n.scene || 'island'; });

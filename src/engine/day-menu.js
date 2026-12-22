@@ -27,6 +27,7 @@ function openDayMenu(day){
 
 function chooseDay(day){
   selectedDay = day;
+  document.getElementById('sound-controls').hidden = !running || !!day;
   dayList.hidden = !!day;
   dayConfirm.hidden = !day;
   menuHeading.textContent = !day ? 'Choose a day' : day === 1 ? 'Start over?' : `Start Day ${day}?`;
@@ -56,6 +57,7 @@ dayGo.addEventListener('click', () => {
   sceneLoad = undefined;
   const morning = { day: selectedDay, progress: null };
   if (selectedDay>1) morning.home=running ? S.home : saved?.home;
+  if (selectedDay === 1) resetSoundChoices();
   restoreSave(morning);
   resize();
   begin();

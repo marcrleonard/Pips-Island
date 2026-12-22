@@ -68,7 +68,20 @@ function mapGround(layers, SW, SH, k){
   const can = c?.can || document.createElement('canvas');
   can.width = Math.ceil(SW*k); can.height = Math.ceil(SH*k);
   const x = can.getContext('2d'); x.imageSmoothingQuality = 'high';
-  for (const L of layers){
+  if (joinedLand(S.scene)){
+    x.scale(k,k);
+    const {island,headland,downs}=storyTerrain;
+    if (island?.can) x.drawImage(island.can,islandOrigin,0,W,H);
+    for (const id of trailEnds.island){
+      const L=storyTerrain[id];
+      if (!L?.can) continue;
+      const [a,b,w,h]=L.bounds || [0,0,W,W*L.can.height/L.can.width];
+      x.drawImage(L.can,islandOrigin+a,b,w,h);
+    }
+    if (headland?.can) x.drawImage(headland.can,0,0,2200,H);
+    if (downs?.can) x.drawImage(downs.can,0,0,1536,1024);
+  } else for (const L of layers){
+    if (L.bounds){ x.drawImage(L.can,...L.bounds.map(n=>n*k));continue; }
     const height=L.k ? can.height : can.width*L.can.height/L.can.width;
     x.drawImage(L.can,0,L.south?can.height-height:0,can.width,height);
   }
@@ -78,19 +91,25 @@ function mapGround(layers, SW, SH, k){
 function paintedMap(t, w, h){
   const layers = terrainForScene(S.scene).map(name => storyTerrain[name]).filter(L => L?.can);
   if (!layers.length) return false;
-  const [SW, SH] = sceneDims(S.scene), aspect = w / h;
+  const joined=joinedLand(S.scene), offset=joined?landOffset(S.scene):0;
+  const [SW, SH] = joined?[W+islandOrigin,H]:sceneDims(S.scene), aspect = w / h;
   let vx = 0, vy = 0, vw = SW, vh = SH;
-  if (SW / SH > aspect) { vh = SH; vw = SH * aspect; vx = Math.max(0, Math.min(SW - vw, S.player.x - vw/2)); }
+  if (SW / SH > aspect) { vh = SH; vw = SH * aspect; vx = Math.max(0, Math.min(SW - vw, S.player.x+offset - vw/2)); }
   else { vw = SW; vh = SW / aspect; vy = Math.max(0, Math.min(SH - vh, S.player.y - vh/2)); }
   const k = w / vw, u = 1/k, R = (w > 200 ? 5.5 : 4.5)*u;
   mctx.setTransform(DPR*k,0,0,DPR*k,-vx*DPR*k,-vy*DPR*k);
   mctx.drawImage(mapGround(layers, SW, SH, DPR*k), 0, 0, SW, SH);
-  if (S.scene==='island'){
+  if(joined) mctx.translate(islandOrigin,0);
+  if (joined || S.scene==='island'){
     const bank=northBank();
     if (bank) mctx.drawImage(bank,0,0);
+    if (S.day<6 && storyAtlases['island-props']?.bmp){
+      const rock=STORY_ART.sprites['mossy-rock'];
+      mctx.drawImage(storyAtlases[rock.atlas].bmp,...rock.rect,76,625,100,65);
+    }
   }
   const c = (x,y,r,f) => { mctx.beginPath(); mctx.arc(x,y,r,0,Math.PI*2); mctx.fillStyle=f; mctx.fill(); };
-  if (S.scene==='island'){
+  if (joined || S.scene==='island'){
     const x=pipDoor.x,y=pipDoor.y;
     mctx.fillStyle='#247975'; mctx.fillRect(x-4*u,y-4*u,8*u,7*u);
     mctx.fillStyle='#ffdf83'; mctx.beginPath(); mctx.moveTo(x-6*u,y-3*u);
@@ -98,7 +117,8 @@ function paintedMap(t, w, h){
   }
   if (S.scene==='highland') c(visits.echo.x,visits.echo.y,4*u,'#89ece3');
   if (S.scene==='deep' && S.home.echo?.song) c(calfAt.x,calfAt.y,4*u,'#83dafa');
-  if (S.day===6) for (const [x,y] of westDoors[S.scene]||[]) c(x,y,4*u,'#ffe59c');
+  if (joined) mctx.translate(-islandOrigin,0);
+  if (S.day===6) for (const [x,y] of westDoors[joined?'downs':S.scene]||[]) c(x,y,4*u,'#ffe59c');
   if (S.scene==='cove') c(visits.strand.x,visits.strand.y,4*u,'#ffe79e');
   if (atShore(S.scene)){
     if (S.scene==='strand'){
@@ -119,18 +139,21 @@ function paintedMap(t, w, h){
     if (S.scene==='meadow') bells.forEach(([x,y],i)=>c(x,y,3*u,S.visit.bells.includes(i)?'#ffdf79':'#8896ed'));
   }
   if (S.scene==='cave') c(visits.workshop.x,visits.workshop.y,4*u,'#ffc367');
-  if (S.scene==='island') c(visits.treehouse.x,visits.treehouse.y,3.5*u,'#bd4933');
+  if ((joined || S.scene==='island') && mapEl.classList.contains('big')) c(mailbox.x+(joined?islandOrigin:0),mailbox.y,3.5*u,'#bd4933');
   if (S.scene==='kitchen') {
     for (const p of kitchenTargets()) c(p.x,p.y,4*u,'#ffefaa');
     c(kitchenExit.x,kitchenExit.y,4*u,'#a0dc94');
   }
   for (const n of S.npcs) {
-    if (n.scene !== S.scene) continue;
+    if (joined ? !joinedLand(n.scene) : n.scene!==S.scene) continue;
+    if(joined) mctx.translate(landOffset(n.scene),0);
     const ny = n.id==='owl' ? n.y - 60 : n.y, mk = npcMarker(n);
     if (mk) { mctx.lineWidth = 2*u; mctx.strokeStyle = mk==='ready' ? '#6f8a43' : '#c9772e'; mctx.beginPath(); mctx.arc(n.x, ny, R+(2.5+Math.sin(t*4)*0.8)*u, 0, Math.PI*2); mctx.stroke(); }
     c(n.x, ny, R, MAP_DOT[n.id] || '#f7ecd3');
     mctx.lineWidth = 1.2*u; mctx.strokeStyle = '#4a3a28'; mctx.beginPath(); mctx.arc(n.x, ny, R, 0, Math.PI*2); mctx.stroke();
+    if(joined) mctx.translate(-landOffset(n.scene),0);
   }
+  if(joined) mctx.translate(offset,0);
   mctx.lineWidth = 1.5*u; mctx.strokeStyle = 'rgba(255,250,240,.9)';
   mctx.strokeRect(cam.x, cam.y, Math.min(cam.vw,SW), Math.min(cam.vh,SH));
   const P = S.player;

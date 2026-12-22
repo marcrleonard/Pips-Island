@@ -1,9 +1,8 @@
 // The western paths form a loop, so the arrival point depends on the way in.
 // Each row gives the exit, neighbour, arrival back here and tap area.
 const westDoors={
-  island:[[466,780,'downs',619,845,72,112]],
   meadow:[[203,683,'vale',235,772,66,105]],
-  downs:[[1380,820,'island',1245,728,72,111],[99,501,'gannet',238,491,96,70],
+  downs:[[99,501,'gannet',238,491,96,70],
     [709,58,'vale',706,173,95,80],[690,975,'bluff',678,838,113,85],[967,348,'mill',964,446,108,276]],
   gannet:[[1475,442,'downs',1344,456,94,81]],
   vale:[[688,963,'downs',668,832,100,76],[1312,165,'meadow',1190,232,83,112]],
@@ -23,9 +22,36 @@ function westWalk(sc,x,y){
   if(inMill(sc)) return x>23 && x<489 && y>=193 && y<=345;
   if(!inPoly(westEdges[sc],x,y)) return false;
   if(sc==='vale' && x<635 && y<465 && orchardWalls.some(w=>inPoly(w,x,y)))return false;
-  if(sc==='downs' && onWestBank(sc,x,y))return false;
   if(sc==='downs' && ((Math.abs(x-970)<58 && y>202 && y<336) || (x>1280 && y>423 && y<606)))return false;
   return true;
+}
+// The Downs and the island share one continuous walking grid on Day 6.
+// Quest and save coordinates stay local to the two original paintings.
+const islandOrigin=1940;
+const joinedLand=sc=>S?.day===6 && (sc==='island' || sc==='downs');
+const landOffset=sc=>sc==='island'?islandOrigin:0;
+const westNeck=[[1380,622],[1515,571],[1550,368],[1650,410],[1805,423],[1900,469],
+  [1990,500],[2024,880],[1830,849],[1670,814],[1430,872],[1370,832]];
+function landWalk(x,y){
+  if (x>=islandOrigin+15) return walkable(x-islandOrigin,y);
+  return (x<1536 && westWalk('downs',x,y)) || (x>1370 && inPoly(westNeck,x,y));
+}
+function followWestTrail(){
+  const p=S.player, x=p.x+landOffset(S.scene);
+  const next=x<1720?'downs':'island';
+  if (next!==S.scene){
+    const shift=landOffset(S.scene)-landOffset(next);
+    // The goal is also the last waypoint. Shift each object exactly once.
+    for (const point of new Set([p,p.target,p.goal,...(p.path||[]),...S.trail]))
+      if(point) point.x+=shift;
+    cam.x+=shift;
+    S.scene=next;
+    S.westNear=S.westTarget=null;
+    renderQuests();
+  }
+  // Wait until the windmill is in view before Pip mentions it.
+  if (next==='downs' && x<Math.min(1280,950+cam.vw*.4) && !S.quests.flour.visited && !S.dialog && !S.trans)
+    westWelcome();
 }
 const grazingSheep=[[410,677],[492,712],[1212,321]];
 const grainSites=[[366,334],[1144,195],[1039,812]];
@@ -54,10 +80,16 @@ function tendOrchard(o,near,dt){
   for(const [i,[x,y]] of appleSites.entries()){
     if(o.picked.includes(i)||!near(x,y,33))continue;
     if(p.goal && d2(x,y,p.goal.x,p.goal.y)>40)continue;
-    o.picked.push(i);o.state='active';
-    S.appleDrop={x,y,t:S.t};
-    chime([659,523,784],.1);renderQuests();
-    if(o.picked.length===3)speak(familyReady(o)?'pip.west.family':'pony.return');
+    const pick=()=>{
+      o.picked.push(i);o.state='active';
+      S.appleDrop={x,y,t:S.t};
+      chime([659,523,784],.1);renderQuests();
+      if(o.picked.length===3)speak(familyReady(o)?'pip.west.family':'pony.return');
+    };
+    if(o.state!=='new')return pick();
+    if(S.westNear==='apple'+i)return;
+    S.westNear='apple'+i;
+    offer('pip.west.apples','Pick an apple',pick);
     return;
   }
   for(const [i,path] of foalPaths.entries()){
@@ -124,7 +156,6 @@ function startDay6(quiet){
   startDay5(true);
   for (const q of Object.values(S.quests)) q.state='done';
   S.day=6;
-  S.bushes[0].y=848;
   S.pearls.forEach(p=>p.taken=true);S.jellies.forEach(j=>j.caught=true);S.anems.forEach(a=>a.lit=true);
   S.quests.pearls.have=3;S.quests.jellies.have=4;S.quests.anemones.lit=3;
   S.quests.flour={state:'new',picked:[],gears:[],turns:0};
@@ -173,39 +204,45 @@ function talkWest(n){
     if(f.state==='new')f.state='active';
     speak(westHintId());
   }else if(n.id==='gannet'){
-    speak(b.state==='done'?'gannet.done':b.state==='new'?'gannet.ask':'gannet.help');
-    if(b.state==='new')b.state='active';
+    if(b.state==='new')offer('gannet.offer','Find the chicks',()=>{
+      b.state='active';b.listening=true; speak('gannet.ask');
+    });
+    else speak(b.state==='done'?'gannet.done':'gannet.help');
   }else if(n.id==='pony'){
     if(familyReady(o) && o.state!=='done'){
       o.state='done';S.home.wild??='seed';westThanks('pony.done');
-    }else {
-      if(o.state==='new')o.state='active';
-      speak(o.state==='done'?'pony.rest':orchardHint(o));
-    }
+    }else if(o.state==='new'){
+      offer('pony.ask','Find the foals',()=>{o.state='active';speak('pony.tracks');});
+    }else speak(o.state==='done'?'pony.rest':orchardHint(o));
   }else speak('pip.west.greet');
   renderQuests();return true;
 }
-function westGoal(x,y){
+function westGoal(x,y,sc=S.scene){
   S.westTarget=null;
-  if(S.scene==='mill' && Math.abs(x-256)<73 && y>=Math.min(300,cam.y+cam.vh-20))return [256,334];
-  for(const [a,b,to,,,w,h] of westDoors[S.scene]||[]){
+  if(sc==='mill' && Math.abs(x-256)<73 && y>=Math.min(300,cam.y+cam.vh-20))return [256,334];
+  for(const [a,b,to,,,w,h] of westDoors[sc]||[]){
     if(Math.abs(x-a)<w && y>b-h && y<b+Math.min(h,54))return [a,b];
   }
-  if(!isWest(S.scene))return null;
-  if(inMill(S.scene)){
-    for(const [a,b,action] of millActions[S.scene]){
+  if(!isWest(sc))return null;
+  if(inMill(sc)){
+    for(const [a,b,action] of millActions[sc]){
       if(Math.abs(x-a)<93 && y<226){S.westNear=null;S.westTarget=action;return [a,b];}
     }
   }
-  if(S.scene==='vale'){
-    for(const [a,b] of appleSites)if(Math.abs(x-a)<52 && y>b-112 && y<b+19)return [a,b];
+  if(sc==='vale'){
+    for(const [a,b] of appleSites)if(Math.abs(x-a)<52 && y>b-112 && y<b+19){S.westNear=null;return [a,b];}
     for(const path of foalPaths){const [a,b]=path.at(-1);if(d2(x,y,a,b-20)<41)return [a,b];}
   }
-  if(S.scene==='bluff' && d2(x,y,768,638)<105)return [768,653];
-  if(S.scene==='gannet'){
+  if(sc==='bluff' && d2(x,y,768,638)<105)return [768,653];
+  if(sc==='gannet'){
     for(const [i,[a,b]] of chickSites.entries()) if(d2(x,y,a,b-20)<48){S.westNear=null;return [a,b];}
   }
-  if(S.scene==='downs' && x>1280 && y>420 && y<598)return [1344,628];
+  if(sc==='downs'){
+    for(const [i,[a,b]] of grainSites.entries()){
+      if(!S.quests.flour.picked.includes(i) && d2(x,y,a,b-23)<45)return [a,b];
+    }
+  }
+  if(sc==='downs' && x>1280 && x<1540 && y>420 && y<598)return [1344,628];
   return [x,y];
 }
 function placeClover(scene){
@@ -266,9 +303,25 @@ function updateWest(dt){
   if(key==='kit'){f.kit=true;return speak(f.gears.length===3?'wool.pour':'pip.west.fit');}
   if(key==='fit'&&(!f.kit||f.gears.length===3))return speak(f.kit?'wool.pour':'pip.west.loft');
   if(key==='grind'&&(f.picked.length<3||f.gears.length<3||f.ground))return speak(westHintId());
+  if (key.startsWith('bird') && !b.home.length && !b.listening)
+    return offer('gannet.offer','Listen together',()=>{b.state='active';b.listening=true;openWest(key);});
+  if (key==='fit' && !f.gears.length && !f.repairing)
+    return offer('wool.offer','Fit the wheels',()=>{f.repairing=true;openWest(key);});
+  if (key==='grind' && !f.loaded && !f.grinding)
+    return offer('wool.grind','Grind wheat',()=>{f.grinding=true;openWest(key);});
   openWest(key);
 }
-// Leave a walkable gap between the banks of the pass.
+// Only the flower passage in Starbell Hollow has a gate. The island
+// and Heather Downs meet along an unbroken trail at their shared edge.
+function addRockfall(ents){
+  ents.push({y:710,f:()=>cached('west-rockfall',126,668,[-78,-112,70,76],()=>{
+    for(const [x,y,k,face] of [[106,641,1.14,-1],[129,663,1.65,1],[97,683,1.2,-1],
+      [146,686,.83,-1],[121,704,.74,1],[170,678,.34,1],[137,720,.33,-1]]){
+      groundContact(x,y+4*k,25*k,6*k,.62);
+      paintStorySprite('mossy-rock',x,y,face,k);
+    }
+  })});
+}
 function onWestBank(sc,x,y){
   const [gx,gy]=westDoors[sc][0], dx=Math.abs(x-gx);
   return dx>30 && dx<142 && Math.abs(y-gy+14)<34-dx*.13;
@@ -325,10 +378,10 @@ const westFeet={
   'west-grain':[16,0,2,39], 'west-nest':[26,0,6,18],
   'west-basket':[60,0,23,39], ammonite:[14,0,2,12]
 };
-function drawWest(t){
-  const sc=S.scene,{flour:f,brood:b,orchard:o}=S.quests;
-  drawStoryGround(sc,...sceneDims(sc),()=>{});
-  const ents=[{y:S.player.y,f:()=>drawPipStyled(t)}];
+function drawWest(t,sc=S.scene){
+  const {flour:f,brood:b,orchard:o}=S.quests;
+  if (!joinedLand(sc)) drawStoryGround(sc,...sceneDims(sc),()=>{});
+  const ents=sc===S.scene?[{y:S.player.y,f:()=>drawPipStyled(t)}]:[];
   function prop(key,x,y,scale=1,face=1){
     const [,,w,h]=STORY_ART.sprites[key].draw;
     const [rx,offset,lift,height]=westFeet[key]||[w*.33,0,1,h*.84];
@@ -339,14 +392,17 @@ function drawWest(t){
       paintStorySprite(key,x,y,face,scale);
     }});
   }
-  for(const n of S.npcs)if(n.scene===sc)prop('west-'+n.id,n.x,n.y,1,n.x>S.player.x?-1:1);
+  for(const n of S.npcs)if(n.scene===sc){
+    const face=n.x>S.player.x?-1:1;
+    if(inMill(sc) && n.id==='wool') ents.push({y:n.y,f:()=>roomCharacter('west-wool',n.x,n.y,face)});
+    else prop('west-'+n.id,n.x,n.y,1,face);
+  }
   if(sc==='downs'){
-    addWestGate(ents);
     grainSites.forEach(([x,y],i)=>{
       if(!f.picked.includes(i)){prop('west-grain',x,y,1.2);sparkle(x+7,y-43,t+i);}
     });
     for(const [x,y] of grazingSheep)prop('west-wool',x,y,.69,x===410?1:-1);
-    if(!f.ground)sparkle(968,307,t);
+    if(!f.ground && (f.gears.length<3 || f.picked.length===3))sparkle(968,307,t);
   }else if(sc==='vale'){
     drawOrchard(o,t,prop);
   }else if(sc==='gannet'){
@@ -370,9 +426,8 @@ function drawWest(t){
       for(let i=0;i<3;i++)prop('west-chick',921+i*32,655+19*i,.76,-1);
     }
   }else if(sc==='mill'){
-    if(!f.ground)sparkle(90,133,t);
     if(f.gears.length<3)sparkle(454,113,t+.3);
-    else if(!f.ground)sparkle(104,159,t+.3);
+    else if(!f.ground && f.picked.length===3)sparkle(90,133,t);
   }else{
     if(!f.kit)sparkle(426,131,t);
     else if(f.gears.length<3)sparkle(96,97,t);
@@ -386,7 +441,8 @@ function drawWest(t){
     sparkle(281,178,t+.4);
   }
   ents.sort((a,b)=>a.y-b.y).forEach(e=>e.f());
-  drawMarkers(t);drawPops();drawTargetRing();
+  drawMarkers(t,sc);
+  if (sc===S.scene){drawPops();drawTargetRing();}
 }
 
 // A new child can try every call without a penalty. The shapes follow

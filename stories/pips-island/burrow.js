@@ -104,6 +104,7 @@ function updateTrans(dt){
     if (visits[S.scene]) return visitWelcome();
     if (S.scene==='kitchen' && !S.baking.visited) {
       S.baking.visited=true;
+      if (S.baking.stage==='gather' && !S.baking.accepted) return inviteBaking();
       speak(bakingHint());
     }
     if (S.scene==='cave' && !S.visitedCave) { S.visitedCave = true; speak('pip.cave.first'); }

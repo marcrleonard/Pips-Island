@@ -77,6 +77,7 @@ scene, day, dialog and effects. `startDay2(quiet)` in `cove.js` rewrites it for 
   `mistLevel()`). Host is **Marina the sea turtle** (`marina.hint.<quest>`, closing). The dark trench is cosmetic, not a
   gate — all three quests are reachable from the start. The Day-5 ending gathers everyone over a sunlit patch of seabed
   (`startEnding` branches on `S.day===5`). Marina’s lines are recorded too.
+- Day 6 connects Heather Downs and the island without a fade. In `west.js`, `islandOrigin` locates the island in the shared walking grid. Keep save and quest positions local. `followWestTrail` shifts the camera, Pip and his pending waypoints together. The path is blocked by rocks through Day 5. Keep the inlet, edge masks and minimap aligned.
 - The open High Path leads offscreen from Day 4. Use the scenery, map and dialogue for navigation on Days 4 and 5. Leave out floating route markers.
 - Shapes: coasts, beaches and rock shelves are smooth outlines (`smoothPts`, `polyPath`, `insidePoly`, `offsetPoly`
   in `style.js`). The same outline is drawn and used for walking. The main island's outline is traced once from the
@@ -114,6 +115,10 @@ into waypoints, with steering around obstacles. Grids are cached per scene (the 
 eases smoothly. It can lean past world edges so the text box never covers Pip.
 
 ## The art style and its performance rules
+
+Before changing any outdoor route or interaction cue, read [the exterior and travel checks](docs/island-art.md).
+- Same-island paths follow the North Path example. Paint continuous ground and trail through both map edges. Match direction, walking bounds and minimap. No shoreline across a land route or freestanding exit prop. Check the closed day and walk both ways on the open day.
+- A sparkle promises an action. Tap the star itself and the object, including from close up. Both should reach a usable spot. Remove spent stars unless tapping repeats something.
 
 Before making an interior, read [the interior art guide](docs/interior-art.md). Give each place a distinct, explorable layout. Target 2400 × 1800 for a 600 × 450 room and use overlapping paintings when one image lacks detail.
 

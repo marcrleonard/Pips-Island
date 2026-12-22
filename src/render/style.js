@@ -99,7 +99,9 @@ function gradeCanvas(c2, can, w, h){
 }
 function bake(c2, x, y, box, fn, scale){
   const [L,T,Rr,B] = box, w = Rr-L+2*PAD, h = B-T+2*PAD;
-  const pw = Math.min(1024, Math.ceil(w*scale)), ph = Math.min(1024, Math.ceil(h*scale));
+  // Fit the whole silhouette (including the oak ladder) inside the bake.
+  scale=Math.min(scale,c2.canvas.width/w,c2.canvas.height/h);
+  const pw=Math.ceil(w*scale), ph=Math.ceil(h*scale);
   c2.setTransform(1,0,0,1,0,0); c2.globalCompositeOperation='source-over'; c2.globalAlpha = 1; c2.clearRect(0,0,pw+2,ph+2);
   c2.setTransform(scale,0,0,scale,(-(x+L)+PAD)*scale,(-(y+T)+PAD)*scale);
   const prev = ctx; ctx = c2; SPRITE_MODE = true; STORY_PAINTED = false;
@@ -244,6 +246,7 @@ function drawNpcStyled(n, t, stool){
   styled(n.x, n.y, st.box, walk, { ...st, contact:true, key:'npc:'+n.id+(stool?':s':''), fps:12 });
 }
 function drawPipStyled(t){
+  if (smallScene(S.scene)) return drawOtter(S.player,t);
   const p=S.player, k=swimDepth(p.x,p.y);
   if(k>.03) return drawPipSwim(t,k);
   const stepping=p.moving && Math.abs(Math.sin(p.walk))>.39;

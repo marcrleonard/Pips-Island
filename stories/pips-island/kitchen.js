@@ -3,6 +3,12 @@
 const kitchenLabels={gather:'Pantry',honey:'Follow the bee',berries:'Blueberry bush',mix:'Blue bowl',stir:'Stir',bake:'Oven',done:'Blueberry pie'};
 const beeRoute=[[514,1115],[437,1185],[505,1315]], berryPatch={x:620,y:1460};
 const cupboard={x:480,y:187};
+function inviteBaking(next){
+  offer('hog.recipe.offer','Bake a pie',()=>{
+    S.baking.accepted=true;
+    speak(['hog.recipe.plan',next?'hog.recipe.match':bakingHint()],next);
+  });
+}
 function bakingHint(){
   const stage=S.baking.stage;
   return ['bake','done'].includes(stage)?'hog.kitchen.'+stage:'hog.recipe.'+stage;
@@ -55,7 +61,7 @@ function kitchenTargets(){
   return stage==='bake'?[oven]:[];
 }
 function updateKitchen(){
-  if (S.dialog || S.trans) return;
+  if (S.dialog || S.trans || pendingDialogue===S) return;
   const b=S.baking, p=S.player;
   if (d2(p.x,p.y,kitchenExit.x,kitchenExit.y)<26) return goTo('island');
   const target=kitchenTargets()[0];
@@ -64,6 +70,7 @@ function updateKitchen(){
   }
   if (S.atRecipe) return;
   S.atRecipe=true;
+  if (b.stage==='gather' && !b.accepted && !b.jars) return inviteBaking(openRecipe);
   if (target!==oven) return openRecipe();
   b.stage='done';
   chime([523,659,784,1047],.1); renderQuests();
@@ -109,7 +116,7 @@ function drawForaging(t,ents){
   const bx=sx+(x-sx)*u+Math.sin(t*3)*10, by=sy+(y-sy)*u-61-32*Math.sin(Math.PI*u)+Math.cos(t*5)*5;
   ents.push({y:by+148,f:()=>{
     styled(bx,by,[-32,-32,32,32],()=>paintStorySprite('bee',bx,by,x<sx?-1:1,1,.13*Math.sin(t*9)),{key:'guide-bee',fps:12});
-    sparkle(bx+17,by-14,t);
+    if (u===1) sparkle(bx+17,by-14,t);
   }});
 }
 // Keep the furniture separate from the floor so Pip can pass behind it.
@@ -122,7 +129,7 @@ function drawKitchen(t){
   const hazel=S.npcs.find(n=>n.id==='hog');
   const ents=[
     {y:S.player.y,f:()=>drawPipStyled(t)},
-    {y:hazel.y,f:()=>drawNpcStyled(hazel,t)},
+    {y:hazel.y,f:()=>roomCharacter('hazel',hazel.x,hazel.y,hazel.face||1)},
     {y:277,f:()=>cached('worktable:'+b.stage,221,280,[-65,-104,65,15],()=>{
       paintStorySprite('kitchen-table',221,280);
       groundContact(221,226,20,6,.4);

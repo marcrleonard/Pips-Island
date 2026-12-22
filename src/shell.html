@@ -96,6 +96,17 @@ body {
   margin-top: 10px; display: flex; justify-content: flex-end; align-items: center; gap: 8px;
   font: 700 13px/1 var(--read); text-transform: uppercase; letter-spacing: .08em;
 }
+.dialog .answers { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:10px; margin-top:12px; }
+.dialog .answers button { min-height:46px; padding:9px 17px; border:0; border-radius:24px; cursor:pointer;
+  background:var(--moss); color:#fff9e9; font:800 17px/1.15 var(--display); box-shadow:0 3px 0 #62472e42; }
+.dialog .answers button:first-child { background:#eed7aa; color:var(--ink); }
+.dialog .answers button:focus-visible { outline:3px solid var(--ink); outline-offset:2px; }
+@media(max-width:410px){.dialog .answers button { flex:1; padding:7px; font-size:15px; }}
+@media(max-height:560px) and (orientation:landscape){
+  .dialog:has(.answers:not([hidden])) { padding:12px 19px; }
+  .dialog .body:has(.answers:not([hidden])) .line { font-size:18px; line-height:1.25; }
+  .dialog .answers { margin-top:7px; }
+}
 .dialog .more span { opacity: .55; }
 .dialog .arrow { flex: none; animation: nudge 1s ease-in-out infinite; }
 .dialog .arrow .check, .dialog.last .arrow .chev { display: none; }
@@ -352,6 +363,10 @@ body {
   <div class="body">
     <div class="who" id="who"></div>
     <div class="line" id="line"></div>
+    <div class="answers" hidden>
+      <button type="button">Maybe later</button>
+      <button type="button"></button>
+    </div>
     <div class="more"><span id="moreText">Tap to continue</span>
       <svg class="arrow" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#f4b85a"/><path class="chev" d="M10 7l5 5-5 5" fill="none" stroke="#34433a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path class="check" d="M7.5 12.5l3 3 6-7" fill="none" stroke="#34433a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </div>
@@ -424,7 +439,7 @@ body {
 <dialog id="day-menu" aria-labelledby="menu-heading">
   <div class="menu-sheet">
     <h2 id="menu-heading">Choose a day</h2>
-    <div id="sound-controls"><button id="music"></button><button id="nature"></button></div>
+    <div id="sound-controls" hidden><button id="music"></button><button id="nature"></button></div>
     <div id="days"></div>
     <div id="day-confirm" hidden>
       <p>This will replace your saved game.</p>

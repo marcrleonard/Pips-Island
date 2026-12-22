@@ -31,7 +31,7 @@ function shoreGoal(x,y){
   if (S.scene==='strand'){
     if (x<300 && y<242) return [172,181];
     if (x>1173 && y<301) return [1330,216];
-    for (const [hx,hy] of hideouts) if (d2(x,y,hx,hy)<86) return [hx,hy];
+    for (const [hx,hy] of hideouts) if (d2(x,y,hx,hy)<86){ S.byTracks=false; return [hx,hy]; }
   } else {
     if (y>924 && Math.abs(x-768)<117) return [768,974];
     for (const [rx,ry] of reefs) if (d2(x,y,rx,ry)<134){ S.byReef=-1;return [rx,ry]; }
@@ -45,10 +45,16 @@ function updateShore(){
     checkVisitDoor();
     if (S.trans) return;
     const i=hideouts.findIndex(([x,y],i)=>!h.found.includes(i) && d2(x,y,p.x,p.y)<64);
-    if (i<0) return;
-    h.found.push(i);chime([659,784,988],.1);renderQuests();
-    const next=hideouts.findIndex((_,j)=>!h.found.includes(j));
-    speak([h.found.length===1 && turtleLine('found'),turtleLine(next<0?'arch':['boat','hill','log'][next])]);
+    if (i<0){ S.byTracks=false; return; }
+    if (S.byTracks) return;
+    const rescue=()=>{
+      h.found.push(i);chime([659,784,988],.1);renderQuests();
+      const next=hideouts.findIndex((_,j)=>!h.found.includes(j));
+      speak([h.found.length===1 && turtleLine('found'),turtleLine(next<0?'arch':['boat','hill','log'][next])]);
+    };
+    S.byTracks=true;
+    if (!h.found.length) offer(turtleLine('beach'),'Help the babies',rescue);
+    else rescue();
     return;
   }
   if (p.y>949) return goTo('strand');
@@ -58,6 +64,8 @@ function updateShore(){
   S.byReef=i;
   if (i<0 || h.free.includes(i)) return;
   if (h.free.length===h.found.length) return speak(turtleLine('back'));
+  if (!h.free.length && !Object.keys(h.routes).length)
+    return offer(turtleLine('offer'),'Guide them',()=>openReef(i));
   openReef(i);
 }
 function drawShore(t){

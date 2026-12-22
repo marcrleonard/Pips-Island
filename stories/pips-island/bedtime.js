@@ -23,7 +23,7 @@ function artReadyForBook(){
 }
 function drawBedHop(){
   const u=Math.min(1,(S.t-S.climbing)/.48), p=S.player;
-  paintStorySprite('pip-walk-a',p.x+(109-p.x)*u,p.y+(156-p.y)*u-38*Math.sin(u*Math.PI),-1);
+  roomCharacter('pip-walk-a',p.x+(109-p.x)*u,p.y+(156-p.y)*u,-1,1,38*Math.sin(u*Math.PI));
 }
 function showBookPage(page){
   bookPage=page;

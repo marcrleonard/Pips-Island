@@ -55,6 +55,7 @@ function update(dt){
     if (!last || d2(last.x,last.y,P.x,P.y) > 3) { S.trail.push({x:P.x,y:P.y,f:P.face}); if (S.trail.length>220) S.trail.shift(); }
   }
 
+  if (joinedLand(S.scene)) followWestTrail();
   if (!S.dialog && !S.ending && !S.trans && !S.show) {
     for (const n of S.npcs) {
       if (n.scene !== S.scene) continue;
@@ -66,7 +67,8 @@ function update(dt){
       const repeat=n.id==='nana' && S.day===3 && !mailFor('nana') &&
         (S.quests.eels.state==='done' || S.quests.eels.breakfast || S.quests.eels.lastCatch===S.quests.eels.have);
       const ladder=visits.treehouse;
-      if (n.id==='owl' && P.goal && d2(P.goal.x,P.goal.y,ladder.x,ladder.y)<25) continue;
+      if (n.id==='owl' && P.goal && (d2(P.goal.x,P.goal.y,ladder.x,ladder.y)<25 ||
+          d2(P.goal.x,P.goal.y,mailStop.x,mailStop.y)<16)) continue;
       const passing=(inMill(S.scene) && n.id==='wool') || S.day===6 && !westMarker(n) && !mailFor(n.id) && !['wool','gannet','pony','hog'].includes(n.id);
       const auto = n.tapped || (!passing && !repeat && !smallScene(S.scene) && !(n.id==='mouse' && S.quests.song.state==='active'));
       if (d < 78 && !n.near && auto) { n.near = true; n.tapped = false; talk(n); if (pendingDialogue === S) return; break; }
@@ -116,7 +118,7 @@ function update(dt){
   }
 
   if (S.scene==='island' || S.scene==='cave' || S.scene==='cove' || S.scene==='isle' || S.scene==='highland') checkVisitDoor();
-  if (S.day===6 && (S.scene==='island' || S.scene==='meadow')) updateWest(dt);
+  if (S.day===6 && S.scene==='meadow') updateWest(dt);
   if (isWest(S.scene)) updateWest(dt);
   else if (visits[S.scene]) updateVisit(); else if (S.scene==='kitchen') updateKitchen(); else if (S.scene==='cave') updateCave(dt); else if (S.scene==='cove') { updateCove(dt); updateCoveDive(); } else if (S.scene==='isle') updateIsle(dt); else if (S.scene==='highland') updateHighland(dt); else if (S.scene==='deep') updateDeep(dt); else { updateDoor(); updateNorthPath(); updateCottageDoor(); }
   updateTrans(dt);
@@ -128,7 +130,7 @@ function update(dt){
   }
 
   // footprints on sand
-  if (S.scene==='island' && P.moving && P.y>408 && onSand(P.x,P.y)) {
+  if (S.scene==='island' && P.moving && P.y>408 && (headland(P.x,P.y) ? P.y>westShore(P.x)-26 : onSand(P.x,P.y))) {
     const lp = S.lastPrint;
     if (!lp || d2(lp.x,lp.y,P.x,P.y) > 18) {
       const side = (S.prints.length % 2) ? 1 : -1;
@@ -141,11 +143,13 @@ function update(dt){
   S.prints.forEach(p => p.t += dt);
   S.prints = S.prints.filter(p => p.t < 9);
   for (const g of S.gulls) { g.x += g.v*dt; g.p += dt; if (g.x > W+200) { g.x = -200; g.y = 200 + Math.random()*1400; } }
-  for (const c of S.clouds) { c.x += 14*dt; if (c.x > W+400) c.x = -400; }
+
   for (const b of S.butterflies) { b.p += dt; b.x += Math.cos(b.p*0.4)*26*dt; b.y += Math.sin(b.p*0.53)*20*dt; }
   S.pops = S.pops.filter(p => (p.t += dt) < 1.8);
 
-  const [SW, SH] = sceneDims(S.scene);
+  const joined=joinedLand(S.scene);
+  const [SW, SH] = joined?[islandOrigin+W,H]:sceneDims(S.scene);
+  const left=joined?-landOffset(S.scene):0;
   const showing = !!S.show && S.show.t < 5.0;
   const fitZ = Math.min(innerWidth/(CW*0.95), (innerHeight-90)/(CH*0.95));
   // the climb is framed tighter so there's less in the frame and it feels like a path, not a map
@@ -154,7 +158,8 @@ function update(dt){
   const landscape=isWest(S.scene) || atShore(S.scene) || S.scene==='moonwake' || S.scene==='island' || S.scene==='highland' || S.scene==='meadow';
   const zoom=showing ? Math.min(cam.baseZ,fitZ) : cam.baseZ;
   // The western panoramas have one source pixel per world unit.
-  const base=isWest(S.scene) && !room ? Math.min(zoom,1) : zoom*sceneZoom;
+  const westWeight=joined?Math.max(0,Math.min(1,(islandOrigin+330-(P.x-left))/920)):0;
+  const base=joined ? zoom+(Math.min(zoom,1)-zoom)*westWeight : isWest(S.scene) && !room ? Math.min(zoom,1) : zoom*sceneZoom;
   // Fit the painted canvas even on wide tablets. Rooms follow Pip vertically.
   const zT=cam.zT=S.picnic ? Math.min(innerWidth/415,innerHeight/395,2.7) : S.scene==='bluff' ? Math.max(innerWidth/SW,innerHeight/SH) : wideHall(S.scene) ? Math.max(innerWidth/600,innerHeight/SH) : room || landscape ? Math.max(room?0:base,innerWidth/SW,innerHeight/SH) : base;
   if (cam.snap || Math.abs(cam.z-zT)<.001) cam.z=zT;
@@ -164,7 +169,7 @@ function update(dt){
   const botPad = S.dialog ? dlg.offsetHeight + 28 : 0;
   const freeH = Math.max(120, innerHeight - topPad - botPad);
   const screenY = S.dialog ? topPad + freeH*0.62 : innerHeight*0.55;
-  let tx = Math.max(0, Math.min(SW - cam.vw, P.x - cam.vw/2));
+  let tx = Math.max(left, Math.min(left+SW - cam.vw, P.x - cam.vw/2));
   const topLimit = landscape ? 0 : -topPad/cam.z;
   let ty = Math.max(topLimit, Math.min(SH - cam.vh + botPad/cam.z, P.y - screenY/cam.z));
   if (cam.vw > SW) tx = (SW-cam.vw)/2;
@@ -177,14 +182,16 @@ function update(dt){
   }
   if (room){
     const bottom=Math.max(0,SH-cam.vh);
-    // Start high enough to see the windows. Reveal the exit as Pip approaches it.
-    if (inMill(S.scene)) {
-      if (S.dialog) {
-        const clover=S.npcs.find(n=>n.id==='wool');
-        tx=Math.max(0,Math.min(SW-cam.vw,(P.x+clover.x-cam.vw)/2));
-        ty=Math.max(0,Math.max(P.y,clover.y)-screenY/cam.z);
-      } else ty=Math.min(bottom,Math.max(0,P.y+52-cam.vh));
+    // The choice row can cover a character near the mat. Let just the area
+    // behind the card extend below the painting while the conversation lasts.
+    if (S.dialog){
+      const friend=S.npcs.find(n=>n.scene===S.scene && n.id===S.dialog.lines[S.dialog.i].speaker);
+      const feet=Math.max(P.y+6,friend?.y||0);
+      ty=Math.max(0,Math.min(bottom,ty),feet-(innerHeight-botPad)/cam.z);
+      if (friend && Math.abs(P.x-friend.x)+100<cam.vw) tx=(P.x+friend.x-cam.vw)/2;
     }
+    // Start high enough to see the windows. Reveal the exit as Pip approaches it.
+    else if (inMill(S.scene)) ty=Math.min(bottom,Math.max(0,P.y+52-cam.vh));
     else if (wideHall(S.scene)){
       ty=Math.min(bottom,Math.max(0,P.y+45-cam.vh,bottom*(P.y-212)/73));
     }
@@ -192,7 +199,12 @@ function update(dt){
       // Frame the shelf and shed on entry, then follow Pip down to the mat.
       ty=Math.max(0,Math.min(bottom,Math.max(P.y+48-cam.vh,bottom*(P.y-284)/95)));
     }
-    else if (!S.dialog) ty=bottom*Math.max(0,Math.min(1,(P.y-260)/123));
+    else ty=bottom*Math.max(0,Math.min(1,(P.y-260)/123));
+  }
+  if (joined && !S.dialog){
+    // The southern path in the Downs still leads offscreen to Sunset Bluff.
+    const edge=1024+(H-1024)*Math.max(0,Math.min(1,(P.x-left-1160)/810));
+    ty=Math.min(ty,Math.max(0,edge-cam.vh));
   }
   if (showing) { tx = CW/2 - cam.vw/2; ty = CH/2 + 30 - cam.vh/2; }
   if(S.picnic){
@@ -204,8 +216,8 @@ function update(dt){
   if (cam.snap) { cam.x = tx; cam.y = ty; cam.snap = false; }
   else { const k = Math.min(1, dt*(S.picnic?.drift?2.2:7)); cam.x += (tx-cam.x)*k; cam.y += (ty-cam.y)*k; }
   if (room || landscape){
-    cam.x=Math.max(0,Math.min(SW-cam.vw,cam.x));
-    cam.y=Math.max(0,Math.min(SH-cam.vh,cam.y));
+    cam.x=Math.max(left,Math.min(left+SW-cam.vw,cam.x));
+    cam.y=Math.max(0,Math.min(SH-cam.vh+(room?botPad/cam.z:0),cam.y));
   }
 }
 
