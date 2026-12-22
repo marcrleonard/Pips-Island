@@ -14,7 +14,16 @@ For two outdoor maps on the same island, follow the North Path example. Carry gr
 
 ![Continuous Day 6 view across the inlet and the mill road](screenshots/heather-crossing.jpg)
 
-Heather Downs and the main island scroll together on Day 6. The headland painting joins two detailed landscapes. Keep the same camera, active walk, minimap and audio fade across the bend. Test a single tap across the join in each direction and reload a save halfway along the trail.
+Heather Downs and the main island scroll together on Day 6. Four overlapping headland tiles join two detailed landscapes. Keep at least one source pixel per world unit on both axes. Aim for 1.35 or higher on walking paths at normal desktop zoom. Check the loaded assets against their world bounds in the art manifest. These ratios refer to world units, so high-DPI devices may still upscale the paintings.
+
+| Tile | Source pixels | World size | Pixels per unit |
+| --- | ---: | ---: | ---: |
+| Inlet | 1825 × 862 | 1060 × 500 | 1.72 |
+| Trail bend | 1472 × 1069 | 1060 × 770 | 1.39 |
+| Sea cliffs | 1418 × 1109 | 1060 × 830 | 1.34 |
+| Wheat fields | 1472 × 1068 | 1240 × 900 | 1.19 |
+
+Check the overlapping grass below the cottage and the last outcrop against the island water at gameplay zoom. The masks in `featherLand` follow those features. Keep the same camera, active walk, minimap and audio fade across the bend. Test a single tap across the join in each direction and reload a save halfway along the trail.
 
 ### Check a crossing in the game
 

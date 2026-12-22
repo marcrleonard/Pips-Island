@@ -25,7 +25,7 @@ function drawMainland(t){
   ctx.save();ctx.translate(islandOrigin,0);cam.x-=islandOrigin;
   drawStoryGround('island',W,H,drawGroundStatic);
   ctx.restore();cam.x+=islandOrigin;
-  if (cam.x<2200 && storyTerrain.headland?.can) ctx.drawImage(storyTerrain.headland.can,0,0,2200,H);
+  paintHeadland(ctx,cam);
   if (cam.x<1536 && storyTerrain.downs?.can) blitGround(storyTerrain.downs,1536,1024);
   if (cam.x<1540 || S.scene==='downs') drawWest(t,'downs');
   if (cam.x+cam.vw>islandOrigin || S.scene==='island'){

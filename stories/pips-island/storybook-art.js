@@ -104,8 +104,19 @@ function trailStrip(bmp, south, name){
   bmp.close?.();
   return c;
 }
+// Back to front. The original Downs covers the top left of this mosaic.
+const headlandTiles=['west-inlet','west-cliffs','west-bend','west-fields'];
+function paintHeadland(g,view){
+  for (const id of headlandTiles){
+    const tile=storyTerrain[id];
+    if (!tile?.can) continue;
+    const [x,y,w,h]=tile.bounds;
+    if (view && (view.x>=x+w || view.x+view.vw<=x || view.y>=y+h || view.y+view.vh<=y)) continue;
+    g.drawImage(tile.can,x,y,w,h);
+  }
+}
 function terrainForScene(scene){
-  if (joinedLand(scene)) return ['island',...trailEnds.island,'headland','downs'];
+  if (joinedLand(scene)) return ['island',...trailEnds.island,...headlandTiles,'downs'];
   if (scene==='lighthouse') return ['lighthouse','beacon-lit'];
   if (trailEnds[scene]) return [scene,...trailEnds[scene]];
   if (scene === 'cave') return [caveGround()];
@@ -230,27 +241,66 @@ function westTerrain(bmp){
   g.putImageData(pixels,0,0);bmp.close?.();
   return c;
 }
-// Feather the seams once at decode time. Preserve the original detailed
-// mill, cottage and fields. The wider painting supplies the bend and cliffs.
-function featherLand(bmp,name){
-  const c=name==='downs'?westTerrain(bmp):document.createElement('canvas');
-  if (name==='headland'){ c.width=bmp.width; c.height=bmp.height; }
+// Bake overlap masks at the paintings' native resolution. Gradient stops
+// are in world coordinates, so both the camera and the map use the same seams.
+function featherLand(bmp,name,bounds){
+  const c=bounds?document.createElement('canvas'):westTerrain(bmp);
+  if (bounds){ c.width=bmp.width; c.height=bmp.height; }
   const g=c.getContext('2d');
-  if (name==='headland'){ g.drawImage(bmp,0,0); bmp.close?.(); }
+  if (bounds){ g.drawImage(bmp,0,0); bmp.close?.(); }
+  const [left,top,w,h]=bounds||[0,0,c.width,c.height];
   g.save();
+  g.scale(c.width/w,c.height/h);
+  g.translate(-left,-top);
   g.globalCompositeOperation='destination-in';
   function fade(x,y,u,v){
     const grad=g.createLinearGradient(x,y,u,v);
     grad.addColorStop(0,'black');grad.addColorStop(1,'transparent');
-    g.fillStyle=grad;g.fillRect(0,0,c.width,c.height);
+    g.fillStyle=grad;g.fillRect(left,top,w,h);
   }
-  if (name==='headland') fade(c.width*islandOrigin/2200,0,c.width*.96,0);
-  else {
+  if (name==='downs'){
     fade(0,939,0,1024);
     fade(1485,0,1536,0);
     // The old eastern path turns south below the cottage.
-    g.beginPath();g.rect(0,638,c.width,c.height);g.clip();
-    fade(1130,0,1315,0);
+    // Ease the corner around the garden wall in both directions.
+    const corner=g.createLinearGradient(1130,0,1315,0);
+    corner.addColorStop(0,'transparent');corner.addColorStop(1,'black');
+    g.globalCompositeOperation='destination-out';
+    g.fillStyle=corner;
+    for (let y=611;y<690;y++){
+      g.globalAlpha=(y-611)/79;
+      g.fillRect(1130,y,w-1130,1);
+    }
+    g.globalAlpha=1;
+    g.fillRect(1130,690,w-1130,h-690);
+  } else if (name==='west-fields'){
+    fade(1120,0,1220,0);
+    fade(0,938,0,900);
+  } else if (name==='west-cliffs'){
+    // Follow the last outcrop into the sea. A broad straight fade here
+    // would let the island water show through the face of the cliff.
+    const coast=[[970,2050,110],[1050,2050,110],[1060,2080,75],
+      [1118,2125,30],[1124,2125,16],[1130,2132,16],[1141,2131,16],
+      [1146,2147,10],[1178,2158,2],[1191,2114,12],[1200,2098,16],
+      [1212,2060,40],[1280,2040,105],[1800,2040,105]];
+    g.setTransform(1,0,0,1,0,0);
+    g.globalCompositeOperation='destination-out';
+    let i=1;
+    for (let row=0;row<c.height;row++){
+      const y=top+row*h/c.height;
+      while(y>coast[i][0])i++;
+      const [ay,ax,aw]=coast[i-1],[by,bx,bw]=coast[i], t=(y-ay)/(by-ay);
+      const end=(ax+(bx-ax)*t-left)*c.width/w;
+      const grad=g.createLinearGradient(end-(aw+(bw-aw)*t)*c.width/w,0,end,0);
+      grad.addColorStop(0,'transparent');grad.addColorStop(1,'black');
+      g.fillStyle=grad;g.fillRect(0,row,c.width,1);
+    }
+  } else {
+    fade(islandOrigin,0,2112,0);
+    if (name==='west-bend'){
+      fade(0,455,0,395);
+      fade(0,1010,0,1080);
+    }
   }
   g.restore();
   return c;
@@ -261,7 +311,10 @@ function loadStoryGround(name){
   const layer = storyTerrain[name] = { can: null, k: asset.scale, edge: asset.edge };
   layer.ready = residentImage(asset.src, bmp => {
     if (storyTerrain[name] !== layer) return bmp.close?.();   // the scene was left before it finished
-    if (name==='headland' || name==='downs') layer.can=featherLand(bmp,name);
+    if (asset.bounds || name==='downs'){
+      layer.bounds=asset.bounds;
+      layer.can=featherLand(bmp,name,asset.bounds);
+    }
     else if (asset.scale) layer.can=isWest(name) && !inMill(name) ? westTerrain(bmp) : bmp;
     else {
       if (name==='island-west') layer.bounds=[0,300,720,860];

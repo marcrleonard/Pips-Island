@@ -70,7 +70,7 @@ function mapGround(layers, SW, SH, k){
   const x = can.getContext('2d'); x.imageSmoothingQuality = 'high';
   if (joinedLand(S.scene)){
     x.scale(k,k);
-    const {island,headland,downs}=storyTerrain;
+    const {island,downs}=storyTerrain;
     if (island?.can) x.drawImage(island.can,islandOrigin,0,W,H);
     for (const id of trailEnds.island){
       const L=storyTerrain[id];
@@ -78,7 +78,7 @@ function mapGround(layers, SW, SH, k){
       const [a,b,w,h]=L.bounds || [0,0,W,W*L.can.height/L.can.width];
       x.drawImage(L.can,islandOrigin+a,b,w,h);
     }
-    if (headland?.can) x.drawImage(headland.can,0,0,2200,H);
+    paintHeadland(x);
     if (downs?.can) x.drawImage(downs.can,0,0,1536,1024);
   } else for (const L of layers){
     if (L.bounds){ x.drawImage(L.can,...L.bounds.map(n=>n*k));continue; }

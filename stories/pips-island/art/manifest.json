@@ -3269,9 +3269,21 @@
       "scale": 4,
       "edge": "#624b33"
     },
-    "headland": {
-      "file": "west-headland.webp",
-      "scale": 1
+    "west-inlet": {
+      "file": "west-inlet.webp",
+      "bounds": [1100, 0, 1060, 500]
+    },
+    "west-bend": {
+      "file": "west-bend.webp",
+      "bounds": [1100, 340, 1060, 770]
+    },
+    "west-cliffs": {
+      "file": "west-cliffs.webp",
+      "bounds": [1100, 970, 1060, 830]
+    },
+    "west-fields": {
+      "file": "west-fields.webp",
+      "bounds": [0, 900, 1240, 900]
     },
     "downs": {
       "file": "west-downs.webp",
