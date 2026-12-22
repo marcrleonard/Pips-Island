@@ -25,6 +25,16 @@ Heather Downs and the main island scroll together on Day 6. Four overlapping hea
 
 Check the overlapping grass below the cottage and the last outcrop against the island water at gameplay zoom. The masks in `featherLand` follow those features. Keep the same camera, active walk, minimap and audio fade across the bend. Test a single tap across the join in each direction and reload a save halfway along the trail.
 
+### Starbell Hollow and the mountain approaches
+
+![The spring and path in Starbell Hollow](screenshots/starbell-spring.jpg)
+
+The 2400 × 1800 meadow uses a 3840 × 2880 painting. Its nine pieces were aligned to the original 1448 × 1086 layout, with 80 layout pixels of horizontal overlap and 60 of vertical overlap. The southern trail is part of that mosaic. Adding the former low-resolution overlay back would soften the entrance. Keep the spring, bells, exits and trees in their original layout coordinates.
+
+Each Highland approach combines three overlapping paintings into one WebP before shipping. The 2760 × 1002 northern strip and 2760 × 710 southern strip span 1700 world units, enough for the 1.62× desktop camera. The original mountain between them stays in place. Check both ends with the mist lifted.
+
+The island’s North Path uses a single 1656 × 849 detail painting. It covers only the visible middle of the old strip, from x=340 to 964 of the original 1447 × 320 layout. Keep its bounds and feathering in world coordinates so the path lines up with the sign, walking gap and minimap. Leave the neighbouring beaches alone.
+
 ### Check a crossing in the game
 
 1. On the first morning, walk up to the obstacle. Check that the destination is suggested and the reason to wait is clear.

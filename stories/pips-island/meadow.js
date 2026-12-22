@@ -1,5 +1,5 @@
-// Starbell Hollow. Trace the plateau, spring and landmarks in the painting's
-// native coordinates, then scale once to the main island's walking distances.
+// The 3840 × 2880 mosaic preserves the original 1448 × 1086 layout.
+// The plateau, spring and landmarks below use those original coordinates.
 const MEADOW_SCALE = W/1448;
 const meadowPoint = ([x,y])=>[x*MEADOW_SCALE,y*MEADOW_SCALE];
 const meadowEdge = smoothPts([

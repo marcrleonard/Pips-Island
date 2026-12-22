@@ -3209,7 +3209,7 @@
     },
     "meadow": {
       "file": "meadow-terrain.webp",
-      "scale": 0.6033333333333334,
+      "scale": 1.6,
       "edge": "#99a742"
     },
     "island-north": {
@@ -3220,9 +3220,6 @@
     },
     "highland-south": {
       "file": "highland-south.webp"
-    },
-    "meadow-south": {
-      "file": "meadow-south.webp"
     },
     "home": {
       "file": "home-terrain.webp",

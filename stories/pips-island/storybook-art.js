@@ -69,9 +69,11 @@ const caveGround = () => ['cave', 'cave-digging', 'cave-open'][digStage()];
 // strip once on decode, then share it between the camera and the little map.
 const trailEnds = {
   island: ['island-north','island-west'],
-  highland: ['highland-north','highland-south'],
-  meadow: ['meadow-south']
+  highland: ['highland-north','highland-south']
 };
+// North Path uses only the visible centre of the former full-width strip.
+// Its crop in the 1447 × 320 layout is x=340..964. Keep the mask in world space.
+const northStripBounds=[340*W/1447,0,624*W/1447,320*W/1447];
 function trailStrip(bmp, south, name){
   const c=document.createElement('canvas');
   c.width=bmp.width; c.height=bmp.height;
@@ -92,10 +94,11 @@ function trailStrip(bmp, south, name){
   if (south) { g.translate(0,c.height); g.scale(1,-1); }
   // Keep the detailed central trail as far toward the edge as possible.
   for (let i=0; i<c.width; i++){
-    const d=Math.min(1,Math.abs(i/c.width-.5)*2.4);
+    const x=name==='island-north'?northStripBounds[0]+i*northStripBounds[2]/c.width:i*W/c.width;
+    const d=Math.min(1,Math.abs(x/W-.5)*2.4);
     const end=c.height*(name==='highland-north' ? 1-.35*d*d : .56+.44*d*d);
     // Preserve the original shore outside the pass.
-    if (name==='island-north') g.globalAlpha=Math.max(0,Math.min(1,(510-Math.abs(i*W/c.width-NORTH_PATH.x))/200));
+    if (name==='island-north') g.globalAlpha=Math.max(0,Math.min(1,(510-Math.abs(x-NORTH_PATH.x))/200));
     const fade=g.createLinearGradient(0,end-c.height*.20,0,end);
     fade.addColorStop(0,'black'); fade.addColorStop(1,'transparent');
     g.fillStyle=fade; g.fillRect(i,0,1,c.height);
@@ -317,6 +320,7 @@ function loadStoryGround(name){
     }
     else if (asset.scale) layer.can=isWest(name) && !inMill(name) ? westTerrain(bmp) : bmp;
     else {
+      if (name==='island-north') layer.bounds=northStripBounds;
       if (name==='island-west') layer.bounds=[0,300,720,860];
       layer.south=name.endsWith('-south');
       layer.can=trailStrip(bmp,layer.south,name);
@@ -353,7 +357,9 @@ function drawStoryGround(name, w, h, paint, options){
       const strip=loadStoryGround(id);
       if (!strip.can) continue;
       if (strip.bounds){
-        if (cam.x<strip.bounds[2]) ctx.drawImage(strip.can,...strip.bounds);
+        const [x,y,sw,sh]=strip.bounds;
+        if (cam.x<x+sw && cam.x+cam.vw>x && cam.y<y+sh && cam.y+cam.vh>y)
+          ctx.drawImage(strip.can,x,y,sw,sh);
         continue;
       }
       const height=w*strip.can.height/strip.can.width, y=strip.south?h-height:0;
