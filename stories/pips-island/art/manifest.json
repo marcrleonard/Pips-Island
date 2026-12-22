@@ -3189,22 +3189,22 @@
     },
     "kitchen": {
       "file": "kitchen-terrain.webp",
-      "scale": 2.4133333333333336,
+      "scale": 4,
       "edge": "#382419"
     },
     "lighthouse": {
       "file": "beacon-dusk.webp",
-      "scale": 2.4133333333333336,
+      "scale": 4,
       "edge": "#1a2244"
     },
     "nursery": {
       "file": "nursery-terrain.webp",
-      "scale": 2.4133333333333336,
+      "scale": 4,
       "edge": "#382419"
     },
     "hollow": {
       "file": "hollow-terrain.webp",
-      "scale": 2.4133333333333336,
+      "scale": 4,
       "edge": "#382419"
     },
     "meadow": {
@@ -3223,17 +3223,17 @@
     },
     "home": {
       "file": "home-terrain.webp",
-      "scale": 2.4133333333333336,
+      "scale": 4,
       "edge": "#856039"
     },
     "garden": {
       "file": "garden-terrain.webp",
-      "scale": 2.4133333333333336,
+      "scale": 4,
       "edge": "#856039"
     },
     "beacon-lit": {
       "file": "beacon-lit.webp",
-      "scale": 2.4133333333333336,
+      "scale": 4,
       "edge": "#1a2244"
     },
     "moonwake": {
