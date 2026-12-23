@@ -624,6 +624,17 @@
     }
    ]
   },
+  "pip.home.6": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.home.fossil",
+     "text": "Digby gave me this little fossil. I can follow the spiral with my paw, all the way to the middle!",
+     "item": {"k": "fossil"},
+     "direction": "[fondly, with quiet wonder]"
+    }
+   ]
+  },
   "pip.garden.shed": {
    "speaker": "pip",
    "lines": [
@@ -5435,8 +5446,18 @@
    "lines": [
     {
      "id": "mole.shop.intro",
-     "text": "I found three old shapes in the rocks! Pick one on the left and brush away the dirt.",
+     "text": "I found three old shapes in the rocks! Pick a fossil on the left. Each one needs a different kind of help.",
      "direction": "[gently, with the excitement of sharing a discovery]"
+    }
+   ]
+  },
+  "mole.shop.rub": {
+   "speaker": "mole",
+   "lines": [
+    {
+     "id": "mole.shop.rub",
+     "text": "There’s a fern under this paper. Rub your charcoal along the stem and out to the tips of the leaves.",
+     "direction": "[gently guiding a child, with wonder]"
     }
    ]
   },
@@ -5455,7 +5476,7 @@
    "lines": [
     {
      "id": "mole.shop.bench",
-     "text": "Bring your find to my workbench in the middle.",
+     "text": "Oh, the spiral shell is in pieces! Bring them to my workbench in the middle.",
      "direction": "[gently, with the excitement of sharing a discovery]"
     }
    ]
@@ -5485,7 +5506,7 @@
    "lines": [
     {
      "id": "mole.shop.shelf",
-     "text": "It fits! Let’s put it on the long shelf on the right.",
+     "text": "Look at that! It’s ready for the long shelf on the right.",
      "direction": "[gently, with the excitement of sharing a discovery]"
     }
    ]
@@ -5507,6 +5528,12 @@
      "id": "mole.shop.full",
      "text": "A whole little museum! A sea once covered this very spot.",
      "direction": "[gently, with the excitement of sharing a discovery]"
+    },
+    {
+     "id": "mole.shop.fossil",
+     "text": "I saved this tiny spiral for you, Pip. Now you can have a little museum on your shelf at home, too!",
+     "item": {"k": "fossil"},
+     "direction": "[warmly, sharing a small treasured gift with a friend]"
     }
    ]
   },
@@ -7062,7 +7089,7 @@
    "lines": [
     {
      "id": "mole.shop.plan",
-     "text": "Brush a rock clean, then turn the pieces on my workbench until the picture fits.",
+     "text": "Let’s get each fossil ready, then carry it to the long shelf on the right.",
      "direction": "[gently explaining, unhurried and encouraging]"
     }
    ]

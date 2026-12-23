@@ -37,7 +37,7 @@ function residentImage(src, ready){
 const sceneAtlases = {
   downs:['westprops','postprops'], vale:['westprops','millkit'], gannet:['westprops','fossils'],
   bluff:['westprops','island-friends','echo-art'], mill:['westprops','millkit'], loft:['millkit'],
-  home: ['beacon-brass','bedtime','star-pages','star-items','stairs','quest-items','visits','detail-props','garden-props','island-friends'],
+  home: ['fossils','beacon-brass','bedtime','star-pages','star-items','stairs','quest-items','visits','detail-props','garden-props','island-friends'],
   garden: ['star-items','garden-props'],
   nursery: ['puff-hunt','puff-tub','puff-nest','puff-tucked','puff-bath-items','travel-friends','coast-extras','quest-items','visits'],
   lighthouse: ['beacon-ledger','beacon-gears','beacon-brass','beacon-horizon'],
@@ -47,7 +47,7 @@ const sceneAtlases = {
   kitchen: ['island-friends','kitchen-props','baking','bowl','pantry','filling'],
   treehouse: ['westprops','postprops','postdesk','island-friends','travel-friends','quest-items'],
   island: ['postprops','star-items','pip-cottage','island-props', 'island-friends', 'island-extras', 'detail-props', 'sun-oak','oak-steps'],
-  workshop: ['island-friends','fossils','pass-effects'],
+  workshop: ['island-friends','dig-alcove','fossils','pass-effects'],
   cave: ['mine-inset','fossils','island-friends', 'quest-items', 'cave-deep-extras', 'round3-props', 'regional-props', 'detail-props'],
   strand: ['shorecritters','quest-items'],
   lagoon: ['shorecritters','quest-items'],

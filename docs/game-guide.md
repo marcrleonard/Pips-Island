@@ -124,6 +124,7 @@ Enter the cottage in the southwest. Tap a keepsake on the shelf to hear about it
 | Bouquet | Grow the three ordinary flower beds | Return inside and inspect the flowers |
 | Pearl | Collect Grandpa Crab’s three pearls in the Deep | Look for it on a later morning |
 | Little star | Finish the book and find the fallen star outside | Its message changes when the star blooms |
+| Tiny spiral fossil | Display all three fossils in Digby’s workshop | Tap it to hear Pip remember Digby’s gift |
 
 ### A bedtime story that leaves the page
 
@@ -219,7 +220,7 @@ Number the five crystals from the top of the arc around its right side to the bo
 
 ![The fossil bench](screenshots/digby-workshop.jpg)
 
-Pick a rock on the left, clear its dusty patches, then walk to the central workbench. Rotate the fragments until the image fits. Carry it to the display case on the right. Inspect a displayed fossil for Digby’s explanation. The three finds are a spiral shell, a fern impression and a fish skeleton.
+Choose any of the three rocks on the left. Sweep the dust off the fish, turn the spiral shell fragments at the middle workbench, or rub charcoal over the fern to make a print. When the find is ready, choose “To the shelf” to have Pip carry it across the room, or close the view and walk up to the long shelf on the right. Pip places the find automatically. Inspect a displayed fossil for Digby’s explanation. The three finds are a spiral shell, a fern impression and a fish skeleton.
 
 The first rock has five dusty places and a four-piece picture. The second has seven dusty places and more pieces turned the wrong way. The last has nine dusty places and a nine-piece picture. Difficulty follows the number already displayed. The game remembers the rock, the remaining dust and the rotations. Displaying the spiral early gives Pip something to recognise on Day 6.
 

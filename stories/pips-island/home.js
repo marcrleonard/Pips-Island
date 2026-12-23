@@ -1,11 +1,12 @@
 // Pip's house. The shelf follows the story, while the garden survives mornings.
 const beds=[[155,251],[302,197],[444,267]];
 const flowersAtHome=['sunflower','hollyhock','bluebells'];
-const shelfX=[233,272,311,350,389,428];
+const shelfX=[231,264,297,330,363,396,429];
 function treasures(){
   const q=S.quests, h=S.home;
   return [S.day>1 || q.glow.have===4, S.day>2 || q.pools?.seen===4,
-    S.day>3 || !!S.fed, h.beds.every(n=>n===2), h.pearl || q.pearls?.have===3, ['found','planted','grown'].includes(h.star)];
+    S.day>3 || !!S.fed, h.beds.every(n=>n===2), h.pearl || q.pearls?.have===3, ['found','planted','grown'].includes(h.star),
+    h.dig?.display.length===3];
 }
 function gardenStep(){
   const h=S.home;
@@ -14,7 +15,7 @@ function gardenStep(){
 function homeHud(){
   if (S.scene==='home'){
     const count=treasures().filter(Boolean).length;
-    return [['shell','Keepsakes',count+'/6',count===6?'done':'active']];
+    return [['shell','Keepsakes',count+'/'+shelfX.length,count===shelfX.length?'done':'active']];
   }
   const h=S.home;
   if (h.wild && h.wild!=='grown'){
@@ -169,7 +170,7 @@ function drawHome(t,ents){
     }
     paintStorySprite('star-book',119,135);
     sparkle(127,114,t);
-    const items=['glowcap','spiral-shell','chick-asleep','hollyhock','loose-pearl','star-seed'];
+    const items=['glowcap','spiral-shell','chick-asleep','hollyhock','loose-pearl','star-seed','ammonite'];
     treasures().forEach((owned,i)=>{
       if (!owned) return;
       const x=shelfX[i];
@@ -183,7 +184,7 @@ function drawHome(t,ents){
         paintStorySprite('sunflower',x-7,140,1,.40);
         paintStorySprite('bluebells',x+6,140,1,.39);
       }
-      paintStorySprite(items[i],x,139,1,[.86,.95,.67,.35,1.48][i]);
+      paintStorySprite(items[i],x,139,1,[.86,.95,.67,.35,1.48,.74,.49][i]);
       sparkle(x+12,116,t+i);
     });
     return;

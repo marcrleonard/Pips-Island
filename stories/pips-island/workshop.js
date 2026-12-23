@@ -1,8 +1,8 @@
 // The fossil case, the rock in Pip's paws and every turn survive a new morning.
 const finds=[
-  {art:'ammonite',name:'Spiral shell',line:'shell',x:65,y:119},
-  {art:'frond',name:'Fern print',line:'leaf',x:98,y:92},
-  {art:'fish-stone',name:'Fish skeleton',line:'fish',x:132,y:127},
+  {art:'ammonite',name:'Spiral shell',line:'shell',x:58,y:128,pieces:[1,3,2,1]},
+  {art:'frond',name:'Fern print',line:'leaf',x:97,y:125,rubbing:true},
+  {art:'fish-stone',name:'Fish skeleton',line:'fish',x:136,y:127},
 ];
 const caseX=i=>576+i*70;
 function inviteDig(next){
@@ -14,10 +14,13 @@ function inviteDig(next){
 function digStep(){
   const d=S.home.dig;
   if (!d?.held) return d?.display.length===3?'full':'intro';
-  return d.held.dust.length?'brush':d.held.turns.some(Boolean)?'bench':'shelf';
+  if (d.held.rubbing) return 'rub';
+  if (d.held.dust.length) return 'brush';
+  // Old saves also assigned rotations to intact finds. Only fractured finds need the bench.
+  return finds[d.held.i].pieces && d.held.turns.some(Boolean)?'bench':'shelf';
 }
 function workshopHud(){
-  const label={intro:'Find a fossil',brush:'Brush the rock',bench:'Workbench',shelf:'Display shelf',full:'Fossils'};
+  const label={intro:'Find a fossil',brush:'Brush the rock',rub:'Fern rubbing',bench:'Workbench',shelf:'Display shelf',full:'Fossils'};
   const step=digStep();
   return [['fossil',label[step],(S.home.dig?.display.length||0)+'/3',step==='full'?'done':'active']];
 }
@@ -34,7 +37,7 @@ function workshopGoal(x,y){
   S.digTarget=null;
   if (y>222) return [x,y];
   let spot;
-  if (x<171) spot=nearestRock(x,y);
+  if (x<171 && digStep()!=='full') spot=nearestRock(x,y);
   else if (x>532){
     const i=Math.max(0,Math.min(2,Math.round((x-576)/70)));
     spot={kind:'case',i,x:caseX(i),y:197};
@@ -45,25 +48,33 @@ function workshopGoal(x,y){
 }
 function startRock(d,i){
   const level=d.display.length;
-  const turns=level===0?[1,0,3,0]:level===1?[2,3,1,2]:[1,0,2,3,2,0,3,1,2];
-  d.held={i,dust:Array.from({length:5+level*2},(_,i)=>i),turns};
+  const f=finds[i];
+  d.held={i,dust:[],turns:f.pieces?.slice() || []};
+  if (f.rubbing) d.held.rubbing=Array(dustSide**2).fill(0);
+  else if (!f.pieces) d.held.dust=Array.from({length:5+level*2},(_,i)=>i);
   renderQuests();
+  if (f.pieces) return speak('mole.shop.bench');
   return openFossil();
 }
 function updateWorkshop(){
   const p=S.player, d=S.home.dig, step=digStep();
+  if (p.moving && !p.goal) S.digTarget=null; // Keyboard movement cancels a tapped station.
   let spot=S.digTarget;
   if (spot && d2(p.x,p.y,spot.x,spot.y)>20) spot=null;
   // Walking up to the sparkling rocks and stopping starts the dig too. After closing it,
   // Pip steps away before it opens by itself again.
   const byRocks=p.x<171 && p.y<216;
   if (!byRocks) S.atRocks=false;
-  else if (!spot && !S.atRocks && !p.target && !p.moving && (step==='intro' || step==='brush')) spot=nearestRock(p.x,p.y);
+  else if (!spot && !S.atRocks && !p.target && !p.moving && (step==='intro' || step==='brush' || step==='rub')) spot=nearestRock(p.x,p.y);
   // Walking up works too. Only trigger once on arrival, even if the child closes the puzzle.
   const atBench=Math.abs(p.x-384)<63 && p.y<215;
   if(!atBench) S.atBench=false;
   if(!spot && atBench && !S.atBench && step==='bench' && !p.goal && !p.moving)
     spot={kind:'bench'};
+  // A walk up to the counter works anywhere along it. Let a targeted walk
+  // reach its selected slot so the new fossil is in view when Pip arrives.
+  if (step==='shelf' && !spot && !S.digTarget && p.x>532 && p.y<=222 &&
+      (!p.moving || Math.abs(p.x-caseX(d.held.i))<20)) spot={kind:'case'};
   if (!spot) return;
   if(spot.kind==='bench') S.atBench=true;
   if (byRocks) S.atRocks=true;
@@ -72,11 +83,11 @@ function updateWorkshop(){
     if (!d.accepted && !d.display.length) return inviteDig(()=>startRock(d,spot.i));
     return startRock(d,spot.i);
   }
-  if ((spot.kind==='bench' && step==='bench') || (spot.kind==='rock' && step==='brush')) return openFossil();
+  if ((spot.kind==='bench' && step==='bench') || (spot.kind==='rock' && (step==='brush' || step==='rub'))) return openFossil();
   if (spot.kind==='case'){
     if (step==='shelf'){
       const i=d.held.i;
-      d.display.push(i); d.held=null;
+      d.display.push(i); d.held=null; saveNow();
       renderQuests();chime([523,659,784,1047],.12);
       return speak(['mole.shop.'+finds[i].line,d.display.length===3 && 'mole.shop.full']);
     }
@@ -87,10 +98,19 @@ function updateWorkshop(){
 }
 function drawWorkshop(t){
   const d=S.home.dig, step=digStep();
-  finds.forEach((f,i)=>{
-    if (d?.display.includes(i)) paintStorySprite(f.art,caseX(i),129);
-    else if (step==='intro' || (step==='brush' && d.held.i===i)) sparkle(f.x,f.y,t+i);
-  });
+  paintStorySprite('dig-alcove',0,0);
+  for (let i=0;i<finds.length;i++){
+    const f=finds[i];
+    if (d?.display.includes(i)){
+      shadow(caseX(i),132,19,30);
+      paintStorySprite(f.art,caseX(i),132);
+      continue;
+    }
+    if (d?.held?.i===i && (step==='bench' || step==='shelf')) continue;
+    shadow(f.x,f.y+19,18,26);
+    paintStorySprite(f.art,f.x,f.y+20,1,.8);
+    if (step==='intro' || d?.held?.i===i) sparkle(f.x,f.y,t+i);
+  }
   if (step==='bench') sparkle(384,97,t);
   if (step==='shelf') sparkle(caseX(d.held.i),116,t);
 }
@@ -100,13 +120,13 @@ function openFossil(){
   cancelAnimationFrame(dustFrame);
   paintFossil();
   recipe.showModal();
-  playConversationVoice('mole.shop.'+(digStep()==='brush'?'brush':'turn'));
+  playConversationVoice('mole.shop.'+(digStep()==='bench'?'turn':digStep()));
 }
 const dustSpots=[[0,0],[-94,-79],[83,86],[86,-65],[-72,98],[7,-130],[-130,19],[132,5],[15,135]];
 function fossilHint(){
   paintFossil(true);
   const step=digStep();
-  playConversationVoice('mole.shop.'+(step==='brush'?'brush':step==='shelf'?'shelf':'hint'));
+  playConversationVoice('mole.shop.'+(step==='bench'?'hint':step));
 }
 // Save a small opacity map, so even a half-brushed fossil survives a trip home.
 // Each cell is eight brush-space pixels. The enlarged mask softens the edges.
@@ -182,7 +202,12 @@ function brushStroke(h,from,to){
     cancelAnimationFrame(dustFrame);
     h.dust=[];delete h.grit;delete h.covered;delete h.drifts;
     chime([523,659,784],.12);
-    leaveRecipe();renderQuests();speak('mole.shop.bench');return;
+    renderQuests();
+    if (digStep()==='bench'){
+      leaveRecipe();speak('mole.shop.bench');return;
+    }
+    paintFossil();saveNow();playConversationVoice('mole.shop.shelf');
+    return;
   }
   const drifts=h.drifts||0, threshold=drifts===0?.8:.47;
   if(drifts<(S.home.dig.display.length?2:1) && left<h.covered*threshold){
@@ -215,16 +240,20 @@ function settleDust(h,[x,y]){
   dustFrame=requestAnimationFrame(drift);
 }
 station.addEventListener('pointerdown',e=>{
-  if(S.scene!=='workshop' || !e.isPrimary || digStep()!=='brush')return;
+  if(S.scene!=='workshop' || !e.isPrimary)return;
+  const step=digStep();
+  if(step!=='brush' && step!=='rub')return;
   const h=S.home.dig.held, r=station.getBoundingClientRect();
   e.preventDefault();
   const point=p=>[(p.clientX-r.left)*720/r.width,(p.clientY-r.top)*480/r.height];
   let last=point(e);
   const sweep=p=>{
-    if(p.pointerId!==e.pointerId || !recipe.open || digStep()!=='brush')return;
+    if(p.pointerId!==e.pointerId || !recipe.open || digStep()!==step)return;
     const next=point(p);
     if(d2(...last,...next)<2)return;
-    brushStroke(h,last,next);last=next;
+    if(step==='rub') rubFern(h,last,next);
+    else brushStroke(h,last,next);
+    last=next;
   };
   station.setPointerCapture(e.pointerId);
   station.addEventListener('pointermove',sweep);
@@ -241,6 +270,7 @@ function paintFossil(hint=false){
   bench.drawImage(earth,90,766,900,600,0,0,720,480);
   bench.fillStyle='rgba(49,24,12,.48)';bench.fillRect(0,0,720,480);
   const step=digStep();
+  if (step==='rub') return drawRubbing(h,hint);
   if (step==='brush'){
     postPicture(f.art,360,240,423);
     drawFossilDust(h,hint);
@@ -249,7 +279,7 @@ function paintFossil(hint=false){
   if (step==='shelf'){
     recipeLabel(f.name,'✓');
     postPicture(f.art,360,200,356);
-    postButton('To the shelf',360,425,209,leaveRecipe);
+    postButton('To the shelf',360,425,209,carryToShelf);
     return;
   }
   const [sx,sy,w,b]=a.rect, n=Math.sqrt(h.turns.length), side=405/n;
@@ -270,4 +300,76 @@ function paintFossil(hint=false){
       if (digStep()==='shelf'){renderQuests();saveNow();playConversationVoice('mole.shop.shelf');}
     });
   });
+}
+
+// Separate the golden fern from its slate once. Only the leaf counts toward
+// the rubbing, so the child can follow its shape without colouring in a square.
+let fernPrint;
+function prepareFern(){
+  if (fernPrint) return fernPrint;
+  const make=size=>{
+    const c=document.createElement('canvas');
+    c.width=c.height=size;
+    return c.getContext('2d');
+  };
+  const ink=make(590), mask=make(dustSide), reveal=make(590);
+  const {atlas,rect}=STORY_ART.sprites.frond;
+  ink.drawImage(storyAtlases[atlas].bmp,...rect,0,0,590,590);
+  const image=ink.getImageData(0,0,590,590), p=image.data;
+  for(let j=0;j<p.length;j+=4){
+    const gold=Math.max(0,Math.min(1,(p[j]-p[j+2]-20)/60));
+    p[j+3]*=gold;
+    const shade=26+p[j+1]*.23;
+    p[j]=shade+10;p[j+1]=shade;p[j+2]=shade-4;
+  }
+  ink.putImageData(image,0,0);
+  mask.imageSmoothingQuality='high';
+  mask.drawImage(ink.canvas,0,0,dustSide,dustSide);
+  const cells=mask.getImageData(0,0,dustSide,dustSide), leaf=[];
+  for(let i=0;i<dustSide**2;i++) if(cells.data[i*4+3]>45) leaf.push(i);
+  return fernPrint={ink,mask,reveal,cells,leaf};
+}
+function rubFern(h,from,to){
+  const n=Math.ceil(d2(...from,...to)/9);
+  for(let j=1;j<=n;j++){
+    const x=from[0]+(to[0]-from[0])*j/n,y=from[1]+(to[1]-from[1])*j/n;
+    const u=Math.round((x-148)/8),v=Math.round((y-28)/8);
+    for(let row=Math.max(v-4,0);row<=Math.min(v+4,53);row++){
+      for(let col=Math.max(u-4,0);col<=Math.min(u+4,53);col++){
+        const i=col+row*dustSide,dist=d2(x,y,148+col*8,28+row*8);
+        if(dist<31) h.rubbing[i]=Math.min(255,h.rubbing[i]+Math.round((31-dist)*5));
+      }
+    }
+  }
+  paintFossil();
+}
+function drawRubbing(h,hint){
+  const {ink,mask,reveal,cells,leaf}=prepareFern();
+  const progress=leaf.reduce((sum,i)=>sum+h.rubbing[i],0)/(255*leaf.length);
+  const done=progress>=.85;
+  h.rubbing.forEach((a,i)=>cells.data[4*i+3]=done?255:a);
+  mask.putImageData(cells,0,0);
+  reveal.globalCompositeOperation='copy';
+  reveal.drawImage(mask.canvas,0,0,590,590);
+  reveal.globalCompositeOperation='source-in';
+  reveal.drawImage(ink.canvas,0,0);
+  bench.save();
+  bench.fillStyle='rgba(255,235,185,.94)';
+  bench.fillRect(119,10,482,460);
+  bench.globalAlpha=hint?.48:.15;
+  bench.drawImage(ink.canvas,144,24,432,432);
+  bench.globalAlpha=1;
+  bench.drawImage(reveal.canvas,144,24,432,432);
+  bench.restore();
+  recipeLabel('Rub along the fern',Math.min(100,Math.floor(progress*100/.85))+'%');
+  if(done){
+    delete h.rubbing;
+    renderQuests();saveNow();chime([523,659,784],.12);
+    playConversationVoice('mole.shop.shelf');
+    postButton('To the shelf',360,438,209,carryToShelf);
+  }
+}
+function carryToShelf(){
+  leaveRecipe();
+  setGoal(caseX(S.home.dig.held.i),116);
 }

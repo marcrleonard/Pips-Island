@@ -1,5 +1,6 @@
 {
   "sprites": {
+    "dig-alcove": {"atlas":"dig-alcove","rect":[0,0,720,540],"draw":[0,39,180,135]},
     "mole-frame0": {"atlas": "pass-motion", "rect": [5, 5, 330, 230], "draw": [-38, -52.97, 76, 52.97]},
     "mole-frame1": {"atlas": "pass-motion", "rect": [345, 5, 330, 203], "draw": [-38, -46.752, 76, 46.752]},
     "mole-frame2": {"atlas": "pass-motion", "rect": [685, 5, 330, 202], "draw": [-38, -46.521, 76, 46.521]},
@@ -3164,6 +3165,7 @@
     "postdesk": {
       "file": "postdesk.webp"
     },
+    "dig-alcove": {"file":"dig-alcove.webp"},
     "fossils": {
       "file": "fossils.webp"
     },
