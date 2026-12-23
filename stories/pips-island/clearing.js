@@ -140,7 +140,6 @@ function stepClearing(dt){
       const left=clearingLeft();
       left[a.pile]--;
       clearAnim=null;
-      S.cheerUntil=S.t+.69;
       chime(left[a.pile]?[523,659]:[659,784,988],.1);
       if(clearingDone()===CLEAR_PILES.length)return finishClearing();
       saveNow();renderQuests();buildClearingControls();

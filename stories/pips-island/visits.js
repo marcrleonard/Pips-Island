@@ -353,6 +353,8 @@ function drawVisit(t){
   else if (S.scene==='workshop'){
     drawWorkshop(t);
     ents.push({y:178,f:()=>roomCharacter('digby',475,178,-1,1.14)});
+    const held=S.home.dig?.held;
+    if (held) ents.push({y:S.player.y+1,f:()=>paintStorySprite(finds[held.i].art,S.player.x+11*S.player.face,S.player.y-14,1,.44)});
   }
   else if (S.scene==='nursery'){
     const n=S.npcs.find(n=>n.id==='nana');

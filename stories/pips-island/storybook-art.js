@@ -47,7 +47,7 @@ const sceneAtlases = {
   kitchen: ['island-friends','kitchen-props','baking','bowl','pantry','filling'],
   treehouse: ['westprops','postprops','postdesk','island-friends','travel-friends','quest-items'],
   island: ['postprops','star-items','pip-cottage','island-props', 'island-friends', 'island-extras', 'detail-props', 'sun-oak','oak-steps'],
-  workshop: ['island-friends','fossils','pass-effects','pip-hold'],
+  workshop: ['island-friends','fossils','pass-effects'],
   cave: ['mine-inset','fossils','island-friends', 'quest-items', 'cave-deep-extras', 'round3-props', 'regional-props', 'detail-props'],
   strand: ['shorecritters','quest-items'],
   lagoon: ['shorecritters','quest-items'],
@@ -138,7 +138,7 @@ function prepareScene(scene){
   if ((scene==='island'||scene==='cove') && S.day>=2) groups.push('mole-cart');
   if (scene==='garden') groups.push('westprops');
   if (S.day===6 && scene==='meadow') groups.push('west-pass');
-  if (scene !== 'deep') groups.push('pip-poses','pip-motion','pip-extras');
+  if (scene !== 'deep') groups.push('pip-poses', 'pip-extras');
   if (scene === 'island') {
     groups.push('round3-mist',passOpen()?'pass-cleared':'pass-rocks');
     if (S.day>=2) groups.push('baking','garden-props','leaves');
@@ -165,10 +165,6 @@ function loadStoryAtlas(group){
   });
 }
 
-const pipEyes={
-  'pip-idle-pose':[[113.3,38.6,8,7.4,-.25],[137.4,23.1,3.1,5.1,-.51]],
-  'close-pip-idle-pose':[[114.1,39.6,8.1,7.6,-.25],[139,25,3.35,5.3,-.51]]
-};
 function paintStorySprite(name, x, y, face = 1, scale = 1, angle = 0){
   const sprite = STORY_ART.sprites[name];
   const image = loadStoryAtlas(sprite.atlas).bmp;
@@ -181,23 +177,6 @@ function paintStorySprite(name, x, y, face = 1, scale = 1, angle = 0){
   ctx.scale(face*scale,scale);
   if (angle) ctx.rotate(angle);
   ctx.drawImage(image,...sprite.rect,dx,dy,w,h);
-  if (pipEyes[name] && (S.t+1.1)%4.35<.14){
-    // Keep the exact idle painting and registration. Sample the fur above each
-    // eye from this same atlas, in coordinates of the 175 × 214 outdoor pose.
-    const [sx,sy,sw,sh]=sprite.rect;
-    ctx.translate(dx,dy);
-    ctx.scale(w/175,h/214);
-    for(const [ex,ey,rx,ry,angle] of pipEyes[name]){
-      ctx.save();
-      ctx.translate(ex,ey);ctx.rotate(angle);
-      ctx.beginPath();ctx.ellipse(0,0,rx,ry,0,0,Math.PI*2);ctx.clip();
-      ctx.drawImage(image,sx+(ex-rx-17)*sw/175,sy+(ey-ry-6)*sh/214,
-        2*rx*sw/175,2*ry*sh/214,-rx,-ry,2*rx,2*ry);
-      ctx.strokeStyle='#542916';ctx.lineWidth=1.45;ctx.lineCap='round';
-      ctx.beginPath();ctx.moveTo(-rx*.84,0);ctx.quadraticCurveTo(0,ry*.66,rx*.84,0);ctx.stroke();
-      ctx.restore();
-    }
-  }
   ctx.restore();
   return true;
 }
@@ -223,10 +202,10 @@ const roomFeet={
 };
 function roomCharacter(name,x,y,face=1,size=1,lift=0){
   const close='close-'+name, hd=STORY_ART.sprites[close];
-  const key=hd && loadStoryAtlas(hd.atlas).bmp ? close : name;
+  const key=loadStoryAtlas(hd.atlas).bmp ? close : name;
   const sprite=STORY_ART.sprites[key], pip=name.startsWith('pip-');
-  // The new motion frames are already painted at room resolution.
-  const limit=pip ? Math.min(pipDensity,nativeDensity(sprite)) : nativeDensity(sprite);
+  // All four poses share one limit so Pip never changes size mid-stride.
+  const limit=pip && key===close ? pipDensity : nativeDensity(sprite);
   const k=Math.min(size,limit/(cam.z*DPR));
   const perch=name==='bramble', nest=name.startsWith('chick-');
   const rx=sprite.draw[2]*(nest ? .44 : .34);
@@ -239,13 +218,12 @@ function roomCharacter(name,x,y,face=1,size=1,lift=0){
     groundContact(face*rx*.38,-1,rx*1.45,rx*.32,.29);
     ctx.restore();
   }
-  const feet=roomFeet[name] || (pip && !name.startsWith('pip-stride') ? roomFeet['pip-idle-pose'] : null);
+  const feet=roomFeet[name];
   if (feet){
     for (const [dx,dy,r] of feet) groundContact(dx,dy-.7,r,1.9,.68-lift*.014);
   } else groundContact(0,-1,rx,3,.6);
   ctx.restore();
   paintStorySprite(key,x,y-lift-(sprite.draw[1]+sprite.draw[3])*k,face,k);
-  return k;
 }
 
 // Sunset Bluff still uses the original one-pixel panorama. One bounded

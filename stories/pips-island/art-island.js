@@ -276,24 +276,11 @@ function drawOtter(P,t){
   const carrying=S.hasLantern && S.scene==='cave';
   const stride=Math.sin(P.walk);
   const stepping=P.moving && Math.abs(stride)>.39;
-  // The lantern has its own grip positions on the original two walk poses.
-  let pose=stepping ? (stride>=0?'pip-walk-a':'pip-walk-b') : 'pip-idle-pose';
-  if (!carrying && storyAtlases['pip-motion']?.bmp){
-    const talking=S.dialog?.lines[S.dialog.i]?.speaker==='pip';
-    if (P.moving) pose='pip-stride'+(Math.floor(P.walk*2/Math.PI)%4);
-    else if (S.cheerUntil>t) pose='pip-cheer';
-    else if (talking) pose=Math.sin(t*5)>.1?'pip-say':'pip-talking';
-  }
-  if (S.scene==='workshop' && S.home.dig?.held && storyAtlases['pip-hold']?.bmp){
-    const frame=P.moving ? Math.floor(P.walk*2/Math.PI)%4 : 1;
-    const face=P.face||1, k=roomCharacter('pip-hold'+frame,x,y+4,face);
-    const held=S.home.dig.held;
-    paintStorySprite(finds[held.i].art,x+11*face*k,y+4-25*k,1,.34*k);
-    return;
-  }
+  const pose=stepping ? (stride>=0 ? 'pip-walk-a' : 'pip-walk-b')
+    : !carrying && S.dialog?.lines[S.dialog.i]?.speaker==='pip' ? 'pip-talking' : 'pip-idle-pose';
   if (smallScene(S.scene)) return roomCharacter(pose,x,y+4,P.face||1);
-  const motion=STORY_ART.sprites[pose].atlas==='pip-motion';
-  if (paintStorySprite(pose,x,y+(motion?6:0),P.face||1,motion?1.04:1)){
+  // All land poses share the same sole line. Only the lantern swings.
+  if (paintStorySprite(pose,x,y,P.face||1)){
     if (carrying){
       const [px,py]=!stepping ? [10,-22] : stride>=0 ? [17,-22] : [16,-23];
       ctx.save(); ctx.translate(x,y); ctx.scale(P.face||1,1); ctx.translate(px,py);
