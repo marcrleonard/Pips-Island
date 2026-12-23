@@ -173,6 +173,7 @@ function westHintId(){
   return b.state!=='done'?'wool.birds':o.state!=='done'?'wool.valley':'wool.bluff';
 }
 function westHud(){
+  if(!S.home.pathClear)return [['dig','Clear the path',clearingDone()+'/'+CLEAR_PILES.length,'active']];
   const {flour:f,brood:b,orchard:o}=S.quests;
   if(allDone())return [['flour','Picnic at Sunset Bluff','','active']];
   const task=f.state==='done'?'Bread':f.ground?'Find Hazel':f.picked.length<3?'Wheat':f.gears.length<3?'Mill gears':'Grind wheat';
@@ -313,14 +314,46 @@ function updateWest(dt){
 }
 // Only the flower passage in Starbell Hollow has a gate. The island
 // and Heather Downs meet along an unbroken trail at their shared edge.
-function addRockfall(ents){
-  ents.push({y:710,f:()=>cached('west-rockfall',126,668,[-78,-112,70,76],()=>{
-    for(const [x,y,k,face] of [[106,641,1.14,-1],[129,663,1.65,1],[97,683,1.2,-1],
-      [146,686,.83,-1],[121,704,.74,1],[170,678,.34,1],[137,720,.33,-1]]){
-      groundContact(x,y+4*k,25*k,6*k,.62);
-      paintStorySprite('mossy-rock',x,y,face,k);
+let rockfallBands=null;
+function makeRockfall(){
+  const R=(()=>{let a=7;return()=>(a=(a*16807)%2147483647)/2147483647;})(), rocks=[];
+  for(let y=ROCKWALL_TOP-10;y<ROCKWALL_BOTTOM+30;y+=17){
+    for(let row=0;row<4;row++){
+      const x=92+row*34+R()*26, yy=y+row*6+R()*14, k=.55+R()*1.1+(row===1?.35:0);
+      rocks.push([x,yy,k,R()<.5?-1:1]);
     }
-  })});
+  }
+  for(let i=0;i<14;i++)rocks.push([70+R()*120,ROCKWALL_TOP+R()*(ROCKWALL_BOTTOM-ROCKWALL_TOP),1.5+R()*.8,R()<.5?-1:1]);
+  // Pick after placing the heap to preserve its seeded footprint.
+  const shapes=['pass-slab','pass-boulder','pass-moss','mossy-rock'];
+  rocks.sort((a,b)=>a[1]-b[1]);
+  for(const rock of rocks){
+    const [x,y,k]=rock;
+    if(k<.78){ rock.push('pass-pebbles'); continue; }
+    // Space out the most distinctive silhouettes.
+    const choices=shapes.filter((shape,i)=>i>=2 ||
+      !rocks.some(r=>r[4]===shape && y-r[1]<90 && Math.abs(x-r[0])<76));
+    rock.push(choices[Math.floor(R()*choices.length)]);
+  }
+  const count=5, from=ROCKWALL_TOP-60, span=(ROCKWALL_BOTTOM+60-from)/count;
+  return Array.from({length:count},(_,b)=>{
+    const top=from+b*span, bottom=top+span;
+    return {top,bottom,span,rocks:rocks.filter(r=>r[1]>=top&&r[1]<bottom)};
+  });
+}
+// Five bands, each sorted by its own depth, so Pip stands in front of the lower rocks and behind the upper ones.
+function addRockfall(ents){
+  rockfallBands??=makeRockfall();
+  rockfallBands.forEach(({top,bottom,span,rocks},b)=>{
+    if(!rocks.length)return;
+    ents.push({y:bottom-20,f:()=>cached('west-rockfall'+b,150,(top+bottom)/2,[-170,-span/2-130,170,span/2+40],()=>{
+      for(const [x,y,k,face,shape] of rocks){
+        const [,dy,w,h]=STORY_ART.sprites[shape].draw;
+        groundContact(x,y+(dy+h-2)*k,.48*w*k,6*k,.62);
+        paintStorySprite(shape,x,y,face,k);
+      }
+    })});
+  });
 }
 function onWestBank(sc,x,y){
   const [gx,gy]=westDoors[sc][0], dx=Math.abs(x-gx);
@@ -534,7 +567,7 @@ function paintWestPanel(hint=false){
       });
       if(S.heardNest===i){
         notes(i,x,363);
-        postButton('Choose',x,414,144,()=>{
+        postButton('This one',x,414,144,()=>{
           if(i!==bird){playConversationVoice('pip.west.retry');return paintWestPanel(true);}
           b.home.push(i);b.state=b.home.length===3?'done':'active';
           leaveRecipe();chime([523,659,880],.15);renderQuests();

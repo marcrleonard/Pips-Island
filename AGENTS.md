@@ -175,6 +175,16 @@ move NPCs away or pre-set `near`.
 
 ## Decisions already made (don't undo without asking)
 
+- **Buttons and directions (Marc, playtest):** the games may be complex, but every button must be a simple word or
+  two a 7-year-old can read ("Try again", "This one", "Help me"), and every mini-game must explain what to do in a
+  voiced line before it starts. No jargon on buttons.
+- **Mail starts on Day 2.** Day 1 is the island, the burrow and the picnic. On Day 1 Bramble only hints that he wants
+  to start a post office (`owl.post.dream`, `owl.post.dream.desk`).
+- **Rockfall:** the whole west pass is walled by a big rock heap until the friends clear it on Day 6 (`passOpen()`, `clearing.js`; Day 1-5 just say it is blocked) (`rockWall`, `ROCKWALL_*` in
+  `island-world.js`; art in `addRockfall`, `west.js`). The clearing game (tap a friend, then a rock with their word; Dig, Roll, Chip, Carry, Nudge, Spot) is built; design notes are in `docs/path-clearing-design.md`.
+- **Bedtime books:** five to choose from at Pip's bed (`BOOKS` in `bedtime.js`). Only "One Little Star" grows the star.
+  Pictures for the other four are placeholders until the image agent delivers (`docs/image-todo.md`).
+
 - **Bramble:** never lists every task. He gives one hint at a time, says "come back any time", and the last friend
   helped says "go back and tell Bramble".
 - **Early finds:** things can be collected before their quest starts. Pip comments and the owner gets a "!".

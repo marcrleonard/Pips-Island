@@ -33,6 +33,7 @@ stories/pips-island/workshop.js
 stories/pips-island/shore.js
 stories/pips-island/echo.js
 stories/pips-island/west.js
+stories/pips-island/clearing.js
 stories/pips-island/draw.js
 stories/pips-island/save.js
 src/engine/save.js

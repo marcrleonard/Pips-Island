@@ -56,9 +56,12 @@ function northLimit(x){
   if (S.day>=4 && dx<42) return NORTH_PATH.y-14;
   return 261+Math.min(195,dx*.22);
 }
+// A heap of fallen rocks fills the whole mouth of the western pass until Day 6.
+function rockWall(x,y){ return x<ROCKWALL_X && y>ROCKWALL_TOP && y<ROCKWALL_BOTTOM; }
+const ROCKWALL_X=205, ROCKWALL_TOP=440, ROCKWALL_BOTTOM=960;
 function walkable(x,y){
   if (y<northLimit(x) || (!headland(x,y) && edgeD(x,y)<-32)) return false;
-  if (S.day<6 && x<158 && Math.abs(y-668)<60) return false;
+  if (!passOpen() && rockWall(x,y)) return false;
   if (d2(x,y,pond.x,pond.y) < pond.r + 14) return false;
   if (d2(x,y,bigTree.x,bigTree.y+20) < 46) return false;
   if (d2(x,y,house.x,house.y-12) < 52) return false;

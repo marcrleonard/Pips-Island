@@ -5390,16 +5390,6 @@
     }
    ]
   },
-  "owl.post.view.1": {
-   "speaker": "owl",
-   "lines": [
-    {
-     "id": "owl.post.view.1",
-     "text": "See the little green door beyond the orchard? There’s your house, Pip!",
-     "direction": "[gently, with the excitement of sharing a discovery]"
-    }
-   ]
-  },
   "owl.post.view.2": {
    "speaker": "owl",
    "lines": [
@@ -5785,7 +5775,7 @@
    "lines": [
     {
      "id": "pip.day6.start.trail",
-     "text": "I smell warm hay! The rocks are gone from the west trail. I wonder where it leads!",
+     "text": "I smell warm hay, and it’s coming from the west trail! But the rocks are in the way. Let’s ask our friends to help.",
      "direction": "[gently, warm and curious, with a smile]"
     }
    ]
@@ -6427,6 +6417,389 @@
      "id": "pip.picnic.owl",
      "text": "I’ll save a piece for the night shift. That’s me.",
      "direction": "[playful, gentle]"
+    }
+   ]
+  },
+  "owl.post.dream": {
+   "speaker": "owl",
+   "lines": [
+    {
+     "id": "owl.post.dream",
+     "text": "Hoo hoo, Pip! Welcome to my treehouse. I have a big idea. I want to start a post office, so friends can send each other letters! Ask me again tomorrow.",
+     "direction": "[gentle, friendly, speaking slowly to a young helper]"
+    }
+   ]
+  },
+  "owl.post.dream.desk": {
+   "speaker": "owl",
+   "lines": [
+    {
+     "id": "owl.post.dream.desk",
+     "text": "Not yet, Pip! My desk is still empty. Soon it will be full of letters.",
+     "direction": "[gentle, friendly, speaking slowly to a young helper]"
+    }
+   ]
+  },
+  "pip.book.choose": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.book.choose",
+     "text": "Time for a bedtime story! Which book shall we read tonight?",
+     "direction": "[warm, gently inviting, with a little excitement]"
+    }
+   ]
+  },
+  "pip.book.moon": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.book.moon.0",
+     "text": "The Sleepy Moon",
+     "direction": "[soft, warm, reading to a little bear]"
+    },
+    {
+     "id": "pip.book.moon.1",
+     "text": "The moon was tired, but the sky was so big.",
+     "direction": "[soft, warm, reading to a little bear]"
+    },
+    {
+     "id": "pip.book.moon.2",
+     "text": "A soft cloud said, “Rest here.”",
+     "direction": "[soft, warm, reading to a little bear]"
+    },
+    {
+     "id": "pip.book.moon.3",
+     "text": "The wind hummed a slow, slow song.",
+     "direction": "[soft, warm, reading to a little bear]"
+    },
+    {
+     "id": "pip.book.moon.4",
+     "text": "The moon closed one eye… then the other.",
+     "direction": "[soft, warm, reading to a little bear]"
+    },
+    {
+     "id": "pip.book.moon.5",
+     "text": "Goodnight, Moon.",
+     "direction": "[soft, warm, reading to a little bear]"
+    }
+   ]
+  },
+  "pip.book.crab": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.book.crab.0",
+     "text": "Little Crab’s Shell",
+     "direction": "[soft, warm, reading to a little bear]"
+    },
+    {
+     "id": "pip.book.crab.1",
+     "text": "Little Crab had a shell that was far too big.",
+     "direction": "[soft, warm, reading to a little bear]"
+    },
+    {
+     "id": "pip.book.crab.2",
+     "text": "It rolled. It clunked. It tipped him over!",
+     "direction": "[soft, warm, reading to a little bear]"
+    },
+    {
+     "id": "pip.book.crab.3",
+     "text": "But every night, he grew a tiny bit more.",
+     "direction": "[soft, warm, reading to a little bear]"
+    },
+    {
+     "id": "pip.book.crab.4",
+     "text": "One morning, the shell fit just right.",
+     "direction": "[soft, warm, reading to a little bear]"
+    },
+    {
+     "id": "pip.book.crab.5",
+     "text": "Snug as a crab in a shell. Goodnight.",
+     "direction": "[soft, warm, reading to a little bear]"
+    }
+   ]
+  },
+  "pip.book.boat": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.book.boat.0",
+     "text": "The Brave Little Boat",
+     "direction": "[soft, warm, reading to a little bear]"
+    },
+    {
+     "id": "pip.book.boat.1",
+     "text": "A little boat wanted to see the world.",
+     "direction": "[soft, warm, reading to a little bear]"
+    },
+    {
+     "id": "pip.book.boat.2",
+     "text": "The waves went splish. The wind went whoosh.",
+     "direction": "[soft, warm, reading to a little bear]"
+    },
+    {
+     "id": "pip.book.boat.3",
+     "text": "A big, bright lighthouse winked hello.",
+     "direction": "[soft, warm, reading to a little bear]"
+    },
+    {
+     "id": "pip.book.boat.4",
+     "text": "Home, home, home, said the little boat.",
+     "direction": "[soft, warm, reading to a little bear]"
+    },
+    {
+     "id": "pip.book.boat.5",
+     "text": "She rocked in the harbor. Goodnight.",
+     "direction": "[soft, warm, reading to a little bear]"
+    }
+   ]
+  },
+  "pip.book.puffin": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.book.puffin.0",
+     "text": "Poppy Puffin’s Big Jump",
+     "direction": "[soft, warm, reading to a little bear]"
+    },
+    {
+     "id": "pip.book.puffin.1",
+     "text": "Poppy stood at the edge of the tall, tall cliff.",
+     "direction": "[soft, warm, reading to a little bear]"
+    },
+    {
+     "id": "pip.book.puffin.2",
+     "text": "Her tummy went flip-flop.",
+     "direction": "[soft, warm, reading to a little bear]"
+    },
+    {
+     "id": "pip.book.puffin.3",
+     "text": "“I can do it,” she whispered. Flap, flap, flap!",
+     "direction": "[soft, warm, reading to a little bear]"
+    },
+    {
+     "id": "pip.book.puffin.4",
+     "text": "Up she went, over the sparkling sea.",
+     "direction": "[soft, warm, reading to a little bear]"
+    },
+    {
+     "id": "pip.book.puffin.5",
+     "text": "Brave Poppy. Goodnight.",
+     "direction": "[soft, warm, reading to a little bear]"
+    }
+   ]
+  },
+  "pip.clear.intro": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.clear.intro.1",
+     "text": "Oh! The rocks block the whole path. I can’t move them all by myself.",
+     "direction": "[wondering, a little worried]"
+    },
+    {
+     "id": "pip.clear.intro.2",
+     "speaker": "mole",
+     "text": "Don’t worry, Pip! I can dig under the big ones.",
+     "direction": "[cheerful, proud]"
+    },
+    {
+     "id": "pip.clear.intro.3",
+     "speaker": "hog",
+     "text": "I can roll the round ones away!",
+     "direction": "[bright, friendly]"
+    },
+    {
+     "id": "pip.clear.intro.4",
+     "speaker": "crab",
+     "text": "I can chip the cracked ones with my claws.",
+     "direction": "[warm, slow, a little proud]"
+    },
+    {
+     "id": "pip.clear.intro.5",
+     "speaker": "duck",
+     "text": "Quack! My ducklings can carry the little pebbles.",
+     "direction": "[cheerful]"
+    },
+    {
+     "id": "pip.clear.intro.6",
+     "speaker": "seal",
+     "text": "I can nudge rocks toward the water.",
+     "direction": "[sweet, playful]"
+    },
+    {
+     "id": "pip.clear.intro.7",
+     "speaker": "puffin",
+     "text": "And I can fly up high and spot the loose ones!",
+     "direction": "[excited, eager]"
+    },
+    {
+     "id": "pip.clear.intro.8",
+     "text": "Together we can do it! Let’s clear the path.",
+     "direction": "[bright, hopeful]"
+    }
+   ]
+  },
+  "pip.clear.again": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.clear.again",
+     "text": "Let’s keep clearing the path, all together!",
+     "direction": "[warm, encouraging]"
+    }
+   ]
+  },
+  "pip.clear.how": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.clear.how",
+     "text": "Tap a friend. Then tap a rock with their job on it. Some rocks need a few jobs, one after another.",
+     "direction": "[clear, gentle, speaking slowly to a young child]"
+    }
+   ]
+  },
+  "pip.clear.done": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.clear.done.1",
+     "text": "We did it! The path to Wildflower Cliffs is open!",
+     "direction": "[joyful, amazed]"
+    },
+    {
+     "id": "pip.clear.done.2",
+     "speaker": "duck",
+     "text": "Hooray for teamwork!",
+     "direction": "[delighted]"
+    },
+    {
+     "id": "pip.clear.done.3",
+     "speaker": "mole",
+     "text": "Let’s see what’s waiting on the other side.",
+     "direction": "[curious, happy]"
+    }
+   ]
+  },
+  "pip.clear.ok.mole": {
+   "speaker": "mole",
+   "lines": [
+    {
+     "id": "pip.clear.ok.mole",
+     "text": "Dig, dig, dig!",
+     "direction": "[cheerful, effortful]"
+    }
+   ]
+  },
+  "pip.clear.no.mole": {
+   "speaker": "mole",
+   "lines": [
+    {
+     "id": "pip.clear.no.mole",
+     "text": "Hmm, I can’t dig that one. Look at the word on the rock!",
+     "direction": "[kind, gentle]"
+    }
+   ]
+  },
+  "pip.clear.ok.hog": {
+   "speaker": "hog",
+   "lines": [
+    {
+     "id": "pip.clear.ok.hog",
+     "text": "Rolling away!",
+     "direction": "[cheerful, effortful]"
+    }
+   ]
+  },
+  "pip.clear.no.hog": {
+   "speaker": "hog",
+   "lines": [
+    {
+     "id": "pip.clear.no.hog",
+     "text": "I can’t roll that one. Check the word on the rock!",
+     "direction": "[kind, gentle]"
+    }
+   ]
+  },
+  "pip.clear.ok.crab": {
+   "speaker": "crab",
+   "lines": [
+    {
+     "id": "pip.clear.ok.crab",
+     "text": "Chip, chip, chip!",
+     "direction": "[cheerful, effortful]"
+    }
+   ]
+  },
+  "pip.clear.no.crab": {
+   "speaker": "crab",
+   "lines": [
+    {
+     "id": "pip.clear.no.crab",
+     "text": "My claws can’t help there. Check the word on the rock!",
+     "direction": "[kind, gentle]"
+    }
+   ]
+  },
+  "pip.clear.ok.duck": {
+   "speaker": "duck",
+   "lines": [
+    {
+     "id": "pip.clear.ok.duck",
+     "text": "Quack! Pebbles in a row!",
+     "direction": "[cheerful, effortful]"
+    }
+   ]
+  },
+  "pip.clear.no.duck": {
+   "speaker": "duck",
+   "lines": [
+    {
+     "id": "pip.clear.no.duck",
+     "text": "My ducklings can’t carry that. Check the word on the rock!",
+     "direction": "[kind, gentle]"
+    }
+   ]
+  },
+  "pip.clear.ok.seal": {
+   "speaker": "seal",
+   "lines": [
+    {
+     "id": "pip.clear.ok.seal",
+     "text": "Nudge, nudge!",
+     "direction": "[cheerful, effortful]"
+    }
+   ]
+  },
+  "pip.clear.no.seal": {
+   "speaker": "seal",
+   "lines": [
+    {
+     "id": "pip.clear.no.seal",
+     "text": "I can’t nudge that one. Check the word on the rock!",
+     "direction": "[kind, gentle]"
+    }
+   ]
+  },
+  "pip.clear.ok.puffin": {
+   "speaker": "puffin",
+   "lines": [
+    {
+     "id": "pip.clear.ok.puffin",
+     "text": "I see a loose one!",
+     "direction": "[cheerful, effortful]"
+    }
+   ]
+  },
+  "pip.clear.no.puffin": {
+   "speaker": "puffin",
+   "lines": [
+    {
+     "id": "pip.clear.no.puffin",
+     "text": "I can’t spot anything there. Check the word on the rock!",
+     "direction": "[kind, gentle]"
     }
    ]
   },

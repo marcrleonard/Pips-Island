@@ -2,7 +2,7 @@
 // ---------- Input ----------
 const keys = {};
 addEventListener('keydown', e => {
-  if (recipe.open || reader.open || S.climbing!=null || dayMenu.open || e.target.closest?.('button') || e.defaultPrevented) return;
+  if (recipe.open || reader.open || library.open || S.climbing!=null || dayMenu.open || e.target.closest?.('button') || e.defaultPrevented) return;
   if (running && S.scene==='island' && !S.dialog && !S.trans && !S.ending &&
       (e.key===' '||e.key==='Enter') && d2(S.player.x,S.player.y,mailbox.x,mailbox.y)<64){
     e.preventDefault();

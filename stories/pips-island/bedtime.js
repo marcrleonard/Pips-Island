@@ -3,18 +3,64 @@
 const reader=document.getElementById('bedtime');
 const bookControl=selector=>reader.querySelector(selector);
 const bookCanvas=bookControl('canvas'), bookNext=bookControl('.next');
-let bookPage=0, bookLines=[];
-function climbIntoBed(){
+let bookPage=0, bookLines=[], bookId='star';
+// Shelf order matches the five 300 × 400 paintings in book-covers.
+const BOOKS=[
+  {id:'star', title:'One Little Star'},
+  {id:'moon', title:'The Sleepy Moon'},
+  {id:'crab', title:'Little Crab’s Shell'},
+  {id:'boat', title:'The Brave Little Boat'},
+  {id:'puffin', title:'Poppy Puffin’s Big Jump'},
+];
+const library=document.getElementById('library');
+function openLibrary(){
+  clearGoal(); dragging=false;
+  for (const k in keys) keys[k]=false;
+  const shelf=library.querySelector('.books');
+  shelf.replaceChildren(...BOOKS.map((book,index)=>{
+    const b=document.createElement('button');
+    b.className='book';
+    const mark=book.id==='star' && S.home.bookmark ? 'Keep reading' : '';
+    b.innerHTML='<span class="cover"></span><span class="title"></span><span class="note"></span>';
+    const cover=b.querySelector('.cover');
+    cover.style.backgroundImage='url("'+STORY_ART.atlases['book-covers'].src+'")';
+    cover.style.backgroundSize=(BOOKS.length*100)+'% 100%';
+    cover.style.backgroundPosition=(100*index/(BOOKS.length-1))+'% center';
+    b.querySelector('.title').textContent=book.title;
+    b.querySelector('.note').textContent=mark;
+    b.onclick=async ()=>{
+      if (shelf.inert) return;
+      const group=book.id+'-pages';
+      shelf.inert=true;
+      try {
+        await loadStoryAtlas(group).ready;
+        if (library.open && b.isConnected){
+          library.close();
+          climbIntoBed(book.id);
+        }
+      } catch (err){
+        delete storyAtlases[group];
+        console.warn(err);
+      } finally { shelf.inert=false; }
+    };
+    return b;
+  }));
+  library.showModal();
+  shelf.querySelector('button')?.focus();
+}
+library.querySelector('.close').onclick=()=>library.close();
+function climbIntoBed(id='star'){
+  bookId=id;
   clearGoal(); dragging=false;
   for (const k in keys) keys[k]=false;
   S.climbing=S.t;
   gameDelay(()=>{
     S.climbing=null;
     S.player.x=116; S.player.y=273;
-    const lines=convo('pip.book.star');
-    if (!lines.length || !artReadyForBook()) return;
+    const lines=convo(bookId==='star'?'pip.book.star':'pip.book.'+bookId);
+    if (!lines.length || (bookId==='star' && !artReadyForBook())) return;
     bookLines=lines;
-    showBookPage(S.home.bookmark || 0);
+    showBookPage(bookId==='star' ? S.home.bookmark || 0 : 0);
     reader.showModal();
   },480);
 }
@@ -28,10 +74,14 @@ function drawBedHop(){
 function showBookPage(page){
   bookPage=page;
   const line=bookLines[page], last=page===bookLines.length-1;
-  const art=storyAtlases[page?'star-pages':'bedtime'].bmp;
-  reader.classList.toggle('cover',!page);
-  const w=bookCanvas.width=page?616:art.width, h=bookCanvas.height=page?616:art.height;
-  const sx=page?6+627*((page-1)%2):0, sy=page?6+627*Math.floor((page-1)/2):0;
+  reader.setAttribute('aria-label',BOOKS.find(b=>b.id===bookId).title);
+  // The original book has a separate landscape cover. New books start at cell zero.
+  const starCover=bookId==='star' && page===0;
+  const art=storyAtlases[starCover?'bedtime':bookId+'-pages'].bmp;
+  reader.classList.toggle('cover',starCover);
+  const cell=bookId==='star'?Math.max(0,page-1):page;
+  const w=bookCanvas.width=starCover?art.width:616, h=bookCanvas.height=starCover?art.height:616;
+  const sx=starCover?0:6+627*(cell%2), sy=starCover?0:6+627*Math.floor(cell/2);
   bookCanvas.getContext('2d').drawImage(art,sx,sy,w,h,0,0,w,h);
   bookControl('.words').textContent=line.text;
   bookControl('.stars').textContent='★'.repeat(page)+'☆'.repeat(bookLines.length-1-page);
@@ -40,7 +90,7 @@ function showBookPage(page){
   bookNext.textContent=last?'✓':'→';
   for (const button of [bookNext,bookControl('.picture')])
     button.setAttribute('aria-label',last?'Finish the story':'Next page');
-  S.home.bookmark=page;
+  if (bookId==='star') S.home.bookmark=page;
   saveNow();
   voiceLine(line);
 }
@@ -48,7 +98,9 @@ function closeBook(finished){
   stopVoice();
   reader.close();
   dragging=false;
-  if (finished){
+  if (finished && bookId!=='star'){
+    S.home.read=[...new Set([...(S.home.read||[]),bookId])];
+  } else if (finished){
     S.home.bookmark=0;
     if (!S.home.star){
       S.home.star='orchard';

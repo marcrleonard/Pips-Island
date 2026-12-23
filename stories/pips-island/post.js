@@ -59,6 +59,8 @@ function postHud(){
 let postVoice=null;
 async function openPost(start=false,archive=false){
   if (S.dialog || S.trans || S.ending || recipe.open || S.show || S.quests.song?.playing || S.climbing!=null || reader.open) return;
+  // Day 1 is for the island, the burrow and the picnic. Bramble only hints at the post for now.
+  if (S.day<2) return start ? speak('owl.post.dream.desk') : undefined;
   const state=S, scene=S.scene;
   clearGoal();dragging=false;
   for (const k in keys) keys[k]=false;
@@ -140,7 +142,7 @@ function sortPost(l,choices=shuffled([...l.choices]),hint=false){
       showPost(l);
     });
   });
-  postButton('Hint',243,394,154,()=>sortPost(l,choices,true));
+  postButton('Help me',243,394,154,()=>sortPost(l,choices,true));
   postButton('My letters',461,394,174,paintSatchel);
 }
 function showPost(l){
@@ -178,7 +180,7 @@ function paintSatchel(){
     postText(status===2?'Delivered':status?place:open?'New mail':i===1?place:'On its way',x,330,19,157,'#786036');
     if (status || open) recipeButton(x,248,163,189,label,()=>status===2?paintPostArchive(l):status?showPost(l):sortPost(l));
   });
-  if (postArchive().length) postButton('Replies',245,393,170,()=>paintPostArchive());
+  if (postArchive().length) postButton('Answers',245,393,170,()=>paintPostArchive());
   postButton('Close',464,393,170,leaveRecipe);
 }
 function paintPostArchive(selected){

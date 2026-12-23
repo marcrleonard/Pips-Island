@@ -40,6 +40,7 @@ function recipeHint(){
   playConversationVoice('hog.recipe.'+(stage==='gather'?'match':stage==='berries'?'pick':stage==='mix'?'measure':'stir'));
 }
 function leaveRecipe(){
+  clearingOpen=false;
   if (S.scene==='nursery') stopPuffTune();
   postVoice=null;
   recipe.close(); stopVoice(); dragging=false;
@@ -47,6 +48,7 @@ function leaveRecipe(){
 }
 recipe.querySelector('.leave').onclick=leaveRecipe;
 recipe.querySelector('.hint').onclick=()=>{
+  if (clearingOpen) return clearHint();
   if (postVoice) return playConversationVoice(postVoice);
   if (isWest(S.scene)) return westHint();
   if (S.scene==='echo') return echoHint();

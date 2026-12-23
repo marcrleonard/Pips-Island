@@ -113,8 +113,7 @@ function updateHome(){
     S.keepsake=-1;
     if (spot==='steps') return S.day>=4 && h.repaired ? goTo('garden') : speak('pip.home.steps');
     if (spot==='bed'){
-      if (h.bookmark) return climbIntoBed();
-      return offer('pip.book.offer','Read together',climbIntoBed);
+      return offer('pip.book.choose','Pick a book',openLibrary);
     }
     if (spot===1 && h.beacon?.whales){
       whaleCall();return speak('pip.home.whales');

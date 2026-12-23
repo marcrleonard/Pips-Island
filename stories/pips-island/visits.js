@@ -188,12 +188,12 @@ function checkVisitDoor(){
       chime([659,880],.1);
       return openPost(true);
     }
-    if (S.day<6){
-      const close=d2(P.x,P.y,148,669)<65;
+    if (!passOpen()){
+      const close=P.x<ROCKWALL_X+62 && P.y>ROCKWALL_TOP && P.y<ROCKWALL_BOTTOM;
       if (!close) S.byRockfall=false;
-      if (close && !S.byRockfall && (!P.goal || d2(P.goal.x,P.goal.y,187,685)<20)){
+      if (close && !S.byRockfall && (!P.goal || (P.goal.x<ROCKWALL_X+40 && P.goal.y>ROCKWALL_TOP && P.goal.y<ROCKWALL_BOTTOM))){
         S.byRockfall=true;
-        return speak('pip.west.blocked');
+        return S.day>=6 ? clearingInvite() : speak('pip.west.blocked');
       }
     }
   }
@@ -244,7 +244,7 @@ function visitWelcome(){
     S.home.dig={display:[],held:null};
     return inviteDig();
   }
-  if (S.scene==='treehouse' && !S.home.post?.[S.day]) return speak('owl.post.hello');
+  if (S.scene==='treehouse' && !S.home.post?.[S.day]) return speak(S.day<2?'owl.post.dream':'owl.post.hello');
   if (S.scene==='home' || S.scene==='garden') return homeWelcome();
   const e=S.quests.eels;
   if (S.scene==='nursery' && e.state==='done' && !S.home.bathInvite) return inviteBath();
@@ -288,7 +288,7 @@ function updateVisit(){
   if (S.scene==='home' || S.scene==='garden') return updateHome();
   if (S.scene==='treehouse'){
     const windowSeat=d2(P.x,P.y,390,180)<21;
-    if (windowSeat && !S.atWindow) speak('owl.post.view.'+S.day);
+    if (windowSeat && !S.atWindow && S.day>1) speak('owl.post.view.'+S.day);
     S.atWindow=windowSeat;
     const near=d2(P.x,P.y,155,223)<30;
     if (near && !S.atDesk) openPost(true);

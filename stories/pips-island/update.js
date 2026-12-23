@@ -7,7 +7,7 @@ function update(dt){
     S.timers.delete(timer);
     timer.run();
   }
-  if (S.climbing!=null || reader.open || recipe.open) return;
+  if (S.climbing!=null || reader.open || library.open || recipe.open) return;
   const P = S.player;
   let vx = 0, vy = 0;
   if (!S.dialog && !S.finished && !S.trans && !S.show) {

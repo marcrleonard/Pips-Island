@@ -54,7 +54,8 @@ function drawIsland(t){
   if (S.home.star==='orchard') drawFallenStar(t);
   // y-sorted entities
   const ents = [];
-  if(S.day<6) addRockfall(ents);
+  if(!passOpen()) addRockfall(ents);
+  else paintStorySprite('pass-trail',148,667,1,1,.39);
   ents.push({y:pipDoor.y-22, f:()=>drawPipHouse(t)});
   trees.forEach((tree, i) => {
     const paint = () => drawIslandTree(tree, i);
@@ -86,7 +87,7 @@ function drawIsland(t){
     cached('oak-mailbox',x,y,[-24,-56,24,9],()=>{
       seatInGrass(x,y,10,0,()=>paintStorySprite('postbox',x,y,1,.84));
     },{shadow:10,h:48});
-    if (todayPost().some(l=>availablePost(l) && !postState(l))) sparkle(x,y-45,t);
+    if (S.day>=2 && todayPost().some(l=>availablePost(l) && !postState(l))) sparkle(x,y-45,t);
   }});
   const {x,y}=visits.treehouse;
   const oakBox=[-190,-270,190,54];

@@ -73,7 +73,7 @@ Pip’s Island
 | Day 5 | Go back to the cove and approach the glow on the lower rock shelf | The Deep. A song sent from Echo Falls brings a particular visitor |
 | Day 6 | Follow the cleared west trail above Hazel’s cottage | Heather Downs and its four branches. Hidden Valley also links to Starbell Hollow |
 
-The west trail is visible on the first morning. Tap the fallen rocks to hear Pip’s clue. On Day 6 the trail clears and leads directly into Heather Downs. The High Path is optional.
+The west trail is visible on the first morning, but a huge heap of fallen rocks fills the whole pass. Walk up to the rocks to hear Pip’s clue. On Day 6 the friends clear it together (see **Clear the path** below), and the trail leads directly into Heather Downs. The High Path is optional.
 
 The map has two useful loops. The little loop is a trip to Hazel’s kitchen, out to gather ingredients and back. The long loop opens on Day 6. Go north, climb the repaired bridge, cross Starbell Hollow, take the western passage into Hidden Valley, head down through Heather Downs and follow the east trail home. Pip comes home near Hazel’s cottage.
 
@@ -127,7 +127,7 @@ Enter the cottage in the southwest. Tap a keepsake on the shelf to hear about it
 
 ### A bedtime story that leaves the page
 
-1. Approach the bed on the left. Pip hops in and opens **One Little Star**.
+1. Approach the bed on the left and tap **Pick a book**. Choose one of five bedtime stories. **One Little Star** is the one that leads to the star. The other four are short stories read aloud. Pip hops in and opens the book.
 2. Turn through the five illustrated pages, including the title. The story shows a falling star, a bed and a drink of water. Closing partway keeps a bookmark.
 3. Finish the last page. Look among the apple trees near Pip’s own house, a little northeast of his door. This is the **home orchard**. The walled orchard in Hidden Valley belongs to a different adventure.
 4. Walk to the sparkle. If the stairs are still broken, Pip keeps the star. Reading the book never advances the day.
@@ -147,22 +147,21 @@ Two extra plots have their own stories. The star goes to the lower right. **Sorr
 
 ![Bramble’s treehouse](screenshots/treehouse.jpg)
 
-Tap the red mailbox at the oak or stop beside it to check the post. It sparkles when a letter is ready to sort. You can also climb the ladder and use the desk on the left. Bramble explains the mix-up and asks for help. Choose **Maybe later** to keep exploring or **I’ll help!** to hear how to play. The middle window has a different observation each morning. The right shelf holds answers from friends. Once there are replies, Pip can also read them at home.
+**The post office opens on Day 2.** On Day 1 Bramble only says he’d like to start one, and the mailbox and desk say “not yet”. From Day 2, tap the red mailbox at the oak or stop beside it to check the post. It sparkles when a letter is ready to sort. You can also climb the ladder and use the desk on the left. Bramble explains the mix-up and asks for help. Choose **Maybe later** to keep exploring or **I’ll help!** to hear how to play. The middle window has a different observation each morning. The right shelf holds answers from friends. Once there are replies, Pip can also read them at home.
 
-Each day has three letters. The first is available at the mailbox and the desk. The second opens once Pip discovers the day’s destination. Deliver that second letter to unlock a letter **from** its recipient. The starting choices grow from two faces on Day 1 to three on Days 2 and 3, then four for the last three mornings.
+Each day has three letters. The first is available at the mailbox and the desk. The second opens once Pip discovers the day’s destination. Deliver that second letter to unlock a letter **from** its recipient. The starting choices are three faces on Days 2 and 3, then four for the last three mornings.
 
 1. Hear the clue and pick a portrait. A mistaken guess brings a stronger hint. The Hint button is available immediately.
 2. Read the letter and check its destination. **Leave it here** keeps it at the desk. **Take letter** packs it in Pip’s satchel and Bramble tells Pip where to go. Open the letter again and choose **Where do I go?** to hear the directions again.
 3. Travel to the friend with the envelope. Let them read the note and answer. A friend can receive mail before their main story request.
 4. Tap the mail row when another clue is ready. There’s no need to climb back up to the desk for every letter.
-5. Deliver the return letter. Open the reply shelf to leaf through the archive. There are 18 possible replies.
+5. Deliver the return letter. Open the reply shelf to leaf through the archive. There are 15 possible replies.
 
 <details>
-<summary>All six postal routes and their answers</summary>
+<summary>All five postal routes and their answers</summary>
 
 | Day | First recipient | Discovery needed for second letter | Second recipient | Their letter goes to |
 | --- | --- | --- | --- | --- |
-| 1 | Hazel | Enter the Burrow | Digby | Mama Duck |
 | 2 | Grandpa Crab | Reach Seagrass Cove | Pearl | Hazel |
 | 3 | Fern | Complete the crossing to Puffin Isle | Nana Puff | Grandpa Crab |
 | 4 | Mama Duck | Enter the Highlands | Juniper | Fern |
@@ -354,6 +353,23 @@ If the calf is absent, check the waterfall composer. Lighting all three pools op
 The answer has a later consequence. Look out to sea from Sunset Bluff on Day 6. The calf can be seen offshore. There’s no extra passage to swim through here.
 
 ## Day 6
+
+### Clear the path
+
+Day 6 starts with the west pass still blocked. The task row says **Clear the path**. Walk up to the rocks on the island’s west side. Pip and his friends explain the job, then tap **Clear the path**.
+
+Tap a friend along the bottom, then tap a rock pile with their word on it. The friend’s rocks glow gold after you pick them. Each pile needs a few jobs, one after another (the dots show how many). A wrong pick never costs anything; the friend kindly says to check the word. The question mark repeats the directions.
+
+| Friend | Word |
+| --- | --- |
+| Digby | Dig |
+| Hazel | Roll |
+| Grandpa | Chip |
+| Ducklings | Carry |
+| Pearl | Nudge |
+| Captain | Spot |
+
+When all six piles are gone, the path opens and the rest of Day 6 begins. Progress is saved if you leave halfway.
 
 ### The western loop
 

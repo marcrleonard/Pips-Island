@@ -140,7 +140,7 @@ function prepareScene(scene){
   if (S.day===6 && scene==='meadow') groups.push('west-pass');
   if (scene !== 'deep') groups.push('pip-poses', 'pip-extras');
   if (scene === 'island') {
-    groups.push('round3-mist');
+    groups.push('round3-mist',passOpen()?'pass-cleared':'pass-rocks');
     if (S.day>=2) groups.push('baking','garden-props','leaves');
     if (S.day >= 3) groups.push('travel-friends');
   }

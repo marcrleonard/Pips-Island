@@ -1,5 +1,22 @@
 {
   "sprites": {
+    "pass-slab": {"atlas": "pass-rocks", "rect": [6, 6, 328, 159], "draw": [-31.5, -25.348, 63, 30.54]},
+    "pass-boulder": {"atlas": "pass-rocks", "rect": [346, 6, 281, 328], "draw": [-21.5, -41.66, 43, 50.192]},
+    "pass-pebbles": {"atlas": "pass-rocks", "rect": [6, 346, 328, 227], "draw": [-19.5, -22.402, 39, 26.991]},
+    "pass-moss": {"atlas": "pass-rocks", "rect": [346, 346, 328, 215], "draw": [-28, -30.467, 56, 36.707]},
+    "digby-tunnel": {"atlas": "pass-helpers", "rect": [6, 6, 500, 281], "draw": [-44.5, -41.515, 89, 50.018]},
+    "grandpa-chip": {"atlas": "pass-helpers", "rect": [518, 6, 500, 328], "draw": [-47, -51.181, 94, 61.664]},
+    "hazel-roll": {"atlas": "pass-helpers", "rect": [6, 518, 500, 361], "draw": [-42, -50.338, 84, 60.648]},
+    "pearl-nudge": {"atlas": "pass-helpers", "rect": [518, 518, 500, 249], "draw": [-52.5, -43.401, 105, 52.29]},
+    "ducklings-carry": {"atlas": "pass-helpers", "rect": [6, 1030, 494, 284], "draw": [-40, -38.173, 80, 45.992]},
+    "captain-scout": {"atlas": "pass-helpers", "rect": [518, 1030, 466, 295], "draw": [-46, -48.339, 92, 58.24]},
+    "rock-wobble-1": {"atlas": "pass-effects", "rect": [6, 6, 348, 274], "draw": [-27, -35.289, 54, 42.517]},
+    "rock-wobble-2": {"atlas": "pass-effects", "rect": [366, 6, 348, 269], "draw": [-27, -34.645, 54, 41.741]},
+    "rock-wobble-3": {"atlas": "pass-effects", "rect": [726, 6, 348, 274], "draw": [-27, -35.289, 54, 42.517]},
+    "dust-1": {"atlas": "pass-effects", "rect": [6, 366, 130, 121], "draw": [-12, -18.541, 24, 22.338]},
+    "dust-2": {"atlas": "pass-effects", "rect": [366, 366, 329, 224], "draw": [-23.5, -26.56, 47, 32]},
+    "dust-3": {"atlas": "pass-effects", "rect": [726, 366, 348, 274], "draw": [-33, -43.131, 66, 51.966]},
+    "pass-trail": {"atlas": "pass-cleared", "rect": [6, 6, 838, 81], "draw": [-104, -10.053, 208, 20.105]},
     "anemone-lantern": {
       "atlas": "quest-items",
       "rect": [
@@ -2972,6 +2989,15 @@
     }
   },
   "atlases": {
+    "moon-pages": {"file": "moon-pages.webp"},
+    "crab-pages": {"file": "crab-pages.webp"},
+    "boat-pages": {"file": "boat-pages.webp"},
+    "puffin-pages": {"file": "puffin-pages.webp"},
+    "book-covers": {"file": "book-covers.webp"},
+    "pass-rocks": {"file": "pass-rocks.webp"},
+    "pass-helpers": {"file": "pass-helpers.webp"},
+    "pass-effects": {"file": "pass-effects.webp"},
+    "pass-cleared": {"file": "pass-cleared.webp"},
     "quest-items": {
       "file": "quest-items.webp"
     },

@@ -20,7 +20,7 @@ function showSceneLoading(load){
 function frame(now){
   const dt = Math.min(0.05, (now-last)/1000); last = now;
   soundscape();
-  if (dayMenu.open || reader.open || recipe.open) { requestAnimationFrame(frame); return; }
+  if (dayMenu.open || reader.open || library.open || recipe.open) { requestAnimationFrame(frame); return; }
   if (running && (sceneDay !== S.day ||
       (sceneLoad?.scene !== S.scene && !(joinedLand(sceneLoad?.scene) && joinedLand(S.scene))))) {
     sceneLoad = S.trans?.swapped ? S.trans.load : prepareScene(S.scene);

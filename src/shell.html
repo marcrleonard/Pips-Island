@@ -276,6 +276,18 @@ body {
   #days button { font-size: 16px; }
 }
 /* A read-aloud picture book. The cover is the view from Pip's pillow. */
+#library { max-width:none; max-height:none; padding:0; border:0; background:none; font-family:var(--display); color:#523921; overflow:visible; }
+#library::backdrop { background:radial-gradient(ellipse at 50% 54%,#44291dc9,#140f1aee); }
+#library .shelf { background:#ffefcd; border:5px solid #26595b; border-radius:20px; padding:18px 22px 22px; box-shadow:0 3px #e4cc90,0 7px #275052,0 15px 35px #120a09a8; text-align:center; width:min(94vw,860px); }
+#library h2 { margin:0 0 14px; font:800 clamp(24px,4.4vmin,40px) var(--display); }
+#library .books { display:flex; flex-wrap:wrap; gap:14px; justify-content:center; }
+#library button { font:inherit; color:inherit; cursor:pointer; border:0; background:none; padding:0; }
+#library .book { width:clamp(108px,17vw,150px); display:flex; flex-direction:column; align-items:center; gap:6px; }
+#library .cover { width:100%; aspect-ratio:3/4; border-radius:8px 14px 14px 8px; background:linear-gradient(160deg,var(--a),var(--b)); border-left:10px solid #0003; box-shadow:0 5px #0003; }
+#library .book:hover .cover,#library .book:focus-visible .cover { transform:translateY(-4px); outline:4px solid #ffca5f; }
+#library .title { font:800 clamp(15px,2.4vmin,21px)/1.15 var(--display); }
+#library .note { font:700 14px var(--display); color:#bc7722; min-height:1em; }
+#library .close { margin-top:16px; background:#ffca5f; border-radius:24px; padding:10px 26px; font:800 clamp(17px,2.6vmin,22px) var(--display); }
 #bedtime {
   --size:min(46vw,78vh,570px);
   max-width:none; max-height:none; padding:0; border:0; background:none;
@@ -434,6 +446,13 @@ body {
       <button class="round next" autofocus aria-label="Next page">→</button>
     </div>
     <button class="round close" aria-label="Put the book down">×</button>
+  </div>
+</dialog>
+<dialog id="library" aria-label="Choose a book">
+  <div class="shelf">
+    <h2>Pick a book</h2>
+    <div class="books"></div>
+    <button class="close" aria-label="Not now">Not now</button>
   </div>
 </dialog>
 <dialog id="day-menu" aria-labelledby="menu-heading">

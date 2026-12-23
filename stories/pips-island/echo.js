@@ -126,10 +126,10 @@ function paintComposer(){
     });
   });
   if(notes.length){
-    postButton('Undo',157,400,132,()=>{notes.pop();paintComposer();renderQuests();});
+    postButton('Try again',157,400,132,()=>{notes.pop();paintComposer();renderQuests();});
     postButton('Listen',343,400,142,()=>chime(notes.map(n=>echoPitches[n]),.43));
   }
-  if(notes.length===4) postButton('Send song',545,400,180,()=>{
+  if(notes.length===4) postButton('Play my song',545,400,180,()=>{
     e.song=notes.slice();e.answered=false;S.calfNear=false;
     leaveRecipe();renderQuests();
     speak(echoLine('sent'),()=>chime(e.song.map(n=>echoPitches[n]),.43));
