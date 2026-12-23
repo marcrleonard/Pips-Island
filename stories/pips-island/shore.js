@@ -158,7 +158,8 @@ function paintReef(hint=false){
   const r=S.home.turtles.routes[S.reef], b=reefCells(r.level), next=hint?reefNext(r,b):-1;
   station.querySelectorAll('button').forEach(el=>el.remove());
   bench.setTransform(1.5,0,0,1.5,0,0);
-  bench.drawImage(storyTerrain.lagoon.can,0,0,1536,905,0,0,720,480);
+  const {can,k}=storyTerrain.lagoon;
+  bench.drawImage(can,0,0,1536*k,905*k,0,0,720,480);
   bench.fillStyle='rgba(0,67,85,.34)';bench.fillRect(0,0,720,480);
   const moves=b.around(r.pos), size=b.size;
   recipeLabel(r.lit.length===b.stars.length?'Swim to the blue opening':'Visit the sea stars',r.lit.length+'/'+b.stars.length);

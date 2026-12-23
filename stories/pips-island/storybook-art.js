@@ -226,7 +226,7 @@ function roomCharacter(name,x,y,face=1,size=1,lift=0){
   paintStorySprite(key,x,y-lift-(sprite.draw[1]+sprite.draw[3])*k,face,k);
 }
 
-// Recover fine brush edges before the tablet enlarges a panorama. One bounded
+// Sunset Bluff still uses the original one-pixel panorama. One bounded
 // luminance pass at decode time, with the same correction in each color channel.
 function westTerrain(bmp){
   const {width:w,height:h}=bmp;
@@ -247,11 +247,11 @@ function westTerrain(bmp){
 // Bake overlap masks at the paintings' native resolution. Gradient stops
 // are in world coordinates, so both the camera and the map use the same seams.
 function featherLand(bmp,name,bounds){
-  const c=bounds?document.createElement('canvas'):westTerrain(bmp);
-  if (bounds){ c.width=bmp.width; c.height=bmp.height; }
+  const c=document.createElement('canvas');
+  c.width=bmp.width; c.height=bmp.height;
   const g=c.getContext('2d');
-  if (bounds){ g.drawImage(bmp,0,0); bmp.close?.(); }
-  const [left,top,w,h]=bounds||[0,0,c.width,c.height];
+  g.drawImage(bmp,0,0); bmp.close?.();
+  const [left,top,w,h]=bounds||[0,0,...sceneDims(name)];
   g.save();
   g.scale(c.width/w,c.height/h);
   g.translate(-left,-top);
@@ -270,12 +270,15 @@ function featherLand(bmp,name,bounds){
     corner.addColorStop(0,'transparent');corner.addColorStop(1,'black');
     g.globalCompositeOperation='destination-out';
     g.fillStyle=corner;
-    for (let y=611;y<690;y++){
-      g.globalAlpha=(y-611)/79;
-      g.fillRect(1130,y,w-1130,1);
+    // Draw whole pixel rows even when the painting scale is fractional.
+    const k=c.height/h, end=Math.round(690*k);
+    g.scale(1,1/k);
+    for (let row=Math.ceil(611*k);row<end;row++){
+      g.globalAlpha=(row/k-611)/79;
+      g.fillRect(1130,row,w-1130,1);
     }
     g.globalAlpha=1;
-    g.fillRect(1130,690,w-1130,h-690);
+    g.fillRect(1130,end,w-1130,c.height-end);
   } else if (name==='west-fields'){
     fade(1120,0,1220,0);
     fade(0,938,0,900);
@@ -318,7 +321,7 @@ function loadStoryGround(name){
       layer.bounds=asset.bounds;
       layer.can=featherLand(bmp,name,asset.bounds);
     }
-    else if (asset.scale) layer.can=isWest(name) && !inMill(name) ? westTerrain(bmp) : bmp;
+    else if (asset.scale) layer.can=name==='bluff' ? westTerrain(bmp) : bmp;
     else {
       if (name==='island-north') layer.bounds=northStripBounds;
       if (name==='island-west') layer.bounds=[0,300,720,860];

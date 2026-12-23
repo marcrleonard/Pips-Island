@@ -157,7 +157,7 @@ function update(dt){
   const room=smallScene(S.scene);
   const landscape=isWest(S.scene) || atShore(S.scene) || S.scene==='moonwake' || S.scene==='island' || S.scene==='highland' || S.scene==='meadow';
   const zoom=showing ? Math.min(cam.baseZ,fitZ) : cam.baseZ;
-  // The western panoramas have one source pixel per world unit.
+  // Keep the western camera framing independent of painting resolution.
   const westWeight=joined?Math.max(0,Math.min(1,(islandOrigin+330-(P.x-left))/920)):0;
   const base=joined ? zoom+(Math.min(zoom,1)-zoom)*westWeight : isWest(S.scene) && !room ? Math.min(zoom,1) : zoom*sceneZoom;
   // Fit the painted canvas even on wide tablets. Rooms follow Pip vertically.

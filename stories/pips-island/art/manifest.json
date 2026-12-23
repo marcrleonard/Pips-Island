@@ -3238,7 +3238,7 @@
     },
     "moonwake": {
       "file": "beacon-moonshore.webp",
-      "scale": 1,
+      "scale": 1.6574585635359116,
       "edge": "#1a2244"
     },
     "treehouse": {
@@ -3253,12 +3253,12 @@
     },
     "strand": {
       "file": "strand.webp",
-      "scale": 1,
+      "scale": 1.625,
       "edge": "#369ba5"
     },
     "lagoon": {
       "file": "lagoon.webp",
-      "scale": 1,
+      "scale": 1.625,
       "edge": "#369ba5"
     },
     "echo": {
@@ -3284,17 +3284,17 @@
     },
     "downs": {
       "file": "west-downs.webp",
-      "scale": 1,
+      "scale": 1.625,
       "edge": "#907641"
     },
     "gannet": {
       "file": "west-gannet.webp",
-      "scale": 1,
+      "scale": 1.625,
       "edge": "#907641"
     },
     "vale": {
       "file": "west-vale.webp",
-      "scale": 1,
+      "scale": 1.625,
       "edge": "#907641"
     },
     "bluff": {

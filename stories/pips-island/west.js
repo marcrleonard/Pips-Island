@@ -465,8 +465,8 @@ function paintWestPanel(hint=false){
   station.querySelectorAll('button').forEach(el=>el.remove());
   bench.setTransform(1.5,0,0,1.5,0,0);
   const grass=S.scene==='gannet';
-  const source=storyTerrain[S.scene].can;
-  if(grass)bench.drawImage(source,516,132,931,621,0,0,720,480);
+  const {can:source,k}=storyTerrain[S.scene];
+  if(grass)bench.drawImage(source,516*k,132*k,931*k,621*k,0,0,720,480);
   else bench.drawImage(source,146,760,900,600,0,0,720,480);
   bench.fillStyle=grass?'rgba(29,62,34,.62)':'rgba(67,31,14,.38)';bench.fillRect(0,0,720,480);
   const f=S.quests.flour;
