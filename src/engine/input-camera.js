@@ -29,7 +29,7 @@ addEventListener('keydown', e => {
     else advance();
     return;
   }
-  if (S.picnic && (e.key==='Enter'||e.key===' ')){
+  if (S.picnic && !S.picnic.bedtime && (e.key==='Enter'||e.key===' ')){
     e.preventDefault();if(!e.repeat)supperTap({x:supperX,y:supperY});return;
   }
   keys[e.key.toLowerCase()] = true;
@@ -40,7 +40,14 @@ let dragging = false;
 function toWorld(e){ const r = cvs.getBoundingClientRect(); return { x: cam.x + (e.clientX - r.left)/cam.z, y: cam.y + (e.clientY - r.top)/cam.z }; }
 cvs.addEventListener('pointerdown', e => {
   if (S.dialog) { advance(); return; }
-  if (S.picnic)return supperTap(toWorld(e));
+  if (S.picnic && !S.picnic.bedtime)return supperTap(toWorld(e));
+  if (S.picnic?.bedtime && !S.trans && S.climbing==null){
+    dragging=true;
+    const p=toWorld(e);
+    setGoal(p.x,p.y);
+    lastRepath=performance.now();
+    return;
+  }
   if (S.ending || S.climbing!=null) return;
   dragging = true; const p = toWorld(e);
   touchScenery(p);
@@ -61,7 +68,7 @@ cvs.addEventListener('pointerdown', e => {
 });
 let lastRepath = 0;
 cvs.addEventListener('pointermove', e => {
-  if (!dragging || S.dialog || S.ending) return;
+  if (!dragging || S.dialog || S.trans || (S.ending && !S.picnic?.bedtime)) return;
   const now = performance.now(); if (now - lastRepath < 120) return;
   lastRepath = now; const p = toWorld(e); setGoal(p.x, p.y);
 });

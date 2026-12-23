@@ -173,7 +173,7 @@ function drawPops(){
   ctx.globalAlpha = 1;
 }
 function drawTargetRing(){
-  if (S.player.goal && !S.ending) { const T=S.player.goal; ctx.strokeStyle='rgba(255,250,240,.8)'; ctx.lineWidth=3; ctx.beginPath(); ctx.ellipse(T.x,T.y,12,6,0,0,Math.PI*2); ctx.stroke(); }
+  if (S.player.goal && (!S.ending || S.picnic?.bedtime)) { const T=S.player.goal; ctx.strokeStyle='rgba(255,250,240,.8)'; ctx.lineWidth=3; ctx.beginPath(); ctx.ellipse(T.x,T.y,12,6,0,0,Math.PI*2); ctx.stroke(); }
 }
 const MARK_Y = { wool:71,gannet:71,pony:94, owl:55, duck:48, hog:52, crab:52, mole:62, mouse:56, seal:50, puffin:70, nana:72, pebble:44, willow:118, juniper:66, pine:62, lark:42, marina:54 };
 function drawMarkers(t,scene=S.scene){
@@ -226,16 +226,31 @@ function drawOverlays(t){
   }
 
   // sunset wash + fireflies for ending
-  if (S.ending) {
+  if (S.ending && S.scene!=='home') {
     const e = S.ending;
     const g = ctx.createLinearGradient(0,0,0,innerHeight);
     g.addColorStop(0, `rgba(244,150,110,${0.35*e})`); g.addColorStop(1, `rgba(120,90,160,${0.3*e})`);
     ctx.fillStyle = g; ctx.fillRect(0,0,innerWidth,innerHeight);
-    for (let i=0;i<24;i++){
-      const x = (i*137 + Math.sin(t*0.5+i)*40) % innerWidth, y = (i*89 + Math.cos(t*0.4+i*2)*30) % innerHeight;
-      ctx.fillStyle = `rgba(255,236,150,${e*(0.4+0.6*Math.abs(Math.sin(t*2+i)))})`;
-      ctx.beginPath(); ctx.arc(x,y,2.5,0,Math.PI*2); ctx.fill();
+    // Stable world cells keep each light in its patch of grass as the
+    // camera crosses the island. Cull cells beyond the viewport.
+    const cell=100;
+    for(let col=Math.floor(cam.x/cell)-1;col<=Math.ceil((cam.x+cam.vw)/cell);col++){
+      for(let row=Math.floor(cam.y/cell)-1;row<=Math.ceil((cam.y+cam.vh)/cell);row++){
+        const i=col*137+row*89;
+        const x=(col+.5)*cell+Math.sin(i)*31+Math.sin(t*.5+i)*15;
+        const y=(row+.5)*cell+Math.cos(i*3)*32+Math.cos(t*.4+i*2)*12;
+        if(S.picnic && d2(x,y,supperX,supperY)>305 && d2(x,y,pipDoor.x,pipDoor.y)>230)continue;
+        ctx.fillStyle = `rgba(255,236,150,${e*(0.4+0.6*Math.abs(Math.sin(t*2+i)))})`;
+        ctx.beginPath(); ctx.arc((x-cam.x)*cam.z,(y-cam.y)*cam.z,2.5,0,Math.PI*2); ctx.fill();
+      }
     }
   }
+  if(S.picnic?.bedtime && S.scene==='home'){
+    ctx.fillStyle='rgba(45,29,83,.19)';
+    ctx.fillRect(0,0,innerWidth,innerHeight);
+  }
+  if(S.sleeping!=null){
+    ctx.fillStyle='rgba(26,21,49,'+Math.min(.92,Math.max(0,S.t-S.sleeping-1.15))+')';
+    ctx.fillRect(0,0,innerWidth,innerHeight);
+  }
 }
-

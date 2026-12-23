@@ -562,7 +562,7 @@ function coveDecos(){
   return out;
 }
 function startDay2(quiet){
-  S.picnic=null;
+  S.sleeping=null; S.picnic=null;
   document.getElementById('end').hidden = true;
   S.timers.clear();
   Object.values(S.quests).forEach(q => { q.state = 'done'; });

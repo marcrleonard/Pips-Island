@@ -51,7 +51,8 @@ function renderQuests(){
   const mainRows=rows.length;
   if (bakingOutside()) rows.push(['berry',kitchenLabels[S.baking.stage], S.baking.stage==='berries'?(S.baking.ripe||[]).length+'/4':'','active']);
   const hud=document.getElementById('quests');
-  if(S.picnic){hud.replaceChildren();return;}
+  if(S.picnic && !S.picnic.bedtime){hud.replaceChildren();return;}
+  if(S.picnic?.bedtime && S.scene==='island')rows.length=0;
   hud.innerHTML=rows.map(([k,label,val,st],i)=>{
     loadPictureAtlas(questPictures[k]);
     const id=i<mainRows && S.scene!=='kitchen' && S.scene!=='nursery' && !visits[S.scene] && handIn(k,following);
@@ -63,6 +64,19 @@ function renderQuests(){
     }
     return '<div class="quest '+(st==='new'?'locked':st==='done'?'done':'')+'"><span class="dot">'+ICONS[k]+'</span><span class="label">'+label+'</span><span class="n">'+val+'</span></div>';
   }).join('');
+  if(S.picnic?.bedtime){
+    const home=S.scene==='home', button=document.createElement('button');
+    button.className='quest mail handin';
+    button.textContent=home?'Bedtime':'Walk home';
+    button.onclick=()=>{
+      button.blur();
+      if(S.trans || S.dialog || S.climbing!=null || S.finished)return;
+      if(home) setGoal(116,135);
+      else setGoal(pipDoor.x,pipDoor.y);
+    };
+    hud.append(button);
+    return;
+  }
   postHud();
   if(S.visitedCove && S.day>=2 && !S.ending && ['island','cove'].includes(S.scene)){
     loadPictureAtlas('mole-cart');

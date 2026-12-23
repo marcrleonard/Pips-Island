@@ -207,7 +207,7 @@ The following route includes optional visits at natural pauses. Skip any section
 
 Choose **Start picnic** when Bramble asks. Tap any sparkling friend to pass over a little pie. Pick the order yourself. Tapping the blanket or pressing Enter or Space also serves an unserved friend. Listen to what each guest remembers. Fern plays both phrases from the crystal cave. Everyone can wait while you choose, and the game remembers who has eaten if you leave midway.
 
-After the sixth guest, Fern plays her tune one last time and the island goes quiet. Something far out at sea hums it back. The friends jump, talk it over, then look out at the water together to hear it again. Three lights ripple where the notes come from. Finish Pip’s line and choose **Wake up for Day 2**. Later, once the shell appears on the shelf at home, tap it for another clue.
+After the sixth guest, Fern plays her tune one last time and the island goes quiet. Something far out at sea hums it back. The friends jump, talk it over, then look out at the water together to hear it again. Three lights ripple where the notes come from. Bramble wishes Pip goodnight. Pip starts walking home. Steer freely or tap **Walk home** to resume the route. At home, inspect the keepsakes, then tap the bed or **Bedtime**. Pick a story if you like. Choose **Go to sleep** to tuck Pip in and unlock **Wake up for Day 2**. Later, once the shell appears on the shelf at home, tap it for another clue.
 
 <details>
 <summary>Fern’s crystal sequences</summary>
@@ -220,7 +220,7 @@ Number the five crystals from the top of the arc around its right side to the bo
 
 ![The fossil bench](screenshots/digby-workshop.jpg)
 
-Choose any of the three rocks on the left. Sweep the dust off the fish, turn the spiral shell fragments at the middle workbench, or rub charcoal over the fern to make a print. When the find is ready, choose “To the shelf” to have Pip carry it across the room, or close the view and walk up to the long shelf on the right. Pip places the find automatically. Inspect a displayed fossil for Digby’s explanation. The three finds are a spiral shell, a fern impression and a fish skeleton.
+Choose any of the three rocks on the left. Sweep the dust off the fish, rotate the nine spiral shell pieces at the middle workbench, or rub charcoal over the fern to make a print. When the find is ready, choose “To the shelf” to have Pip carry it across the room, or close the view and walk up to the long shelf on the right. Pip places the find automatically. Inspect a displayed fossil for Digby’s explanation. The three finds are a spiral shell, a fern impression and a fish skeleton.
 
 The first rock has five dusty places and a four-piece picture. The second has seven dusty places and more pieces turned the wrong way. The last has nine dusty places and a nine-piece picture. Difficulty follows the number already displayed. The game remembers the rock, the remaining dust and the rotations. Displaying the spiral early gives Pip something to recognise on Day 6.
 
@@ -449,7 +449,7 @@ The last card offers a replay. The six-day story ends here.
 | Confirm Day 1 or start over | The story starts from the beginning, including a fresh home. |
 | Resume after finishing Day 6 | The last-day save returns to the morning of Day 6 with home progress. There is no Day 7. |
 
-A save made during the first picnic returns to the gathering and restores the friends already served.
+A save made during the first picnic returns to the gathering and restores the friends already served. After Bramble says goodnight, a save resumes the walk home or returns Pip to the bedroom.
 
 The browser keeps one local save per game origin in that browser profile. It checks for changes roughly every two seconds during ordinary play and also tries to save when the page is hidden. A hosted copy, a local file and an installed app can have different storage. Moving between them doesn’t transfer a save.
 

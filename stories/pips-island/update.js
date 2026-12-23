@@ -9,11 +9,12 @@ function update(dt){
   }
   if (S.climbing!=null || reader.open || library.open || recipe.open) return;
   const P = S.player;
+  const scriptedEnding=S.ending && !S.picnic?.bedtime;
   let vx = 0, vy = 0;
   if (!S.dialog && !S.finished && !S.trans && !S.show) {
     const kx = (keys['arrowright']||keys['d']?1:0) - (keys['arrowleft']||keys['a']?1:0);
     const ky = (keys['arrowdown']||keys['s']?1:0) - (keys['arrowup']||keys['w']?1:0);
-    if ((kx||ky) && !S.ending) { const l=Math.hypot(kx,ky); vx=kx/l; vy=ky/l; clearGoal(); }
+    if ((kx||ky) && !scriptedEnding) { const l=Math.hypot(kx,ky); vx=kx/l; vy=ky/l; clearGoal(); }
     else if (P.target) {
       const dx=P.target.x-P.x, dy=P.target.y-P.y, l=Math.hypot(dx,dy);
       if (l < 6) { if (P.path && P.path.length) { P.target = P.path.shift(); const d2x=P.target.x-P.x, d2y=P.target.y-P.y, l2=Math.hypot(d2x,d2y)||1; vx=d2x/l2; vy=d2y/l2; } else clearGoal(); }
@@ -29,12 +30,12 @@ function update(dt){
     }
     P.wetIn=null;
   }
-  const speed = S.ending ? 110 : P.swim ? 120 : 190;
+  const speed = scriptedEnding ? 110 : P.swim ? 120 : 190;
   P.moving = !!(vx||vy);
   if (P.moving) {
     const canWalk = sceneWalkable(S.scene);
     // Keep collision checks at walking intervals even during a Shift sprint.
-    const steps = keys.shift && !S.ending ? 5 : 1;
+    const steps = keys.shift && !scriptedEnding ? 5 : 1;
     let moved = false;
     for (let i=0; i<steps; i++) {
       let step = speed*dt;
@@ -174,7 +175,7 @@ function update(dt){
   const westWeight=joined?Math.max(0,Math.min(1,(islandOrigin+330-(P.x-left))/920)):0;
   const base=joined ? zoom+(Math.min(zoom,1)-zoom)*westWeight : isWest(S.scene) && !room ? Math.min(zoom,1) : zoom*sceneZoom;
   // Fit the painted canvas even on wide tablets. Rooms follow Pip vertically.
-  const zT=cam.zT=S.picnic ? Math.min(innerWidth/415,innerHeight/395,2.7) : S.scene==='bluff' ? Math.max(innerWidth/SW,innerHeight/SH) : wideHall(S.scene) ? Math.max(innerWidth/600,innerHeight/SH) : room || landscape ? Math.max(room?0:base,innerWidth/SW,innerHeight/SH) : base;
+  const zT=cam.zT=S.picnic && !S.picnic.bedtime ? Math.min(innerWidth/415,innerHeight/395,2.7) : S.scene==='bluff' ? Math.max(innerWidth/SW,innerHeight/SH) : wideHall(S.scene) ? Math.max(innerWidth/600,innerHeight/SH) : room || landscape ? Math.max(room?0:base,innerWidth/SW,innerHeight/SH) : base;
   if (cam.snap || Math.abs(cam.z-zT)<.001) cam.z=zT;
   else cam.z+=(zT-cam.z)*Math.min(1,dt*2.4);
   cam.vw=innerWidth/cam.z; cam.vh=innerHeight/cam.z;
@@ -220,7 +221,7 @@ function update(dt){
     ty=Math.min(ty,Math.max(0,edge-cam.vh));
   }
   if (showing) { tx = CW/2 - cam.vw/2; ty = CH/2 + 30 - cam.vh/2; }
-  if(S.picnic){
+  if(S.picnic && !S.picnic.bedtime){
     tx=supperX-15-cam.vw/2;
     ty=supperY-cam.vh*.48+(S.dialog?Math.min(87,botPad/(2*cam.z)):0);
     if(S.picnic.look){tx=seaView[0]-cam.vw/2;ty=seaView[1]-cam.vh/2;}

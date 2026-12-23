@@ -16,6 +16,11 @@ const library=document.getElementById('library');
 function openLibrary(){
   clearGoal(); dragging=false;
   for (const k in keys) keys[k]=false;
+  S.bedCool=true;
+  const night=!!S.picnic?.bedtime;
+  library.querySelector('h2').textContent=night?'A story or straight to sleep?':'Pick a book';
+  library.querySelector('.sleep').hidden=!night;
+  library.setAttribute('aria-label',night?'Bedtime':'Choose a book');
   const shelf=library.querySelector('.books');
   shelf.replaceChildren(...BOOKS.map((book,index)=>{
     const b=document.createElement('button');
@@ -46,8 +51,9 @@ function openLibrary(){
     return b;
   }));
   library.showModal();
-  shelf.querySelector('button')?.focus();
+  (night?library.querySelector('.sleep'):shelf.querySelector('button'))?.focus();
 }
+library.querySelector('.sleep').onclick=sleepAfterSupper;
 library.querySelector('.close').onclick=()=>library.close();
 function climbIntoBed(id='star'){
   bookId=id;
@@ -95,6 +101,7 @@ function showBookPage(page){
   voiceLine(line);
 }
 function closeBook(finished){
+  S.bedCool=true;
   stopVoice();
   reader.close();
   dragging=false;

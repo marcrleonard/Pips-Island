@@ -1,6 +1,6 @@
 // The fossil case, the rock in Pip's paws and every turn survive a new morning.
 const finds=[
-  {art:'ammonite',name:'Spiral shell',line:'shell',x:58,y:128,pieces:[1,3,2,1]},
+  {art:'ammonite',name:'Spiral shell',line:'shell',x:58,y:128,pieces:[1,3,2,3,1,2,2,3,1]},
   {art:'frond',name:'Fern print',line:'leaf',x:97,y:125,rubbing:true},
   {art:'fish-stone',name:'Fish skeleton',line:'fish',x:136,y:127},
 ];
@@ -96,9 +96,28 @@ function updateWorkshop(){
   }
   speak('mole.shop.'+step);
 }
+// Keep the fragments recognisable even at carrying size. Use the same cuts
+// as the puzzle, including four-piece puzzles already in progress.
+function brokenShell(x,y,size,turns){
+  const {rect:[sx,sy,w,h]}=STORY_ART.sprites.ammonite;
+  const n=Math.sqrt(turns.length), side=size/n;
+  ctx.save();
+  ctx.translate(x,y-size/2);
+  turns.forEach((turn,i)=>{
+    const col=i%n,row=Math.floor(i/n);
+    ctx.save();
+    ctx.translate((col-(n-1)/2)*side,(row-(n-1)/2)*side);
+    ctx.rotate(turn ? (i%2?-.15:.12) : 0);
+    ctx.drawImage(storyAtlases.fossils.bmp,sx+w*col/n,sy+h*row/n,w/n,h/n,
+      -.42*side,-.42*side,.84*side,.84*side);
+    ctx.restore();
+  });
+  ctx.restore();
+}
 function drawWorkshop(t){
   const d=S.home.dig, step=digStep();
   paintStorySprite('dig-alcove',0,0);
+  paintStorySprite('bench-mat',365,89);
   for (let i=0;i<finds.length;i++){
     const f=finds[i];
     if (d?.display.includes(i)){
@@ -108,8 +127,9 @@ function drawWorkshop(t){
     }
     if (d?.held?.i===i && (step==='bench' || step==='shelf')) continue;
     shadow(f.x,f.y+19,18,26);
-    paintStorySprite(f.art,f.x,f.y+20,1,.8);
-    if (step==='intro' || d?.held?.i===i) sparkle(f.x,f.y,t+i);
+    if (f.pieces) brokenShell(f.x,f.y+20,41,f.pieces);
+    else paintStorySprite(f.art,f.x,f.y+20,1,.8);
+    if (step==='intro' || d?.held?.i===i) sparkle(f.x,f.y-18,t+i);
   }
   if (step==='bench') sparkle(384,97,t);
   if (step==='shelf') sparkle(caseX(d.held.i),116,t);

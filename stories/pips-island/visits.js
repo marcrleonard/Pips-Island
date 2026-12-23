@@ -175,6 +175,8 @@ function visitGoal(x,y){
   return [x,y];
 }
 function checkVisitDoor(){
+  if(S.picnic?.bedtime && !S.trans && !S.dialog && S.scene==='island' &&
+      d2(S.player.x,S.player.y,pipDoor.x,pipDoor.y)<25) return goTo('home');
   if (S.dialog || S.trans || S.ending || S.show) return;
   const P=S.player;
   if (S.scene==='island'){
@@ -339,7 +341,13 @@ function drawVisit(t){
   ctx.fillStyle='#382419'; ctx.fillRect(cam.x,cam.y,cam.vw,cam.vh);
   const bright=S.scene==='lighthouse' && beacon().lit && !(t-S.lightAt<.67) && storyTerrain['beacon-lit']?.can;
   drawStoryGround(bright?'beacon-lit':S.scene,...sceneDims(S.scene),()=>{ctx.fillStyle='#ce9756';ctx.fillRect(0,0,600,450);});
-  const ents=[{y:S.player.y,f:()=>S.climbing!=null?drawBedHop():drawPipStyled(t)}];
+  const ents=[{y:S.player.y,f:()=>{
+    if(S.sleeping!=null && t-S.sleeping>=.48){
+      groundContact(125,148,43,7,.42);
+      paintStorySprite('pip-asleep',125,150);
+    } else if(S.climbing!=null)drawBedHop();
+    else drawPipStyled(t);
+  }}];
   if (S.scene==='home' || S.scene==='garden') drawHome(t,ents);
   else if (S.scene==='treehouse'){
     roomCharacter('bramble',165,173,1,1.55);
@@ -354,7 +362,11 @@ function drawVisit(t){
     drawWorkshop(t);
     ents.push({y:178,f:()=>roomCharacter('digby',475,178,-1,1.14)});
     const held=S.home.dig?.held;
-    if (held && (digStep()==='bench' || digStep()==='shelf')) ents.push({y:S.player.y+1,f:()=>paintStorySprite(finds[held.i].art,S.player.x+11*S.player.face,S.player.y-14,1,.44)});
+    if (held && (digStep()==='bench' || digStep()==='shelf')) ents.push({y:S.player.y+1,f:()=>{
+      const x=S.player.x+11*S.player.face,y=S.player.y-14;
+      if (digStep()==='bench') brokenShell(x,y,24,held.turns);
+      else paintStorySprite(finds[held.i].art,x,y,1,.44);
+    }});
   }
   else if (S.scene==='nursery'){
     const n=S.npcs.find(n=>n.id==='nana');

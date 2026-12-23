@@ -5,7 +5,11 @@ const LAST_DAY = Math.max(...STORY.quests.map(q => q.day));
 
 function saveSnapshot(){
   // A finished day saves as the start of the next one (the last day starts over from its morning).
-  if(S.picnic)return {day:1,home:S.home,picnic:S.picnic.served,progress:null};
+  if(S.picnic){
+    if(S.trans || S.climbing!=null)return null;
+    const night=S.picnic.bedtime ? {scene:S.scene,x:S.player.x,y:S.player.y} : undefined;
+    return {day:1,home:S.home,picnic:S.picnic.served,night,progress:null};
+  }
   if (S.ending || S.finished) return { day: Math.min(S.day + 1, LAST_DAY), home:S.home, progress: null };
   // Skip busy moments (talking, scene fades, the light show, Fern playing her tune); the next calm moment saves.
   if (pendingDialogue === S || S.dialog || S.trans || S.show || (S.quests.song && S.quests.song.playing)) return null;
@@ -56,7 +60,8 @@ function restoreSave(d){
   if(d.picnic){
     for(const q of Object.values(S.quests))q.state='done';
     S.shell.taken=true;
-    beginSupper(d.picnic);
+    S.quests.glow.have=4;
+    beginSupper(d.picnic,d.night);
     return;
   }
   const p = d.progress;

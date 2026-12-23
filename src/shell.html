@@ -278,7 +278,7 @@ body {
 /* A read-aloud picture book. The cover is the view from Pip's pillow. */
 #library { max-width:none; max-height:none; padding:0; border:0; background:none; font-family:var(--display); color:#523921; overflow:visible; }
 #library::backdrop { background:radial-gradient(ellipse at 50% 54%,#44291dc9,#140f1aee); }
-#library .shelf { background:#ffefcd; border:5px solid #26595b; border-radius:20px; padding:18px 22px 22px; box-shadow:0 3px #e4cc90,0 7px #275052,0 15px 35px #120a09a8; text-align:center; width:min(94vw,860px); }
+#library .shelf { max-height:94dvh; overflow-y:auto; background:#ffefcd; border:5px solid #26595b; border-radius:20px; padding:18px 22px 22px; box-shadow:0 3px #e4cc90,0 7px #275052,0 15px 35px #120a09a8; text-align:center; width:min(94vw,860px); }
 #library h2 { margin:0 0 14px; font:800 clamp(24px,4.4vmin,40px) var(--display); }
 #library .books { display:flex; flex-wrap:wrap; gap:14px; justify-content:center; }
 #library button { font:inherit; color:inherit; cursor:pointer; border:0; background:none; padding:0; }
@@ -287,6 +287,7 @@ body {
 #library .book:hover .cover,#library .book:focus-visible .cover { transform:translateY(-4px); outline:4px solid #ffca5f; }
 #library .title { font:800 clamp(15px,2.4vmin,21px)/1.15 var(--display); }
 #library .note { font:700 14px var(--display); color:#bc7722; min-height:1em; }
+#library .sleep { background:#26595b; color:#fff6da; border-radius:24px; padding:12px 24px; margin:12px 8px 0; font:800 clamp(18px,2.8vmin,24px) var(--display); }
 #library .close { margin-top:16px; background:#ffca5f; border-radius:24px; padding:10px 26px; font:800 clamp(17px,2.6vmin,22px) var(--display); }
 #bedtime {
   --size:min(46vw,78vh,570px);
@@ -467,6 +468,7 @@ body:has(#recipe.clearing) :is(.hud,#gear) {visibility:hidden}
   <div class="shelf">
     <h2>Pick a book</h2>
     <div class="books"></div>
+    <button class="sleep" hidden>Go to sleep</button>
     <button class="close" aria-label="Not now">Not now</button>
   </div>
 </dialog>

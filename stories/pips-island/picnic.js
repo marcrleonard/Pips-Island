@@ -3,10 +3,10 @@
 // not the animation clock or the guests' temporary positions.
 const supperGuests={
   duck:[1072,995], hog:[1155,951], owl:[1243,965],
-  mole:[1304,1035], mouse:[1240,1110], crab:[1069,1086]
+  mole:[1304,1035], mouse:[1240,1110], crab:[1069,1103]
 };
 const supperX=1179,supperY=1033;
-function beginSupper(served=[]){
+function beginSupper(served=[],night){
   clearGoal();dragging=false;
   S.ending=1;
   S.picnic={served:served.slice(),last:null,playing:false};
@@ -16,10 +16,11 @@ function beginSupper(served=[]){
     Object.assign(n,{scene:'island',x,y,moving:false,route:null,walk:null,digging:false,face:x<supperX?1:-1});
   }
   S.ducklings.forEach((d,i)=>{
-    const x=1016+i*24,y=1013+i*8;
+    const x=1009+i*23,y=1007+i*6;
     Object.assign(d,{x,y,state:'picnic',goal:[x,y]});
   });
   renderQuests();
+  if(night) return headHome(night);
   if(!served.length)speak('pip.picnic.share');
   else if(served.length===Object.keys(supperGuests).length)finishSupper();
 }
@@ -62,11 +63,39 @@ function finishSupper(){
       p.look=p.drift=true;
       later(()=>{p.echo=S.t;seaSong(1);},2300);
       later(()=>{p.look=false;},6900);
-      later(()=>speak('pip.picnic.reply',()=>{
-        S.picnic=null;S.finished=true;saveNow();showEndCard();
-      }),8500);
+      later(()=>speak('pip.picnic.reply',headHome),8500);
     }),7100);
   }),500);
+}
+// Stay in the evening until the player chooses sleep. The Home button can
+// restart the walk after a detour, and a saved evening skips the encore.
+function headHome(night){
+  S.picnic.bedtime=true;
+  S.picnic.drift=false;
+  S.picnic.playing=true;
+  if(night){
+    S.scene=night.scene;
+    Object.assign(S.player,{x:night.x,y:night.y});
+    cam.snap=true;
+  }
+  renderQuests();
+  if(S.scene==='island') setGoal(pipDoor.x,pipDoor.y);
+  saveNow();
+}
+function sleepAfterSupper(){
+  if(!S.picnic?.bedtime || S.scene!=='home' || S.climbing!=null)return;
+  library.close();
+  clearGoal();
+  dragging=false;
+  S.sleeping=S.climbing=S.t;
+  chime([659,523,392],.25);
+  gameDelay(()=>{
+    S.climbing=null;
+    S.picnic=null;
+    S.finished=true;
+    saveNow();
+    showEndCard();
+  },2150);
 }
 function lookToSea(){
   for(const f of [...S.npcs,...S.ducklings,S.player])f.face=1;
@@ -132,7 +161,7 @@ function supperDetails(t){
   const p=S.picnic;
   for(const [id,[x,y]] of Object.entries(supperGuests)){
     const served=p.served.includes(id);
-    if(!served && !p.playing && !S.dialog)sparkle(x,y-56,t+x);
+    if(!served && !p.playing && !S.dialog)sparkle(x,y-(id==='crab'?38:56),t+x);
     if(!served && p.last!==id)continue;
     const u=p.last===id?Math.min(1,(t-p.at)/.4):1;
     const px=supperX+u*(x+(x<supperX?23:-23)-supperX),py=supperY+u*(y+10-supperY);

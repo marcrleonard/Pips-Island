@@ -6881,6 +6881,27 @@
      "id": "pip.picnic.reply",
      "text": "It knows our song! I wonder who’s out there?",
      "direction": "[softly, wondering]"
+    },
+    {
+     "id": "owl.picnic.night.home",
+     "speaker": "owl",
+     "text": "You’ve helped so many friends today, Pip. Off home to bed with you. Sweet dreams!",
+     "direction": "[warmly, proud and affectionate]"
+    },
+    {
+     "id": "pip.picnic.night.home",
+     "text": "I’ll go home and snuggle up in bed. Tomorrow I’m going to find out who sang back!",
+     "direction": "[sleepy but excited at the thought of tomorrow]"
+    }
+   ]
+  },
+  "pip.home.night": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.home.night.shelf",
+     "text": "My glowcap makes such a lovely night-light. I can look at my treasures, then climb into bed.",
+     "direction": "[soft, contented and sleepy]"
     }
    ]
   },
