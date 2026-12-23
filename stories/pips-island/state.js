@@ -22,7 +22,7 @@ function init(){
     crystals: CRYSTALS.map(c => ({...c, flash:0, armed:true})),
     ducklings: [ {x:500,y:1300,state:'hidden'}, {x:1250,y:320,state:'hidden'}, {x:1900,y:950,state:'hidden'} ],
     bushes: [[550,848],[920,520],[1030,1130],[1330,1260],[1800,1500],[620,1460]].map(([x,y]) => ({x,y,berry:true})),
-    shell: { x:220, y:995, taken:false },
+    shell: { x:556, y:1590, taken:false },
     npcs: [
       { id:'owl', name:'Bramble the Owl', x:bigTree.x+112, y:bigTree.y-100, talkAt:{x:bigTree.x+4,y:bigTree.y,r:78}, near:false, perch:true },
       { id:'duck', name:'Mama Duck', x:1450, y:790, near:false },

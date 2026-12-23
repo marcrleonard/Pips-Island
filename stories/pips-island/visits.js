@@ -89,9 +89,9 @@ function trailGoal(x,y){
     return cross(NORTH_PATH,'northArmed');
 }
 function visitGoal(x,y){
-  if (S.scene==='island' && S.day===6 && !passOpen() && x<260 && y>430 && y<973){
+  if(S.scene==='island' && !passOpen() && rockWall(x,y)){
     S.byRockfall=false;
-    return [242,680];
+    return [PASS_STOP.x,PASS_STOP.y];
   }
   if (joinedLand(S.scene)){
     const gx=x+landOffset(S.scene);
@@ -126,15 +126,15 @@ function visitGoal(x,y){
       return [x,y];
     }
     if (S.scene==='workshop') return workshopGoal(x,y);
-    if (x>520 && y<220){ S.atShelf=false; return [640,207]; }
+    if (repliesReady() && x>520 && y<220){ S.atShelf=false; return [640,207]; }
     if (x<258 && y<228){ S.atDesk=false; return [155,223]; }
-    if (Math.abs(x-390)<75 && y<182){ S.atWindow=false; return [390,180]; }
+    if (postOfficeOpen() && Math.abs(x-390)<75 && y<182){ S.atWindow=false; return [390,180]; }
     return [x,y];
   }
   if (S.scene==='moonwake') return moonGoal(x,y);
   if (S.scene==='lighthouse') return towerGoal(x,y);
   if (S.scene==='island'){
-    if (Math.abs(x-mailbox.x)<30 && y>mailbox.y-68 && y<mailbox.y+15){
+    if (postOfficeOpen() && Math.abs(x-mailbox.x)<30 && y>mailbox.y-68 && y<mailbox.y+15){
       S.byMailbox=false;
       return [mailStop.x,mailStop.y];
     }
@@ -142,10 +142,6 @@ function visitGoal(x,y){
     if (Math.abs(x-burrow.x)<65 && y>burrow.y-39 && y<burrow.y+58){
       S.doorArmed=true;
       return [burrow.x,burrow.y+64];
-    }
-    if (S.day<6 && x<188 && Math.abs(y-665)<80){
-      S.byRockfall=false;
-      return [187,685];
     }
   }
   for (const door of Object.values(visits)){
@@ -187,16 +183,16 @@ function checkVisitDoor(){
     if (!near) S.byMailbox=false;
     const checking=P.goal && d2(P.goal.x,P.goal.y,mailStop.x,mailStop.y)<12 &&
       d2(P.x,P.y,mailStop.x,mailStop.y)<12;
-    if (near && !S.byMailbox && !S.picnic && pendingDialogue!==S &&
+    if (postOfficeOpen() && near && !S.byMailbox && !S.picnic && pendingDialogue!==S &&
         (checking || (!P.moving && !P.goal))){
       S.byMailbox=true;
       chime([659,880],.1);
       return openPost(true);
     }
     if (!passOpen()){
-      const close=P.x<ROCKWALL_X+62 && P.y>ROCKWALL_TOP && P.y<ROCKWALL_BOTTOM;
+      const close=P.x<rockfallEdge(P.y)+57 && P.y>ROCKWALL_TOP && P.y<ROCKWALL_BOTTOM;
       if (!close) S.byRockfall=false;
-      if (close && !S.byRockfall && (!P.goal || (P.goal.x<ROCKWALL_X+40 && P.goal.y>ROCKWALL_TOP && P.goal.y<ROCKWALL_BOTTOM))){
+      if (close && !S.byRockfall && (!P.goal || (P.goal.x<=PASS_STOP.x+8 && P.goal.y>ROCKWALL_TOP && P.goal.y<ROCKWALL_BOTTOM))){
         S.byRockfall=true;
         return S.day>=6 ? clearingInvite() : speak('pip.west.blocked');
       }
@@ -249,7 +245,10 @@ function visitWelcome(){
     S.home.dig={display:[],held:null};
     return inviteDig();
   }
-  if (S.scene==='treehouse' && !S.home.post?.[S.day]) return speak(S.day<2?'owl.post.dream':'owl.post.hello');
+  if (S.scene==='treehouse'){
+    if (!postOfficeOpen()) return speak('owl.post.dream');
+    if (!S.home.post?.[S.day]) return speak('owl.post.hello');
+  }
   if (S.scene==='home' || S.scene==='garden') return homeWelcome();
   const e=S.quests.eels;
   if (S.scene==='nursery' && e.state==='done' && !S.home.bathInvite) return inviteBath();
@@ -293,16 +292,13 @@ function updateVisit(){
   if (S.scene==='home' || S.scene==='garden') return updateHome();
   if (S.scene==='treehouse'){
     const windowSeat=d2(P.x,P.y,390,180)<21;
-    if (windowSeat && !S.atWindow && S.day>1) speak('owl.post.view.'+S.day);
+    if (windowSeat && !S.atWindow && postOfficeOpen()) speak('owl.post.view.'+S.day);
     S.atWindow=windowSeat;
     const near=d2(P.x,P.y,155,223)<30;
     if (near && !S.atDesk) openPost(true);
     S.atDesk=near;
     const shelf=d2(P.x,P.y,640,207)<32;
-    if (shelf && !S.atShelf){
-      if (postArchive().length) openPost(false,true);
-      else speak('owl.post.shelf');
-    }
+    if (shelf && !S.atShelf && repliesReady()) openPost(false,true);
     S.atShelf=shelf;
     return;
   }
@@ -347,9 +343,11 @@ function drawVisit(t){
   if (S.scene==='home' || S.scene==='garden') drawHome(t,ents);
   else if (S.scene==='treehouse'){
     roomCharacter('bramble',165,173,1,1.55);
-    sparkle(104,114,t);
-    sparkle(643,138,t+1);
-    sparkle(395,99,t+2);
+    if (postOfficeOpen()){
+      sparkle(104,114,t);
+      if (repliesReady()) sparkle(643,138,t+1);
+      sparkle(395,99,t+2);
+    }
   }
   else if (S.scene==='echo') drawEcho(t);
   else if (S.scene==='workshop'){

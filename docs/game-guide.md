@@ -147,7 +147,7 @@ Two extra plots have their own stories. The star goes to the lower right. **Sorr
 
 ![Bramble’s treehouse](screenshots/treehouse.jpg)
 
-**The post office opens on Day 2.** On Day 1 Bramble only says he’d like to start one, and the mailbox and desk say “not yet”. From Day 2, tap the red mailbox at the oak or stop beside it to check the post. It sparkles when a letter is ready to sort. You can also climb the ladder and use the desk on the left. Bramble explains the mix-up and asks for help. Choose **Maybe later** to keep exploring or **I’ll help!** to hear how to play. The middle window has a different observation each morning. The right shelf holds answers from friends. Once there are replies, Pip can also read them at home.
+**The post office opens on Day 2.** On Day 1 Pip can explore the treehouse. Bramble is still setting up and asks Pip to come back tomorrow. From Day 2, tap the red mailbox at the oak or stop beside it to check the post. It sparkles when a letter is ready to sort. You can also climb the ladder and use the desk on the left. Bramble explains the mix-up and asks for help. Choose **Maybe later** to keep exploring or **I’ll help!** to hear how to play. The middle window has a different observation each morning. The right shelf starts sparkling after the first delivery. Tap it to read replies from friends. Once there are replies, Pip can also read them at home.
 
 Each day has three letters. The first is available at the mailbox and the desk. The second opens once Pip discovers the day’s destination. Deliver that second letter to unlock a letter **from** its recipient. The starting choices are three faces on Days 2 and 3, then four for the last three mornings.
 
@@ -185,7 +185,7 @@ The following route includes optional visits at natural pauses. Skip any section
 3. **Search the northern edge.** Check near the top of the island below the mist. The North Path is closed today. You can find the duckling without entering the mist.
 4. **Loop down the east.** Visit the grass east of the central clearing, then continue toward Grandpa Crab on the southeast shore. He’s missing his shell. Remember that the coast continues all the way around.
 5. **Look for berries along the way.** Walk through fruiting bushes. There are six possible bushes and Hazel needs five. A comfortable route passes the bushes above the oak to the west, below the clearing, farther southeast and near the eastern beach. Two more are on Hazel’s side of the island.
-6. **Cross the south.** Search the grass southwest of the clearing around the home orchard. The third duckling joins the procession. Keep going west and then north along the shoreline for Grandpa’s shell on the beach below the west trail.
+6. **Cross the south.** Search the grass southwest of the clearing around the home orchard. The third duckling joins the procession. Keep going west along the shoreline, south of Pip’s house, for Grandpa’s shell on the beach. (It used to lie below the west pass, which is now walled by rocks.)
 7. **Make the deliveries.** Visit Hazel beside her cottage with five berries. Return to Mama Duck and watch the little ones join her in the water. Bring the shell across the island to Grandpa. Finish each thank-you conversation.
 8. **Optional · Go home.** Duck inside the green door. Check the broken stairs, read the picture book to the last page and look for its star outside. Keeping the star for a few mornings is part of the story.
 

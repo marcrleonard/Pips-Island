@@ -34,6 +34,7 @@ const westNeck=[[1380,622],[1515,571],[1550,368],[1650,410],[1805,423],[1900,469
   [1990,500],[2024,880],[1830,849],[1670,814],[1430,872],[1370,832]];
 function landWalk(x,y){
   if (x>=islandOrigin+15) return walkable(x-islandOrigin,y);
+  if(!passOpen() && x>=islandOrigin) return false;
   return (x<1536 && westWalk('downs',x,y)) || (x>1370 && inPoly(westNeck,x,y));
 }
 function followWestTrail(){
@@ -314,7 +315,29 @@ function updateWest(dt){
 }
 // Only the flower passage in Starbell Hollow has a gate. The island
 // and Heather Downs meet along an unbroken trail at their shared edge.
-let rockfallBands=null;
+let rockfallBands=null, rockfallProfile=null;
+// Cache the outside of the heap once. Include Pip's half-width and the
+// projecting stones at the ends, where a rectangular gate missed the beach.
+function rockfallEdge(y){
+  if(S.day===6){
+    let edge=205;
+    for(const [x,base] of CLEAR_SPOTS){
+      if(y>=base-72 && y<=base+24) edge=Math.max(edge,x+78);
+    }
+    return edge;
+  }
+  if(!rockfallProfile){
+    rockfallBands??=makeRockfall();
+    rockfallProfile=new Uint16Array(H+1);
+    for(const band of rockfallBands) for(const [x,base,k,,shape] of band.rocks){
+      const [,top,w,h]=STORY_ART.sprites[shape].draw;
+      const right=Math.ceil(x+w*k/2+24);
+      for(let row=Math.floor(base+top*k)-6;row<=base+(top+h)*k+12;row++)
+        rockfallProfile[row]=Math.max(rockfallProfile[row],right);
+    }
+  }
+  return rockfallProfile[Math.round(y)]||0;
+}
 function makeRockfall(){
   const R=(()=>{let a=7;return()=>(a=(a*16807)%2147483647)/2147483647;})(), rocks=[];
   for(let y=ROCKWALL_TOP-10;y<ROCKWALL_BOTTOM+30;y+=17){

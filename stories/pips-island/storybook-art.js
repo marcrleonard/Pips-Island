@@ -165,6 +165,10 @@ function loadStoryAtlas(group){
   });
 }
 
+const pipEyes={
+  'pip-idle-pose':[[113.3,38.6,8,7.4,-.25],[137.4,23.1,3.1,5.1,-.51]],
+  'close-pip-idle-pose':[[114.1,39.6,8.1,7.6,-.25],[139,25,3.35,5.3,-.51]]
+};
 function paintStorySprite(name, x, y, face = 1, scale = 1, angle = 0){
   const sprite = STORY_ART.sprites[name];
   const image = loadStoryAtlas(sprite.atlas).bmp;
@@ -177,6 +181,23 @@ function paintStorySprite(name, x, y, face = 1, scale = 1, angle = 0){
   ctx.scale(face*scale,scale);
   if (angle) ctx.rotate(angle);
   ctx.drawImage(image,...sprite.rect,dx,dy,w,h);
+  if (pipEyes[name] && (S.t+1.1)%4.35<.14){
+    // Keep the exact idle painting and registration. Sample the fur above each
+    // eye from this same atlas, in coordinates of the 175 × 214 outdoor pose.
+    const [sx,sy,sw,sh]=sprite.rect;
+    ctx.translate(dx,dy);
+    ctx.scale(w/175,h/214);
+    for(const [ex,ey,rx,ry,angle] of pipEyes[name]){
+      ctx.save();
+      ctx.translate(ex,ey);ctx.rotate(angle);
+      ctx.beginPath();ctx.ellipse(0,0,rx,ry,0,0,Math.PI*2);ctx.clip();
+      ctx.drawImage(image,sx+(ex-rx-17)*sw/175,sy+(ey-ry-6)*sh/214,
+        2*rx*sw/175,2*ry*sh/214,-rx,-ry,2*rx,2*ry);
+      ctx.strokeStyle='#542916';ctx.lineWidth=1.45;ctx.lineCap='round';
+      ctx.beginPath();ctx.moveTo(-rx*.84,0);ctx.quadraticCurveTo(0,ry*.66,rx*.84,0);ctx.stroke();
+      ctx.restore();
+    }
+  }
   ctx.restore();
   return true;
 }

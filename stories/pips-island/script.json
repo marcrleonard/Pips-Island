@@ -6425,7 +6425,7 @@
    "lines": [
     {
      "id": "owl.post.dream",
-     "text": "Hoo hoo, Pip! Welcome to my treehouse. I have a big idea. I want to start a post office, so friends can send each other letters! Ask me again tomorrow.",
+     "text": "Hoo hoo, Pip! I’m turning my treehouse into a post office. Come back tomorrow for our first letters!",
      "direction": "[gentle, friendly, speaking slowly to a young helper]"
     }
    ]
@@ -6435,7 +6435,7 @@
    "lines": [
     {
      "id": "owl.post.dream.desk",
-     "text": "Not yet, Pip! My desk is still empty. Soon it will be full of letters.",
+     "text": "I’m still getting things ready, Pip. We open tomorrow!",
      "direction": "[gentle, friendly, speaking slowly to a young helper]"
     }
    ]

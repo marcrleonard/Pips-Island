@@ -20,6 +20,8 @@ const postRoutes=[
   const choices=entry.split(' ');
   return {id:d*3+i,day:d+1,i,to:choices[0],choices};
 }));
+const postOfficeOpen=()=>S.day>=2;
+const repliesReady=()=>postOfficeOpen() && postRoutes.some(row=>row.some(l=>postState(l)===2));
 const todayPost=()=>postRoutes[S.day-1];
 const postState=l=>S.home.post?.[l.day]?.[l.i]||0;
 const postId=(l,part)=>'owl.post.'+l.id+'.'+part;
@@ -31,7 +33,7 @@ function availablePost(l){
   return l.i===0 || (l.i===1 ? routeOpen() : postState(todayPost()[1])===2);
 }
 function mailFor(id){
-  if (!S.home.post?.[S.day]) return;
+  if (!postOfficeOpen() || !S.home.post?.[S.day]) return;
   return todayPost().find(l=>l.to===id && postState(l)===1);
 }
 function deliverPost(l){
@@ -41,6 +43,7 @@ function deliverPost(l){
   return [postId(l,'note'),postId(l,'answer'),l.i===1 && 'owl.post.reply',done && 'owl.post.done'];
 }
 function postHud(){
+  if (!postOfficeOpen()) return;
   const bag=S.home.post?.[S.day];
   const home=S.scene==='home' && postArchive().length;
   if (S.ending) return;
@@ -60,7 +63,8 @@ let postVoice=null;
 async function openPost(start=false,archive=false){
   if (S.dialog || S.trans || S.ending || recipe.open || S.show || S.quests.song?.playing || S.climbing!=null || reader.open) return;
   // Day 1 is for the island, the burrow and the picnic. Bramble only hints at the post for now.
-  if (S.day<2) return start ? speak('owl.post.dream.desk') : undefined;
+  if (!postOfficeOpen()) return start && S.scene==='treehouse' ? speak('owl.post.dream.desk') : undefined;
+  if (archive && !repliesReady()) return;
   const state=S, scene=S.scene;
   clearGoal();dragging=false;
   for (const k in keys) keys[k]=false;

@@ -283,8 +283,6 @@ function drawOtter(P,t){
     if (P.moving) pose='pip-stride'+(Math.floor(P.walk*2/Math.PI)%4);
     else if (S.cheerUntil>t) pose='pip-cheer';
     else if (talking) pose=Math.sin(t*5)>.1?'pip-say':'pip-talking';
-    else if ((t+1.1)%4.35<.14) pose='pip-blink';
-    else if (t%12>10.55) pose='pip-look';
   }
   if (S.scene==='workshop' && S.home.dig?.held && storyAtlases['pip-hold']?.bmp){
     const frame=P.moving ? Math.floor(P.walk*2/Math.PI)%4 : 1;

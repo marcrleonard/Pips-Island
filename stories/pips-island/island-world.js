@@ -56,9 +56,13 @@ function northLimit(x){
   if (S.day>=4 && dx<42) return NORTH_PATH.y-14;
   return 261+Math.min(195,dx*.22);
 }
-// A heap of fallen rocks fills the whole mouth of the western pass until Day 6.
-function rockWall(x,y){ return x<ROCKWALL_X && y>ROCKWALL_TOP && y<ROCKWALL_BOTTOM; }
-const ROCKWALL_X=205, ROCKWALL_TOP=440, ROCKWALL_BOTTOM=960;
+// Keep the original scatter bounds separate from the edge Pip can approach.
+const ROCKWALL_TOP=440, ROCKWALL_BOTTOM=960;
+const PASS_STOP={x:264,y:680};
+function rockWall(x,y){
+  if(y<350 || y>1030 || x>350) return false;
+  return x<rockfallEdge(y);
+}
 function walkable(x,y){
   if (y<northLimit(x) || (!headland(x,y) && edgeD(x,y)<-32)) return false;
   if (!passOpen() && rockWall(x,y)) return false;

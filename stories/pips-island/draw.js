@@ -88,7 +88,7 @@ function drawIsland(t){
     cached('oak-mailbox',x,y,[-24,-56,24,9],()=>{
       seatInGrass(x,y,10,0,()=>paintStorySprite('postbox',x,y,1,.84));
     },{shadow:10,h:48});
-    if (S.day>=2 && todayPost().some(l=>availablePost(l) && !postState(l))) sparkle(x,y-45,t);
+    if (postOfficeOpen() && todayPost().some(l=>availablePost(l) && !postState(l))) sparkle(x,y-45,t);
   }});
   const {y}=visits.treehouse;
   const oakBox=[-190,-270,190,54];
