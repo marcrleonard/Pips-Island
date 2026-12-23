@@ -54,7 +54,8 @@ function drawIsland(t){
   if (S.home.star==='orchard') drawFallenStar(t);
   // y-sorted entities
   const ents = [];
-  if(!passOpen()) addRockfall(ents);
+  if(S.day===6 && !passOpen()) addClearingRocks(ents);
+  else if(!passOpen()) addRockfall(ents);
   else paintStorySprite('pass-trail',148,667,1,1,.39);
   ents.push({y:pipDoor.y-22, f:()=>drawPipHouse(t)});
   trees.forEach((tree, i) => {
@@ -89,18 +90,19 @@ function drawIsland(t){
     },{shadow:10,h:48});
     if (S.day>=2 && todayPost().some(l=>availablePost(l) && !postState(l))) sparkle(x,y-45,t);
   }});
-  const {x,y}=visits.treehouse;
+  const {y}=visits.treehouse;
   const oakBox=[-190,-270,190,54];
   ents.push({y,f:()=>faded(bigTree.x,y,[-154,-270,190,54],()=>{
-    if(!S.ending) shadow(x,y,17,42);
     cached(S.ending?'bigtree':'oak-post',bigTree.x,bigTree.y,oakBox,()=>{
       drawBigTree(0);
       if(S.ending)return;
-      ctx.save();ctx.translate(x,y);ctx.rotate(.425);ctx.scale(.76,1.17);
-      ctx.shadowColor='rgba(43,26,10,.62)';ctx.shadowBlur=4;
-      ctx.shadowOffsetX=4;ctx.shadowOffsetY=5;
-      paintStorySprite('post-ladder',0,0);ctx.restore();
-      for(const side of [-1,1])groundContact(x+side*13,y+side*6,7,2.6,.58);
+      // Branch treads follow the root up to the hollow and fade with the bark.
+      ctx.save();
+      ctx.shadowColor='rgba(43,22,8,.78)';ctx.shadowBlur=3;
+      ctx.shadowOffsetX=2;ctx.shadowOffsetY=4;
+      const steps=[[-46,23,.04],[-35,7,-.08],[-31,-10,.09],[-20,-26,-.06],[-17,-42,.08],[-7,-57,-.04]];
+      steps.forEach(([dx,dy,a],i)=>paintStorySprite('steps-frame'+i,bigTree.x+dx,bigTree.y+dy,1,1-i*.035,a));
+      ctx.restore();
     });
   })});
   ents.push({y:house.y, f:() => { cached('house'+S.quests.berry.state, house.x, house.y, [-75,-114,74,20], () => seatInGrass(house.x,house.y+4,54,20,()=>drawHouse(0)), {shadow:50, shy:1, h:94}); }});
@@ -116,7 +118,15 @@ function drawIsland(t){
     if (n.id==='duck' && S.day>=2 && !S.ending) return;
     ents.push({y:n.y, f:() => drawNpcStyled(n,t,false)});
   });
-  if(S.scene==='island') ents.push({y:S.player.y, f:() => drawPipStyled(t)});
+  if(S.scene==='island'){
+    if (clearingOpen) {
+      // Walk to the verge for a clear view without changing the saved position.
+      const u=clearEase(clearView.t/.7);
+      const p={...S.player,x:S.player.x+(293-S.player.x)*u,y:S.player.y+(692-S.player.y)*u,
+        moving:u<1,walk:clearView.t*12,face:u<1 && S.player.x<293?1:-1};
+      ents.push({y:p.y,f:()=>{shadow(p.x,p.y+4,16,56);drawOtter(p,t);}});
+    } else ents.push({y:S.player.y, f:() => drawPipStyled(t)});
+  }
   if (S.day >= 4) ents.push({y:NORTH_PATH.y+NP_SIGN.dy, f:drawNorthSign});
   // swimming ducklings sit on pond, draw before entities sorted (pond is ground)
   S.ducklings.forEach(d => { if (d.state==='swim') styled(d.x, d.y, [-26,-24,26,8], () => drawSwimDuck(d.x,d.y,d.face||1,t, S.day>=2 ? 1.35 : 1), {key:'swim:'+S.ducklings.indexOf(d), fps:12}); });

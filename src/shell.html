@@ -344,7 +344,7 @@ body {
 #recipe::backdrop { background:#271707b8; }
 #recipe header { display:flex; align-items:center; gap:5px; padding:5px; }
 #recipe .instruction { flex:1; font:800 clamp(15px,3.5vmin,25px)/1.1 var(--display); text-align:center; }
-#recipe .station { position:relative; aspect-ratio:3/2; }
+#recipe .station { touch-action:none; position:relative; aspect-ratio:3/2; }
 #recipe canvas { width:100%; height:100%; display:block; }
 #recipe .station button { position:absolute; border:none; background:none; padding:0; cursor:pointer; touch-action:none; }
 #recipe .station button:focus-visible { outline:3px solid #fff5af; border-radius:35%; }
@@ -352,6 +352,21 @@ body {
 #recipe header button { border:0; background:#efbb65; border-radius:100%; font:800 24px/1 var(--display); color:#573719; width:42px; height:42px; cursor:pointer; }
 #recipe .counter { font:800 clamp(15px,3.5vmin,22px) var(--display); padding:0 6px; }
 @media (max-height:350px){ #recipe {width:104vh;} }
+/* Clearing uses the island camera beneath a transparent layer of touch targets. */
+body:has(#recipe.clearing) :is(.hud,#gear) {visibility:hidden}
+#recipe.clearing {inset:0; width:100%; height:100%; max-width:none; max-height:none; margin:0; background:none; border:0; box-shadow:none; overflow:hidden; border-radius:0}
+#recipe.clearing::backdrop {background:none}
+#recipe.clearing header {position:relative; margin:6px auto; width:min(93vw,490px); background:#ffefceef; border-radius:40px; box-shadow:0 3px 7px #40201044; z-index:1}
+#recipe.clearing .station {position:absolute; inset:0; aspect-ratio:auto; --slot-width:min(16vw,17vh,110px)}
+#recipe.clearing .station>canvas {display:none}
+#recipe.clearing .helper, #recipe.clearing .pile span {background:#fff0cfed; color:#583516; box-shadow:0 3px 0 #875125aa,0 5px 12px #43220833; border-radius:18px; font:800 clamp(13px,2.6vmin,21px)/1.15 var(--display)}
+#recipe.clearing .helper {width:calc(var(--slot-width) - 4px); left:calc(50% + var(--slot) * var(--slot-width)); bottom:10px; translate:-50% 0; padding:2px 3px 6px}
+#recipe.clearing .helper canvas {height:auto}
+#recipe.clearing .pile {width:clamp(60px,19vmin,145px); height:clamp(49px,15vmin,116px); translate:-50% -68%; display:grid; justify-items:center; align-items:end}
+#recipe.clearing .pile span {display:block; padding:4px 11px}
+#recipe.clearing .helper.picked,#recipe.clearing .picked span {background:#ffe083;outline:3px solid #fff7ce}
+#recipe.clearing .helper.picked {bottom:17px}
+#recipe.clearing .working .pile {visibility:hidden}
 </style>
 
 <canvas id="game" aria-label="Pip's Island game world"></canvas>

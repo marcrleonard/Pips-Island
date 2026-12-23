@@ -51,7 +51,7 @@ function soundscape(){
   const m=soundMix??=makeMix(actx),now=actx.currentTime;
   if(now<m.next)return;
   m.next=now+.065;
-  const sc=S.scene, quiet=!running||S.finished||document.hidden||reader.open||recipe.open||!!S.trans;
+  const sc=S.scene, quiet=!running||S.finished||document.hidden||reader.open||(recipe.open && !clearingOpen)||!!S.trans;
   const cave=sc==='cave'||sc==='workshop'||sc==='echo';
   const surf=['cove','isle','strand','lagoon','moonwake','bluff','gannet'].includes(sc);
   const meadow=['island','downs','vale','highland','meadow','garden','treehouse'].includes(sc);

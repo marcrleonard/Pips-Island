@@ -40,7 +40,7 @@ function recipeHint(){
   playConversationVoice('hog.recipe.'+(stage==='gather'?'match':stage==='berries'?'pick':stage==='mix'?'measure':'stir'));
 }
 function leaveRecipe(){
-  clearingOpen=false;
+  if(clearingOpen) closeClearing();
   if (S.scene==='nursery') stopPuffTune();
   postVoice=null;
   recipe.close(); stopVoice(); dragging=false;

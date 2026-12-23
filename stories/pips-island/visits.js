@@ -34,6 +34,7 @@ function visitWalkable(sc,x,y){
   if (wideHall(sc)){
     if (x<26 || x>754 || y>345) return false;
     const oak=sc==='treehouse', pier=Math.abs(Math.abs(x-390)-127);
+    if (sc==='workshop' && d2(x,y,475,178)<34) return false;
     if (pier<30 && y<(oak?206:181)) return false;
     if (y>(oak?305:285) && Math.abs(x-390)>(oak?49:42) && Math.abs(x-390)<110) return false;
     return y>=(oak ? (x<278?198:x>498?187:171) : (x>505?178:158));
@@ -88,6 +89,10 @@ function trailGoal(x,y){
     return cross(NORTH_PATH,'northArmed');
 }
 function visitGoal(x,y){
+  if (S.scene==='island' && S.day===6 && !passOpen() && x<260 && y>430 && y<973){
+    S.byRockfall=false;
+    return [242,680];
+  }
   if (joinedLand(S.scene)){
     const gx=x+landOffset(S.scene);
     if (gx<islandOrigin){
@@ -216,7 +221,7 @@ function enterVisit(T){
   }
   else Object.assign(S.player,{x:300,y:T.to==='home' || T.to==='garden' || T.to==='lighthouse' ? 284 : 333});
   S.atWindow=S.atDesk=S.atShelf=false;
-  S.echoTarget=null; S.digTarget=null; S.atRocks=false;
+  S.echoTarget=null; S.digTarget=null; S.atBench=false; S.atRocks=false;
   S.bathTarget=-1; S.byBreakfast=false; S.homeNear=null; S.keepsake=-1; S.bloom=null; S.nearBell=-1;
   if (T.to==='nursery' || T.from==='nursery'){
     const n=S.npcs.find(n=>n.id==='nana');
@@ -349,8 +354,7 @@ function drawVisit(t){
   else if (S.scene==='echo') drawEcho(t);
   else if (S.scene==='workshop'){
     drawWorkshop(t);
-    const held=S.home.dig?.held;
-    if (held) ents.push({y:S.player.y+1,f:()=>paintStorySprite(finds[held.i].art,S.player.x+11*S.player.face,S.player.y-14,1,.44)});
+    ents.push({y:178,f:()=>roomCharacter('digby',475,178,-1,1.14)});
   }
   else if (S.scene==='nursery'){
     const n=S.npcs.find(n=>n.id==='nana');

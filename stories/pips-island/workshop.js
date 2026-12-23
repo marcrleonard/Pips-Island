@@ -32,13 +32,13 @@ function workshopGoal(x,y){
   // Finding a new path to the same station keeps it chosen.
   if (S.digTarget && S.digTarget.x===x && S.digTarget.y===y) return [x,y];
   S.digTarget=null;
-  if (y>202) return [x,y];
+  if (y>222) return [x,y];
   let spot;
   if (x<171) spot=nearestRock(x,y);
   else if (x>532){
     const i=Math.max(0,Math.min(2,Math.round((x-576)/70)));
     spot={kind:'case',i,x:caseX(i),y:197};
-  } else if (Math.abs(x-390)<104) spot={kind:'bench',x:390,y:197};
+  } else if (Math.abs(x-390)<104) spot={kind:'bench',x:377,y:198};
   if (!spot) return [x,y];
   S.digTarget=spot;
   return [spot.x,spot.y];
@@ -59,9 +59,15 @@ function updateWorkshop(){
   const byRocks=p.x<171 && p.y<216;
   if (!byRocks) S.atRocks=false;
   else if (!spot && !S.atRocks && !p.target && !p.moving && (step==='intro' || step==='brush')) spot=nearestRock(p.x,p.y);
+  // Walking up works too. Only trigger once on arrival, even if the child closes the puzzle.
+  const atBench=Math.abs(p.x-384)<63 && p.y<215;
+  if(!atBench) S.atBench=false;
+  if(!spot && atBench && !S.atBench && step==='bench' && !p.goal && !p.moving)
+    spot={kind:'bench'};
   if (!spot) return;
+  if(spot.kind==='bench') S.atBench=true;
   if (byRocks) S.atRocks=true;
-  clearGoal();S.digTarget=null;
+  clearGoal();p.moving=false;S.digTarget=null;
   if (spot.kind==='rock' && step==='intro' && !d.display.includes(spot.i)){
     if (!d.accepted && !d.display.length) return inviteDig(()=>startRock(d,spot.i));
     return startRock(d,spot.i);
@@ -81,7 +87,6 @@ function updateWorkshop(){
 }
 function drawWorkshop(t){
   const d=S.home.dig, step=digStep();
-  roomCharacter('digby',451,178,-1,1.35);
   finds.forEach((f,i)=>{
     if (d?.display.includes(i)) paintStorySprite(f.art,caseX(i),129);
     else if (step==='intro' || (step==='brush' && d.held.i===i)) sparkle(f.x,f.y,t+i);
@@ -92,6 +97,7 @@ function drawWorkshop(t){
 function openFossil(){
   dragging=false;
   for (const k in keys) keys[k]=false;
+  cancelAnimationFrame(dustFrame);
   paintFossil();
   recipe.showModal();
   playConversationVoice('mole.shop.'+(digStep()==='brush'?'brush':'turn'));
@@ -102,29 +108,130 @@ function fossilHint(){
   const step=digStep();
   playConversationVoice('mole.shop.'+(step==='brush'?'brush':step==='shelf'?'shelf':'hint'));
 }
-function brushRock(i){
-  const h=S.home.dig.held;
-  if (!h.dust.includes(i)) return;
-  h.dust.splice(h.dust.indexOf(i),1);
-  chime([392+55*(9-h.dust.length)],.05);
-  if (!h.dust.length){
-    leaveRecipe();renderQuests();speak('mole.shop.bench');
-  } else paintFossil();
+// Save a small opacity map, so even a half-brushed fossil survives a trip home.
+// Each cell is eight brush-space pixels. The enlarged mask softens the edges.
+const dustSide=54;
+let dustLayer, dustMask, dustFrame=0;
+function dustField(h){
+  if(h.grit) return h.grit;
+  // Only count dirt that is visible on the irregular outline of this stone.
+  const mask=document.createElement('canvas');
+  mask.width=mask.height=dustSide;
+  const g=mask.getContext('2d'),{atlas,rect}=STORY_ART.sprites[finds[h.i].art];
+  const k=423/(8*Math.max(rect[2],rect[3]));
+  g.drawImage(storyAtlases[atlas].bmp,...rect,27-rect[2]*k/2,27-rect[3]*k/2,rect[2]*k,rect[3]*k);
+  const pixels=g.getImageData(0,0,dustSide,dustSide).data;
+  const grit=Array.from({length:dustSide**2},(_,i)=>{
+    if(pixels[i*4+3]<100)return 0;
+    const x=(i%dustSide-26.5)*8,y=(Math.floor(i/dustSide)-26.5)*8;
+    const r=Math.min(...h.dust.map(j=>d2(x,y,...dustSpots[j])));
+    return Math.round(255*Math.min(1,Math.max(0,(84-r+6*Math.sin(i*37))/25)));
+  });
+  h.covered=grit.reduce((sum,a)=>sum+a,0);
+  return h.grit=grit;
 }
-// Keep pointer capture on the panel as each newly exposed patch replaces its button.
+function drawFossilDust(h,hint){
+  const grit=dustField(h);
+  if(!dustMask){
+    dustMask=document.createElement('canvas');
+    dustMask.width=dustMask.height=dustSide;
+    dustLayer=document.createElement('canvas');
+    dustLayer.width=dustLayer.height=648;
+  }
+  const g=dustMask.getContext('2d'), mask=g.createImageData(dustSide,dustSide);
+  let total=0, thickest=0;
+  grit.forEach((a,i)=>{
+    mask.data[4*i+3]=a;
+    total+=a;
+    if(a>grit[thickest]) thickest=i;
+  });
+  g.putImageData(mask,0,0);
+  const layer=dustLayer.getContext('2d');
+  layer.globalCompositeOperation='copy';
+  layer.drawImage(storyTerrain.workshop.can,40,826,480,480,0,0,648,648);
+  layer.globalCompositeOperation='destination-in';
+  layer.drawImage(dustMask,0,0,648,648);
+  const {atlas,rect}=STORY_ART.sprites[finds[h.i].art];
+  const k=635/Math.max(rect[2],rect[3]);
+  layer.drawImage(storyAtlases[atlas].bmp,...rect,324-rect[2]*k/2,324-rect[3]*k/2,rect[2]*k,rect[3]*k);
+  bench.drawImage(dustLayer,144,24,432,432);
+  recipeLabel('Sweep your paw across the dirt',Math.min(100,Math.round((1-total/h.covered)*110))+'%');
+  if(hint){
+    bench.strokeStyle='#ffe9a2';bench.lineWidth=4;
+    bench.beginPath();bench.arc(148+8*(thickest%dustSide),28+8*Math.floor(thickest/dustSide),27,0,Math.PI*2);bench.stroke();
+  }
+}
+// Interpolate between events so a fast finger doesn't leave holes in the stroke.
+function brushStroke(h,from,to){
+  const grit=dustField(h), dist=d2(...from,...to);
+  const radius=37-S.home.dig.display.length*4;
+  if(dist<2)return;
+  const count=Math.ceil(dist/9);
+  for(let j=1;j<=count;j++){
+    const x=from[0]+(to[0]-from[0])*j/count,y=from[1]+(to[1]-from[1])*j/count;
+    const u=Math.round((x-148)/8),v=Math.round((y-28)/8);
+    for(let row=Math.max(v-5,0);row<=Math.min(v+5,53);row++){
+      for(let col=Math.max(u-5,0);col<=Math.min(u+5,53);col++){
+        const i=col+row*dustSide,d=d2(x,y,148+col*8,28+row*8);
+        if(d<radius) grit[i]=Math.round(grit[i]*Math.min(1,d/radius)**2);
+      }
+    }
+  }
+  const left=grit.reduce((sum,a)=>sum+a,0);
+  if(left<h.covered*.095){
+    cancelAnimationFrame(dustFrame);
+    h.dust=[];delete h.grit;delete h.covered;delete h.drifts;
+    chime([523,659,784],.12);
+    leaveRecipe();renderQuests();speak('mole.shop.bench');return;
+  }
+  const drifts=h.drifts||0, threshold=drifts===0?.8:.47;
+  if(drifts<(S.home.dig.display.length?2:1) && left<h.covered*threshold){
+    h.drifts=drifts+1;
+    settleDust(h,to);
+  }
+  paintFossil();
+}
+function settleDust(h,[x,y]){
+  cancelAnimationFrame(dustFrame);
+  const start=performance.now();
+  function drift(now){
+    if(!recipe.open || S.scene!=='workshop'||S.home.dig.held!==h || !h.grit)return;
+    const t=Math.min(1,(now-start)/740);
+    const cx=Math.max(265,Math.min(455,x))+36*t-18,cy=Math.max(145,Math.min(300,y))+t*32;
+    if(t===1){
+      // A finite wisp can settle on an exposed patch, never across the whole find.
+      h.grit.forEach((a,i)=>{
+        const d=d2(cx,cy,148+8*(i%dustSide),28+8*Math.floor(i/dustSide));
+        if(d<48)h.grit[i]=Math.max(a,Math.round(145*(1-d/48)));
+      });
+    }
+    paintFossil();
+    if(t<1){
+      bench.save();bench.globalAlpha=.55*Math.sin(t*Math.PI);
+      postPicture('dust-3',cx,cy,123);bench.restore();
+      dustFrame=requestAnimationFrame(drift);
+    }
+  }
+  dustFrame=requestAnimationFrame(drift);
+}
 station.addEventListener('pointerdown',e=>{
-  if (S.scene!=='workshop' || !e.isPrimary || digStep()!=='brush') return;
-  const r=station.getBoundingClientRect();
+  if(S.scene!=='workshop' || !e.isPrimary || digStep()!=='brush')return;
+  const h=S.home.dig.held, r=station.getBoundingClientRect();
+  e.preventDefault();
+  const point=p=>[(p.clientX-r.left)*720/r.width,(p.clientY-r.top)*480/r.height];
+  let last=point(e);
   const sweep=p=>{
-    if (!recipe.open || digStep()!=='brush') return;
-    const x=(p.clientX-r.left)*720/r.width-360, y=(p.clientY-r.top)*480/r.height-240;
-    const i=S.home.dig.held.dust.find(i=>d2(x,y,...dustSpots[i])<55);
-    if (i!==undefined) brushRock(i);
+    if(p.pointerId!==e.pointerId || !recipe.open || digStep()!=='brush')return;
+    const next=point(p);
+    if(d2(...last,...next)<2)return;
+    brushStroke(h,last,next);last=next;
   };
   station.setPointerCapture(e.pointerId);
   station.addEventListener('pointermove',sweep);
-  station.addEventListener('lostpointercapture',()=>station.removeEventListener('pointermove',sweep),{once:true});
-  sweep(e);
+  station.addEventListener('lostpointercapture',()=>{
+    station.removeEventListener('pointermove',sweep);
+    if(S.home.dig?.held===h)saveNow();
+  },{once:true});
 });
 function paintFossil(hint=false){
   const h=S.home.dig.held, f=finds[h.i], a=STORY_ART.sprites[f.art], image=storyAtlases.fossils.bmp;
@@ -135,23 +242,8 @@ function paintFossil(hint=false){
   bench.fillStyle='rgba(49,24,12,.48)';bench.fillRect(0,0,720,480);
   const step=digStep();
   if (step==='brush'){
-    recipeLabel('Brush away the dirt',h.dust.length+' left');
     postPicture(f.art,360,240,423);
-    h.dust.forEach((i,j)=>{
-      const [dx,dy]=dustSpots[i], x=360+dx,y=240+dy;
-      bench.save();
-      bench.shadowColor='#351d12';bench.shadowBlur=13;
-      bench.beginPath();
-      for (let n=0;n<26;n++){
-        const angle=n*Math.PI/13, radius=60+7*Math.sin(n*8+i);
-        bench.lineTo(x+Math.cos(angle)*radius,y+Math.sin(angle)*radius);
-      }
-      bench.closePath();bench.fillStyle='#a96636';bench.fill();bench.clip();
-      bench.drawImage(earth,400+i*119,800,190,190,x-68,y-68,136,136);
-      bench.restore();
-      if (hint && !j) {bench.strokeStyle='#ffe684';bench.lineWidth=5;bench.stroke();}
-      recipeButton(x,y,87,87,'Brush patch '+(i+1),()=>brushRock(i));
-    });
+    drawFossilDust(h,hint);
     return;
   }
   if (step==='shelf'){

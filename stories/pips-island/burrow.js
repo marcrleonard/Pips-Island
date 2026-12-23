@@ -452,6 +452,8 @@ function drawCaveStatic(){
 function drawCave(t){
   const ground = caveGround();
   drawStoryGround(ground, CW, CH, drawCaveStatic);
+  const door=visits.workshop;
+  paintStorySprite('workshop-tunnel',door.x,door.y);
   drawNewTunnel(t);
   caveShrooms.forEach((m,i) => cached('cave-sprig:'+i,m.x,m.y,[-21,-24,21,8],() => drawCaveShroom(m,0)));  ctx.strokeStyle='rgba(180,230,240,.35)'; ctx.lineWidth=1.5;
   for (let i=0;i<2;i++){ const k=((t*0.25+i/2)%1); ctx.globalAlpha=1-k; ctx.beginPath(); ctx.ellipse(cpool.x+14,cpool.y+6,8+k*44,(8+k*44)*0.55,0,0,Math.PI*2); ctx.stroke(); }
@@ -459,10 +461,6 @@ function drawCave(t){
   drawPoolFish(t);
 
   const ents = [];
-  const door=visits.workshop;
-  ents.push({y:door.y-16,f:()=>cached('mine-door',door.x,door.y-16,[-52,-97,52,8],()=>{
-    paintStorySprite('mine-door',door.x,door.y-16);
-  },{shadow:39,h:66})});
   STALAGS.forEach((st,i) => ents.push({y:st.y, f:() => cached('stalag'+i, st.x, st.y, [-st.r-2,-st.r*2.7,st.r+2,4], () => { groundContact(st.x,st.y,st.r*.84,4); drawStalag(st); }, {ink:'#3a2c25'})}));
   LANTERNS.forEach((L,i) => ents.push({y:L.y, f:() => drawLantern(L,t,i)}));
   S.glowcaps.forEach(g => ents.push({y:g.y, f:() => drawGlowcap(g,t)}));

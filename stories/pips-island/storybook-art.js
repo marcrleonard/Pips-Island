@@ -46,9 +46,9 @@ const sceneAtlases = {
   hollow: [],
   kitchen: ['island-friends','kitchen-props','baking','bowl','pantry','filling'],
   treehouse: ['westprops','postprops','postdesk','island-friends','travel-friends','quest-items'],
-  island: ['postprops','star-items','pip-cottage','island-props', 'island-friends', 'island-extras', 'detail-props', 'sun-oak'],
-  workshop: ['island-friends','fossils'],
-  cave: ['fossils','island-friends', 'quest-items', 'cave-deep-extras', 'round3-props', 'regional-props', 'detail-props'],
+  island: ['postprops','star-items','pip-cottage','island-props', 'island-friends', 'island-extras', 'detail-props', 'sun-oak','oak-steps'],
+  workshop: ['island-friends','fossils','pass-effects','pip-hold'],
+  cave: ['mine-inset','fossils','island-friends', 'quest-items', 'cave-deep-extras', 'round3-props', 'regional-props', 'detail-props'],
   strand: ['shorecritters','quest-items'],
   lagoon: ['shorecritters','quest-items'],
   cove: ['shorecritters','island-friends', 'quest-items', 'coast-extras', 'round3-props', 'regional-props'],
@@ -68,7 +68,7 @@ const caveGround = () => ['cave', 'cave-digging', 'cave-open'][digStage()];
 // Only the trail ends extend beyond the original paintings. Feather each
 // strip once on decode, then share it between the camera and the little map.
 const trailEnds = {
-  island: ['island-north','island-west'],
+  island: ['island-north','island-west','shore-inset'],
   highland: ['highland-north','highland-south']
 };
 // North Path uses only the visible centre of the former full-width strip.
@@ -138,7 +138,7 @@ function prepareScene(scene){
   if ((scene==='island'||scene==='cove') && S.day>=2) groups.push('mole-cart');
   if (scene==='garden') groups.push('westprops');
   if (S.day===6 && scene==='meadow') groups.push('west-pass');
-  if (scene !== 'deep') groups.push('pip-poses', 'pip-extras');
+  if (scene !== 'deep') groups.push('pip-poses','pip-motion','pip-extras');
   if (scene === 'island') {
     groups.push('round3-mist',passOpen()?'pass-cleared':'pass-rocks');
     if (S.day>=2) groups.push('baking','garden-props','leaves');
@@ -202,10 +202,10 @@ const roomFeet={
 };
 function roomCharacter(name,x,y,face=1,size=1,lift=0){
   const close='close-'+name, hd=STORY_ART.sprites[close];
-  const key=loadStoryAtlas(hd.atlas).bmp ? close : name;
+  const key=hd && loadStoryAtlas(hd.atlas).bmp ? close : name;
   const sprite=STORY_ART.sprites[key], pip=name.startsWith('pip-');
-  // All four poses share one limit so Pip never changes size mid-stride.
-  const limit=pip && key===close ? pipDensity : nativeDensity(sprite);
+  // The new motion frames are already painted at room resolution.
+  const limit=pip ? Math.min(pipDensity,nativeDensity(sprite)) : nativeDensity(sprite);
   const k=Math.min(size,limit/(cam.z*DPR));
   const perch=name==='bramble', nest=name.startsWith('chick-');
   const rx=sprite.draw[2]*(nest ? .44 : .34);
@@ -218,12 +218,13 @@ function roomCharacter(name,x,y,face=1,size=1,lift=0){
     groundContact(face*rx*.38,-1,rx*1.45,rx*.32,.29);
     ctx.restore();
   }
-  const feet=roomFeet[name];
+  const feet=roomFeet[name] || (pip && !name.startsWith('pip-stride') ? roomFeet['pip-idle-pose'] : null);
   if (feet){
     for (const [dx,dy,r] of feet) groundContact(dx,dy-.7,r,1.9,.68-lift*.014);
   } else groundContact(0,-1,rx,3,.6);
   ctx.restore();
   paintStorySprite(key,x,y-lift-(sprite.draw[1]+sprite.draw[3])*k,face,k);
+  return k;
 }
 
 // Sunset Bluff still uses the original one-pixel panorama. One bounded
@@ -317,7 +318,11 @@ function loadStoryGround(name){
   const layer = storyTerrain[name] = { can: null, k: asset.scale, edge: asset.edge };
   layer.ready = residentImage(asset.src, bmp => {
     if (storyTerrain[name] !== layer) return bmp.close?.();   // the scene was left before it finished
-    if (asset.bounds || name==='downs'){
+    if (name==='shore-inset'){
+      // Local beach repair, already feathered around the water and grass.
+      layer.bounds=[130/1.6,850+96/1.6,615/1.6,590/1.6];
+      layer.can=bmp;
+    } else if (asset.bounds || name==='downs'){
       layer.bounds=asset.bounds;
       layer.can=featherLand(bmp,name,asset.bounds);
     }
