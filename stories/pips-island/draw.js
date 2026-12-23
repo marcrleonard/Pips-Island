@@ -82,17 +82,20 @@ function drawIsland(t){
     drawTuft(s.x,s.y,t,wig);
     if (wig===1) circ(s.x+4, s.y-36 - Math.sin(t*14)*2, 5, '#f6d55c');
   }, {shadow:20, h:30, key:'tuft:'+s.x, fps:12})}));
-  // Only the ladder belongs to the oak. The postbox stands on the verge.
+  // Separate depth positions, one fade region extending to the left of the mailbox.
+  const {y}=visits.treehouse;
+  const fadeOak=draw=>faded(bigTree.x,y,[mailbox.x-bigTree.x-32,-270,190,54],draw);
   if (!S.ending) ents.push({y:mailbox.y,f:()=>{
     const {x,y}=mailbox;
-    cached('oak-mailbox',x,y,[-24,-56,24,9],()=>{
-      seatInGrass(x,y,10,0,()=>paintStorySprite('postbox',x,y,1,.84));
-    },{shadow:10,h:48});
-    if (postOfficeOpen() && todayPost().some(l=>availablePost(l) && !postState(l))) sparkle(x,y-45,t);
+    fadeOak(()=>{
+      cached('oak-mailbox',x,y,[-24,-56,24,9],()=>{
+        seatInGrass(x,y,10,0,()=>paintStorySprite('postbox',x,y,1,.84));
+      },{shadow:10,h:48});
+      if (postOfficeOpen() && todayPost().some(l=>availablePost(l) && !postState(l))) sparkle(x,y-45,t);
+    });
   }});
-  const {y}=visits.treehouse;
   const oakBox=[-190,-270,190,54];
-  ents.push({y,f:()=>faded(bigTree.x,y,[-154,-270,190,54],()=>{
+  ents.push({y,f:()=>fadeOak(()=>{
     cached(S.ending?'bigtree':'oak-post',bigTree.x,bigTree.y,oakBox,()=>{
       drawBigTree(0);
       if(S.ending)return;

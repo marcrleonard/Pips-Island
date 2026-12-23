@@ -35,6 +35,7 @@ addEventListener('keydown', e => {
   keys[e.key.toLowerCase()] = true;
 });
 addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
+addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
 let dragging = false;
 function toWorld(e){ const r = cvs.getBoundingClientRect(); return { x: cam.x + (e.clientX - r.left)/cam.z, y: cam.y + (e.clientY - r.top)/cam.z }; }
 cvs.addEventListener('pointerdown', e => {

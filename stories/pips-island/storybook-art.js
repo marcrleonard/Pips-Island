@@ -186,14 +186,13 @@ function paintStorySprite(name, x, y, face = 1, scale = 1, angle = 0){
 function nativeDensity(sprite){
   return Math.min(sprite.rect[2]/sprite.draw[2],sprite.rect[3]/sprite.draw[3]);
 }
-const pipDensity = Math.min(...['idle-pose','walk-a','walk-b','talking'].map(
+const pipDensity = Math.min(...['idle-pose','walk-a','walk-b'].map(
   pose=>nativeDensity(STORY_ART.sprites['close-pip-'+pose])));
 
 // Contact points [x, y, half-width] measured from the soles. The far
 // foot sits slightly higher in the painting than the near one.
 const roomFeet={
   'pip-idle-pose':[[-5,0,8],[9,-1.5,8]],
-  'pip-talking':[[-5,0,8],[9,-1.5,8]],
   'pip-walk-a':[[-9,0,8]], 'pip-walk-b':[[-9,0,8]],
   'nana-puff':[[0,0,5],[6,-2,5]],
   bramble:[[0,0,6],[7,-2,5]],
@@ -204,7 +203,7 @@ function roomCharacter(name,x,y,face=1,size=1,lift=0){
   const close='close-'+name, hd=STORY_ART.sprites[close];
   const key=loadStoryAtlas(hd.atlas).bmp ? close : name;
   const sprite=STORY_ART.sprites[key], pip=name.startsWith('pip-');
-  // All four poses share one limit so Pip never changes size mid-stride.
+  // All land poses share one limit so Pip never changes size mid-stride.
   const limit=pip && key===close ? pipDensity : nativeDensity(sprite);
   const k=Math.min(size,limit/(cam.z*DPR));
   const perch=name==='bramble', nest=name.startsWith('chick-');

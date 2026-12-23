@@ -32,20 +32,33 @@ function update(dt){
   const speed = S.ending ? 110 : P.swim ? 120 : 190;
   P.moving = !!(vx||vy);
   if (P.moving) {
-    const nx=P.x+vx*speed*dt, ny=P.y+vy*speed*dt;
     const canWalk = sceneWalkable(S.scene);
-    const step = speed*dt;
+    // Keep collision checks at walking intervals even during a Shift sprint.
+    const steps = keys.shift && !S.ending ? 5 : 1;
     let moved = false;
-    if (canWalk(nx,ny)) { P.x=nx; P.y=ny; moved = true; }
-    else {
-      // steer around: try slightly turned directions, then the two axis slides
-      const a0 = Math.atan2(vy,vx);
-      for (const da of [0.5,-0.5,1.0,-1.0,1.4,-1.4]) {
-        const tx2 = P.x+Math.cos(a0+da)*step, ty2 = P.y+Math.sin(a0+da)*step;
-        if (canWalk(tx2,ty2)) { P.x=tx2; P.y=ty2; moved = true; break; }
+    for (let i=0; i<steps; i++) {
+      let step = speed*dt;
+      if (P.target && steps>1) {
+        const dx=P.target.x-P.x, dy=P.target.y-P.y, distance=Math.hypot(dx,dy);
+        if (distance<6) break;
+        vx=dx/distance; vy=dy/distance;
+        step=Math.min(step,distance);
       }
-      if (!moved && vx && canWalk(nx,P.y)) { P.x=nx; moved = true; }
-      else if (!moved && vy && canWalk(P.x,ny)) { P.y=ny; moved = true; }
+      const nx=P.x+vx*step, ny=P.y+vy*step;
+      let advanced = false;
+      if (canWalk(nx,ny)) { P.x=nx; P.y=ny; advanced = true; }
+      else {
+        // steer around: try slightly turned directions, then the two axis slides
+        const a0 = Math.atan2(vy,vx);
+        for (const da of [0.5,-0.5,1.0,-1.0,1.4,-1.4]) {
+          const tx2 = P.x+Math.cos(a0+da)*step, ty2 = P.y+Math.sin(a0+da)*step;
+          if (canWalk(tx2,ty2)) { P.x=tx2; P.y=ty2; advanced = true; break; }
+        }
+        if (!advanced && vx && canWalk(nx,P.y)) { P.x=nx; advanced = true; }
+        else if (!advanced && vy && canWalk(P.x,ny)) { P.y=ny; advanced = true; }
+      }
+      if (!advanced) break;
+      moved = true;
     }
     if (!moved && P.goal) { if (!P.repathed) { const g = P.goal; setGoal(g.x, g.y); P.repathed = true; } else clearGoal(); }
     if (Math.abs(vx) > 0.15) P.face = vx>0?1:-1;

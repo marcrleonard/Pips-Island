@@ -276,8 +276,8 @@ function drawOtter(P,t){
   const carrying=S.hasLantern && S.scene==='cave';
   const stride=Math.sin(P.walk);
   const stepping=P.moving && Math.abs(stride)>.39;
-  const pose=stepping ? (stride>=0 ? 'pip-walk-a' : 'pip-walk-b')
-    : !carrying && S.dialog?.lines[S.dialog.i]?.speaker==='pip' ? 'pip-talking' : 'pip-idle-pose';
+  // Dialogue keeps the same face, fur and stance as the idle painting.
+  const pose=stepping ? (stride>=0 ? 'pip-walk-a' : 'pip-walk-b') : 'pip-idle-pose';
   if (smallScene(S.scene)) return roomCharacter(pose,x,y+4,P.face||1);
   // All land poses share the same sole line. Only the lantern swings.
   if (paintStorySprite(pose,x,y,P.face||1)){
