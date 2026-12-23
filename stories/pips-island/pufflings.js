@@ -4,7 +4,8 @@ const puffNames=['Puddle','Skipper','Poppy','Moss'];
 const puffToys=['toy-duck','toy-boat','toy-octopus','toy-turtle'];
 const toyNames=['duck','boat','octopus','turtle'];
 const shelfSpots=[[277,118],[404,118],[150,241],[294,241],[400,241],[207,375]];
-const soapSpots=[[185,229],[536,224],[361,270],[290,64],[465,78]];
+// Where the mud is painted on puff-tub-muddy.
+const soapSpots=[[196,229],[527,233],[396,296],[309,209],[357,60],[477,169],[320,296],[435,261]];
 const shellTones=[523,659,784], shellColors=['#71c6bf','#ffd36e','#f59a98'];
 const lullabies=[[0,1],[1,2,0],[0,2,1,0],[0,1,2,1,0]];
 const puffSong=lullabies[3].map(n=>shellTones[n]);
@@ -22,7 +23,7 @@ function startNearbyBath(){
   const i=nests.findIndex(([x,y])=>d2(x,y,S.player.x,S.player.y)<46);
   if (i<0) return false;
   S.bathTarget=-1;
-  if (!['hunt','tub','nest','tucked','bath-items'].every(k=>storyAtlases['puff-'+k]?.bmp)) return false;
+  if (!['hunt','tub','tub-muddy','tub-left','tub-right','nest','tucked','bath-items'].every(k=>storyAtlases['puff-'+k]?.bmp)) return false;
   clearGoal(); dragging=false;
   for (const k in keys) keys[k]=false;
   if (!S.home.bathReady && !S.home.pufflings?.some(Boolean)){
@@ -96,38 +97,42 @@ function paintToyShelf(p){
 // Washing is a scrub game like brushing a fossil. The mud and bubbles ride on a
 // puffling who splashes about, a little more with each one Pip tucks in.
 let bathFrame=0, bathProg={};
+function bathSway(t,level){
+  const a=1+level;
+  return {dx:3*a*Math.sin(t*2.1), dy:2*a*Math.cos(t*2.7), r:.007*a*Math.sin(t*1.7)};
+}
 function bathSpot(i,t,level){
-  const [x,y]=soapSpots[i], a=1+level, amp=3+9*level;
-  const lx=x+amp*Math.sin(t*(1.3+.37*i)+i*2), ly=y+amp*.7*Math.cos(t*(1.1+.29*i)+i);
-  const r=.007*a*Math.sin(t*1.7), c=Math.cos(r)*1.06, sn=Math.sin(r)*1.06;
-  const ux=lx-360, uy=ly-240;
-  return [360+3*a*Math.sin(t*2.1)+ux*c-uy*sn, 240+2*a*Math.cos(t*2.7)+ux*sn+uy*c];
+  const [x,y]=soapSpots[i], {dx,dy,r}=bathSway(t,level), c=Math.cos(r)*1.06, sn=Math.sin(r)*1.06;
+  const ux=x-360, uy=y-240;
+  return [360+dx+ux*c-uy*sn, 240+dy+ux*sn+uy*c];
+}
+function drawBathPicture(art,sw,clip){
+  bench.save();
+  bench.translate(360+sw.dx,240+sw.dy);bench.rotate(sw.r);bench.scale(1.06,1.06);
+  if (clip){bench.beginPath();bench.arc(clip[0],clip[1],clip[2],0,Math.PI*2);bench.clip();}
+  bench.drawImage(storyAtlases[art].bmp,-360,-240,720,480);
+  bench.restore();
 }
 function drawBathFrame(p,t){
-  const {stage,spots,level}=p, count=2+level, a=1+level;
+  const {stage,spots,level}=p, count=2+level, sw=bathSway(t,level);
   stationBackground('puff-tub');
-  // stationBackground drew the still picture. Redraw it swaying.
-  bench.save();
-  bench.translate(360+3*a*Math.sin(t*2.1),240+2*a*Math.cos(t*2.7));
-  bench.rotate(.007*a*Math.sin(t*1.7));bench.scale(1.06,1.06);
-  bench.drawImage(storyAtlases['puff-tub'].bmp,-360,-240,720,480);
-  bench.restore();
+  // The muddy painting is washed clean spot by spot, and everything sways together.
+  drawBathPicture(stage==='soap'?'puff-tub-muddy':'puff-tub',sw);
+  if (stage==='soap'){
+    soapSpots.forEach(([x,y],i)=>{
+      const prog=spots.includes(i)||i>=count?1:bathProg[i]||0;
+      if (prog>0) drawBathPicture('puff-tub',sw,[x-360,y-240,58*Math.min(1,prog*1.15)]);
+    });
+  }
   food(puffToys[puffIndex],144,306,94);
-  const tool={soap:'soap',rinse:'jug'}[stage];
   recipeLabel(stage==='soap'?'Rub the mud away':'Rub the bubbles away',spots.length+'/'+count);
   disc(630,396,70,'#713f24');disc(630,396,65,'#fff3d5');
-  food('puff-'+tool,630,396,126);
+  food('puff-'+(stage==='soap'?'soap':'jug'),630,396,126);
   let first=true;
   for (let i=0;i<count;i++){
     if (spots.includes(i)) continue;
     const [x,y]=bathSpot(i,t,level), prog=bathProg[i]||0;
-    if (stage==='soap'){
-      const r=40*(1-.5*prog), g=bench.createRadialGradient(x,y,3,x,y,r);
-      g.addColorStop(0,'rgba(196,132,62,'+.95*(1-prog)+')');g.addColorStop(.75,'rgba(170,112,50,'+.8*(1-prog)+')');g.addColorStop(1,'rgba(150,96,40,0)');
-      bench.fillStyle=g;bench.beginPath();bench.arc(x,y,r,0,Math.PI*2);bench.fill();
-      bench.strokeStyle='rgba(255,240,200,'+.7*(1-prog)+')';bench.lineWidth=3;bench.setLineDash([7,6]);
-      bench.beginPath();bench.arc(x,y,r*.9,0,Math.PI*2);bench.stroke();bench.setLineDash([]);
-    } else {
+    if (stage==='rinse'){
       bench.save();bench.globalAlpha=1-.8*prog;
       food('puff-foam',x,y,137*(1-.35*prog));
       bench.restore();
@@ -147,7 +152,7 @@ function bathLoop(now){
 function paintBath(p){
   const {stage}=p;
   if (stage==='dry'){
-    stationBackground('puff-tub');
+    stationBackground('puff-tub-left');
     food(puffToys[puffIndex],144,306,94);
     recipeLabel('Tap the towel',puffNames[puffIndex]);
     disc(630,396,70,'#713f24');disc(630,396,65,'#fff3d5');

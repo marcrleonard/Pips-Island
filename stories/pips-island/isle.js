@@ -277,17 +277,6 @@ function drawEel(e, t){
   else sparkle(e.x + 10, e.y - 12, t + e.ph);
 }
 // Short, broken crests just beyond the painted sand. Leave the dock clear.
-// The painted sea is a dull grey-green. A turquoise wash and a bright ring of shallows bring it in line with the cove.
-function drawIsleWater(t){
-  ctx.save();
-  ctx.fillStyle='rgba(26,190,208,.34)';ctx.fillRect(0,0,IW,IH);
-  ctx.lineJoin='round';
-  for(const [w,a] of [[210,.10],[140,.13],[80,.17]]){
-    ctx.strokeStyle='rgba(110,238,226,'+a+')';ctx.lineWidth=w;polyPath(ISLE_LAND);ctx.stroke();
-  }
-  ctx.fillStyle='rgba(255,255,255,.10)';polyPath(SHALLOWS);ctx.fill();
-  ctx.restore();
-}
 function drawIsleSurf(t){
   ctx.save();
   ctx.lineJoin='round'; ctx.lineCap='round';
@@ -306,7 +295,6 @@ function drawIsle(t){
   drawStoryGround('isle-back', IW, IH, drawIsleSea);
   ctx.strokeStyle = 'rgba(255,255,255,.25)'; ctx.lineWidth = 3; ctx.lineCap='round';
   for (let i=0;i<50;i++){ const x=(i*397)%IW, y=(i*233)%IH, o=Math.sin(t*0.8+i)*10; if (insidePoly(ISLE_LAND, x, y)) continue; ctx.beginPath(); ctx.moveTo(x+o,y); ctx.quadraticCurveTo(x+o+14,y-6,x+o+28,y); ctx.stroke(); }
-  drawIsleWater(t);
   drawIsleSurf(t);
   drawStoryGround('isle-top', IW, IH, drawIsleTop, {transparent:true});
   BURROWS.forEach(([x,y],i) => cached('isle-burrow:'+i,x,y,[-44,-33,44,18],() => seatInGrass(x,y+5,29,10,()=>drawBurrow(x,y)),{shadow:22,shy:4,h:25}));

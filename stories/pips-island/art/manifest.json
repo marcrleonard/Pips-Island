@@ -3138,6 +3138,15 @@
     "puff-tub": {
       "file": "puff-tub.webp"
     },
+    "puff-tub-muddy": {
+      "file": "puff-tub-muddy.webp"
+    },
+    "puff-tub-left": {
+      "file": "puff-tub-left.webp"
+    },
+    "puff-tub-right": {
+      "file": "puff-tub-right.webp"
+    },
     "puff-nest": {
       "file": "puff-nest.webp"
     },
@@ -3209,6 +3218,11 @@
     "shore-inset": {"file": "shore-inset.webp"},
     "island": {
       "file": "island-terrain.webp",
+      "scale": 1.6,
+      "edge": "#99a742"
+    },
+    "island-dusk": {
+      "file": "island-terrain-dusk.webp",
       "scale": 1.6,
       "edge": "#99a742"
     },

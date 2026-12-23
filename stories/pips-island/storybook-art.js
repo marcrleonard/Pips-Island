@@ -39,7 +39,7 @@ const sceneAtlases = {
   bluff:['westprops','island-friends','echo-art'], mill:['westprops','millkit'], loft:['millkit'],
   home: ['pip-asleep','fossils','beacon-brass','bedtime','star-pages','star-items','stairs','quest-items','visits','detail-props','garden-props','island-friends'],
   garden: ['star-items','garden-props'],
-  nursery: ['puff-hunt','puff-tub','puff-nest','puff-tucked','puff-bath-items','travel-friends','coast-extras','quest-items','visits'],
+  nursery: ['puff-hunt','puff-tub','puff-tub-muddy','puff-tub-left','puff-tub-right','puff-nest','puff-tucked','puff-bath-items','travel-friends','coast-extras','quest-items','visits'],
   lighthouse: ['beacon-ledger','beacon-gears','beacon-brass','beacon-horizon'],
   moonwake: ['beacon-brass','beacon-whales'],
   meadow: ['visits','meadow-props'],

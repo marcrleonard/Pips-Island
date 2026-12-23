@@ -17,13 +17,24 @@ function drawIslandTree(tree, index){
 }
 // Render both neighbourhoods in the same view. Only the active side draws
 // Pip and the target ring, even when a tap sends him across the whole bend.
+// Every day ends in the evening. The dusk painting fades in over the day ground.
+function drawIslandGround(){
+  drawStoryGround('island',W,H,drawGroundStatic);
+  if (!S.ending) return;
+  const dusk=loadStoryGround('island-dusk');
+  if (!dusk.can) return;
+  ctx.save();
+  ctx.globalAlpha=Math.min(1,S.ending*1.5);
+  blitGround(dusk,W,H);
+  ctx.restore();
+}
 function drawMainland(t){
   const offset=landOffset(S.scene), localX=cam.x;
   ctx.save();
   ctx.translate(-offset,0);
   cam.x=localX+offset;
   ctx.save();ctx.translate(islandOrigin,0);cam.x-=islandOrigin;
-  drawStoryGround('island',W,H,drawGroundStatic);
+  drawIslandGround();
   ctx.restore();cam.x+=islandOrigin;
   paintHeadland(ctx,cam);
   if (cam.x<1536 && storyTerrain.downs?.can) blitGround(storyTerrain.downs,1536,1024);
@@ -53,7 +64,7 @@ function drawPostFlag(up){
   ctx.restore();
 }
 function drawIsland(t){
-  if (!joinedLand(S.scene)) drawStoryGround('island', W, H, drawGroundStatic);
+  if (!joinedLand(S.scene)) drawIslandGround();
   cached('cottage-path',house.x,house.y,[-52,-10,182,94],()=>{ doorTrack(house.x-15,house.y,165,70,-23,21); cottageStones(); });
   cached('home-path',pipDoor.x,pipDoor.y,[-35,-38,137,70],()=>{
     doorTrack(pipDoor.x,pipDoor.y-22,110,63,-11,17);
@@ -242,7 +253,8 @@ function drawOverlays(t){
   if (S.ending && S.scene!=='home') {
     const e = S.ending;
     const g = ctx.createLinearGradient(0,0,0,innerHeight);
-    g.addColorStop(0, `rgba(244,150,110,${0.35*e})`); g.addColorStop(1, `rgba(120,90,160,${0.3*e})`);
+    const wash=S.scene==='island'?.4:1;
+    g.addColorStop(0, `rgba(244,150,110,${0.35*e*wash})`); g.addColorStop(1, `rgba(120,90,160,${0.3*e*wash})`);
     ctx.fillStyle = g; ctx.fillRect(0,0,innerWidth,innerHeight);
     // Stable world cells keep each light in its patch of grass as the
     // camera crosses the island. Cull cells beyond the viewport.
