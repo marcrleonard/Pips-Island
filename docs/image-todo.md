@@ -31,3 +31,23 @@ cover for each book on the "Pick a book" shelf (`#library`, 3:4, today a coloure
   Hazel rolling a rock, Pearl nudging a rock with her nose, Mama Duck's ducklings carrying pebbles,
   Captain Puff flying over to scout.
 - Dust puffs and a small "rock wobbles" strip (3 frames).
+
+## Fixes from the Day 3 playtest (Dec 2026)
+
+Everything below is playable today with a stand-in. Do them in this order, one file at a time. Keep each
+painting's size, layout and walkable areas identical to the current file, because the game's collision
+shapes are traced from the existing paintings.
+
+1. **Lighthouse interior, daylight, beacon unlit** (`lighthouse-terrain`, 600 × 450 scene). Same layout:
+   telescope left, brass lamp centre, keeper's book right. The current painting reads as night while the
+   isle outside is bright. Sun through the window, the lamp cold and dark.
+2. **Puffin Isle sea** (`isle-back-terrain`). Repaint in the cove's bright turquoise, with the pale shallow
+   ring around the island. The game currently washes the old grey-green painting with an overlay
+   (`drawIsleWater` in `isle.js`). Once this is painted, remove that function.
+3. **Shellstrand arch pool** (`strand`). Give the Turtle Lagoon arch pool a clear water edge where the sand
+   ends. The walkable edge is now `strandSand` in `shore.js`, so keep the shoreline close to it.
+4. **Bath scene** (`puff-tub`, 3 : 2). Optional: two more frames of the puffling with different wing and
+   head positions, and one muddy version with mud patches on the feathers. The scrub game
+   (`drawBathFrame` in `pufflings.js`) currently sways one still painting and draws the mud on top.
+5. **Evening island** (island terrain). A dusk grade for the picnic and bedtime. Every day now ends with
+   a walk home through the evening, Days 2 to 6.
