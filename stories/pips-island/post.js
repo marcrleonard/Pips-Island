@@ -1,5 +1,5 @@
 // Each morning brings a local letter, a letter for the day's new region,
-// and a return note handed to Pip by the friend there. Only replies span days.
+// and a return note sent back to the desk by the friend there. Only replies span days.
 const postPlaces={
   wool:['Clover','west-wool','Heather Downs'],
   hog:['Hazel','hazel','Cottage'], duck:['Mama Duck','mama-duck','Pond'],
@@ -42,25 +42,28 @@ function deliverPost(l){
   const done=todayPost().every(a=>postState(a)===2);
   return [postId(l,'note'),postId(l,'answer'),l.i===1 && 'owl.post.reply',done && 'owl.post.done'];
 }
+const waitingLetter=()=>postOfficeOpen() && todayPost().find(l=>!postState(l) && availablePost(l));
 function postHud(){
-  if (!postOfficeOpen()) return;
-  const bag=S.home.post?.[S.day];
-  const home=S.scene==='home' && postArchive().length;
-  if (S.ending) return;
-  if (!home && (!bag || (smallScene(S.scene) && S.scene!=='treehouse'))) return;
-  const done=bag?.filter(x=>x===2).length;
-  const next=todayPost().find(l=>!postState(l) && availablePost(l));
-  const delivery=todayPost().find(l=>postState(l)===1);
-  const title=home?'Replies':next?'New mail':delivery?postPlaces[delivery.to][0]:done===3?'Delivered':'Satchel';
-  const button=document.createElement('button');
-  button.className='quest mail'+(!home && done===3?' done':'');
-  button.innerHTML='<span class="dot">'+(ICONS.post||'✉')+'</span><span class="label">'+title+'</span>'+
-    '<span class="n">'+(home?home:next?'!':done+'/3')+'</span>';
-  button.onclick=()=>{button.blur();openPost(false,!!home);};
-  document.getElementById('quests').append(button);
+  if (!postOfficeOpen() || S.ending) return;
+  const hud=document.getElementById('quests');
+  function mailButton(title,action){
+    const button=document.createElement('button');
+    button.className='quest mail';
+    button.innerHTML='<span class="dot">'+(ICONS.letter||'✉')+'</span>'+title;
+    button.onclick=()=>{
+      button.blur();
+      if(!S.dialog && !S.trans && !S.show && !S.quests.song?.playing && !recipe.open && S.climbing==null) action();
+    };
+    hud.append(button);
+  }
+  if(S.scene==='home' && repliesReady()) mailButton('Replies',()=>openPost(false,true));
+  for(const l of todayPost()){
+    if(postState(l)===1) mailButton('To '+postPlaces[l.to][0],()=>speak('owl.post.take.'+l.to));
+  }
 }
 let postVoice=null;
 async function openPost(start=false,archive=false){
+  if(S.scene!=='treehouse' && !(archive && S.scene==='home'))return;
   if (S.dialog || S.trans || S.ending || recipe.open || S.show || S.quests.song?.playing || S.climbing!=null || reader.open) return;
   // Day 1 is for the island, the burrow and the picnic. Bramble only hints at the post for now.
   if (!postOfficeOpen()) return start && S.scene==='treehouse' ? speak('owl.post.dream.desk') : undefined;
@@ -72,12 +75,15 @@ async function openPost(start=false,archive=false){
     await Promise.all([...sceneAtlases.treehouse.map(a=>loadStoryAtlas(a).ready),loadSceneDialogue('island')]);
   } catch (error) { console.warn('Could not load the post office',error); return; }
   if (state!==S || scene!==S.scene || S.dialog || S.trans || recipe.open || dayMenu.open || S.ending) return;
-  if (scene==='island' && start && d2(S.player.x,S.player.y,mailbox.x,mailbox.y)>68) return;
-  if (start && !S.home.post?.[S.day]) invitePost();
-  else if (archive) paintPostArchive();
+  if (archive) paintPostArchive();
+  else if (!S.home.post?.[S.day]) invitePost();
   else {
-    const next=todayPost().find(l=>availablePost(l) && !postState(l));
-    if (next) sortPost(next); else paintSatchel();
+    const next=waitingLetter();
+    if(!next){
+      const carried=todayPost().find(l=>postState(l)===1);
+      return speak(carried?'owl.post.take.'+carried.to:todayPost().every(l=>postState(l)===2)?'owl.post.done':'owl.post.checkbag');
+    }
+    sortPost(next);
   }
   recipe.showModal();
 }
@@ -117,14 +123,13 @@ function invitePost(){
   postPicture('bramble',324,122,134);
   postPicture('letter',423,153,69);
   postButton('Maybe later',236,385,192,leaveRecipe);
-  postButton('I’ll help!',466,385,206,()=>{
+  postButton('Yes!',466,385,206,()=>{
     S.home.post??={};
     S.home.post[S.day]=[0,0,0];
     renderQuests();saveNow();
     postPage('How to deliver a letter','', 'owl.post.explain',253);
-    postPicture('letter',242,134,78);
-    postPicture('bramble',360,127,112);
-    postPicture('satchel',476,136,88);
+    postPicture('bramble',324,122,134);
+    postPicture('letter',423,153,69);
     postButton('Hear the first clue',360,384,272,()=>sortPost(todayPost()[0]));
   });
 }
@@ -147,45 +152,21 @@ function sortPost(l,choices=shuffled([...l.choices]),hint=false){
     });
   });
   postButton('Help me',243,394,154,()=>sortPost(l,choices,true));
-  postButton('My letters',461,394,174,paintSatchel);
+  postButton('Maybe later',461,394,174,leaveRecipe);
 }
 function showPost(l){
   const [name,art,place]=postPlaces[l.to];
-  const packed=postState(l)===1;
-  postPage(packed?'In your satchel':'A letter for '+name,'',postId(l,'note'),231);
-  postPicture(art,360,118,105);
-  postText(packed?'To '+name:'From '+(l.i===2?postPlaces[todayPost()[1].to][0]:'Bramble'),360,185,23);
-  postText('Find '+name+' · '+place,360,317,23,474,'#865027');
-  if(packed){
-    postButton('My letters',237,388,183,paintSatchel);
-    postButton('Where do I go?',464,388,222,()=>deliveryDirections(l));
-    return;
-  }
-  postButton('Leave it here',235,388,192,leaveRecipe);
-  postButton('Take letter',469,388,205,()=>{
+  postPage('You found the right friend!', '', 'owl.post.deliver.'+l.to,267);
+  postPicture(art,360,116,106);
+  postPicture('letter',411,146,49);
+  postText(name+' · '+place,360,193,24,484,'#865027');
+  postButton('Maybe later',235,388,192,leaveRecipe);
+  postButton('I’ll deliver it!',469,388,215,()=>{
     S.home.post[S.day][l.i]=1;
     renderQuests();chime([659,784],.1);
-    deliveryDirections(l);
+    leaveRecipe();
+    speak('owl.post.take.'+l.to);
   });
-}
-function deliveryDirections(l){
-  leaveRecipe();
-  speak('owl.post.take.'+l.to);
-}
-function paintSatchel(){
-  const route=todayPost(), done=route.filter(l=>postState(l)===2).length;
-  postPage('Pip’s satchel',done+'/3',done===3?'owl.post.done':'owl.post.checkbag',109);
-  route.forEach((l,i)=>{
-    const status=postState(l), open=availablePost(l), x=191+i*169;
-    const [name,art,place]=postPlaces[l.to];
-    const label=status?name:open?'Open':i===1?'Visit':'Reply';
-    postPicture(status?art:open?'letter':'postbox',x,222,108);
-    postText(label,x,299,21,157);
-    postText(status===2?'Delivered':status?place:open?'New mail':i===1?place:'On its way',x,330,19,157,'#786036');
-    if (status || open) recipeButton(x,248,163,189,label,()=>status===2?paintPostArchive(l):status?showPost(l):sortPost(l));
-  });
-  if (postArchive().length) postButton('Answers',245,393,170,()=>paintPostArchive());
-  postButton('Close',464,393,170,leaveRecipe);
 }
 function paintPostArchive(selected){
   const saved=postArchive(), l=selected||saved.at(-1);

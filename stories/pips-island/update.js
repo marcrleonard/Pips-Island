@@ -75,14 +75,20 @@ function update(dt){
       if (n.scene !== S.scene) continue;
       // talkAt: talk from a fixed spot (Mama Duck in the pond is reached from its bank)
       const at = n.talkAt || { x: n.x, y: n.y + (n.perch?78:0), r: 78 };
-      const d = d2(P.x,P.y,at.x,at.y) - (at.r - 78);
+      // Bramble can hear Pip anywhere between the roots and the tip of
+      // his branch. Keep the approach on the left clear for the steps.
+      let d = d2(P.x,P.y,at.x,at.y) - (at.r - 78);
+      if (n.perch){
+        const u=Math.max(0,Math.min(1,(P.x-at.x)/(n.x-at.x)));
+        d=Math.min(d,d2(P.x,P.y,at.x+u*(n.x-at.x),at.y-62*u)-10);
+        if(P.x<visits.treehouse.x+28 && !n.tapped) d=Math.max(d,79);
+      }
       // Nana walks through the door with Pip. Only a change in the catch
       // calls for another automatic reminder. An explicit tap always works.
       const repeat=n.id==='nana' && S.day===3 && !mailFor('nana') &&
         (S.quests.eels.state==='done' || S.quests.eels.breakfast || S.quests.eels.lastCatch===S.quests.eels.have);
       const ladder=visits.treehouse;
-      if (n.id==='owl' && P.goal && (d2(P.goal.x,P.goal.y,ladder.x,ladder.y)<25 ||
-          d2(P.goal.x,P.goal.y,mailStop.x,mailStop.y)<16)) continue;
+      if (n.id==='owl' && P.goal && d2(P.goal.x,P.goal.y,ladder.x,ladder.y)<25) continue;
       const passing=(inMill(S.scene) && n.id==='wool') || S.day===6 && !westMarker(n) && !mailFor(n.id) && !['wool','gannet','pony','hog'].includes(n.id);
       const auto = n.tapped || (!passing && !repeat && !smallScene(S.scene) && !(n.id==='mouse' && S.quests.song.state==='active'));
       if (d < 78 && !n.near && auto) { n.near = true; n.tapped = false; talk(n); if (pendingDialogue === S) return; break; }

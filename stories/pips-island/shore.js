@@ -1,6 +1,9 @@
 // Shellstrand and Turtle Lagoon share an optional, persistent rescue.
 // Coordinates follow the paintings. The main cove's tide never closes a route.
-const strandSand=[[121,154],[209,146],[294,215],[526,260],[657,316],[915,320],[1170,259],[1275,183],[1404,170],[1425,296],[1327,418],[1190,506],[1115,586],[1290,691],[1454,665],[1324,899],[188,903],[98,643],[80,421],[182,304]];
+// The painted waterline. Sand ends just above it, so Pip stops where the foam begins.
+const strandLine=x=>842-30*Math.cos(x/77);
+const strandShore=()=>{const a=[];for(let x=1400;x>=190;x-=70)a.push([x,Math.round(strandLine(x)+6)]);return a;};
+const strandSand=[[121,154],[209,146],[294,215],[526,260],[657,316],[915,320],[1170,259],[1240,268],[1330,278],[1425,286],[1425,296],[1327,418],[1190,506],[1115,586],[1290,691],[1454,665],...strandShore(),[98,643],[80,421],[182,304]];
 const wreck=[[72,517],[254,419],[296,503],[398,578],[289,635],[105,660]];
 const lagoonEdge=[[48,560],[127,380],[105,258],[321,173],[524,66],[1121,59],[1356,172],[1399,320],[1334,367],[1469,483],[1399,667],[1326,791],[1189,876],[950,932],[821,944],[795,996],[742,996],[716,940],[510,927],[252,861],[89,694]];
 const hideouts=[[288,642],[856,333],[1292,684]];
@@ -30,7 +33,7 @@ function shoreWelcome(){
 function shoreGoal(x,y){
   if (S.scene==='strand'){
     if (x<300 && y<242) return [172,181];
-    if (x>1173 && y<301) return [1330,216];
+    if (x>1173 && y<301) return [1330,285];
     for (const [hx,hy] of hideouts) if (d2(x,y,hx,hy)<86){ S.byTracks=false; return [hx,hy]; }
   } else {
     if (y>924 && Math.abs(x-768)<117) return [768,974];
@@ -68,8 +71,28 @@ function updateShore(){
     return offer(turtleLine('offer'),'Guide them',()=>openReef(i));
   openReef(i);
 }
+// A slow tide: a wet-sand band and a line of foam slide up and down the beach.
+// The shore Pip can walk on never moves, so no route closes.
+function drawStrandTide(t){
+  const o=11*Math.sin(t*.55), xs=[];
+  for(let x=-20;x<=1560;x+=40)xs.push(x);
+  const edge=(x,k)=>strandLine(x)+o+k+3*Math.sin(x/53+t*1.3);
+  ctx.save();
+  ctx.beginPath();ctx.moveTo(-20,1030);
+  xs.forEach(x=>ctx.lineTo(x,edge(x,0)));
+  ctx.lineTo(1560,1030);ctx.closePath();
+  ctx.fillStyle='rgba(54,168,182,.30)';ctx.fill();
+  ctx.beginPath();
+  xs.forEach((x,i)=>{const y=edge(x,-10);i?ctx.lineTo(x,y):ctx.moveTo(x,y);});
+  ctx.strokeStyle='rgba(255,255,255,'+(.42+.18*Math.sin(t*.55))+')';ctx.lineWidth=5;ctx.lineJoin='round';ctx.stroke();
+  ctx.beginPath();
+  xs.forEach((x,i)=>{const y=edge(x,-26);i?ctx.lineTo(x,y):ctx.moveTo(x,y);});
+  ctx.strokeStyle='rgba(125,95,45,'+(.10+.06*Math.sin(t*.55))+')';ctx.lineWidth=14;ctx.stroke();
+  ctx.restore();
+}
 function drawShore(t){
   drawStoryGround(S.scene,1536,1024,()=>{});
+  if (S.scene==='strand') drawStrandTide(t);
   const h=S.home.turtles;
   if (!h) return;
   const p=S.player, beach=S.scene==='strand';

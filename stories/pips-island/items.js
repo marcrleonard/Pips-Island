@@ -2,7 +2,7 @@
 // remain available while the corresponding atlas is loading.
 const ITEM_ART = { ...STORY.items };
 const itemPictures = {
-  fossil:'ammonite',
+  fossil:'ammonite', letter:'letter',
   duckling:'duckling', berry:'berry-cluster', shell:'spiral-shell', glowcap:'glowcap',
   crystal:'song-crystal-2', star:'sea-star', anemone:'tide-pool-anemone',
   hermit:'hermit-crab', fishy:'tide-pool-fish', wood:'driftwood', tide:'tide-sign',
@@ -16,7 +16,7 @@ const portraits={
 const questPictures = {
   ...Object.fromEntries(Object.entries(portraits).map(([key,value])=>['face-'+key,value])),
   cart:'mole-cart',
-  flour:'west-grain',brood:'west-chick',orchard:'west-apple',turtles:'hatchling', post:'satchel', fossil:'ammonite',
+  flour:'west-grain',brood:'west-chick',orchard:'west-apple',turtles:'hatchling', fossil:'ammonite', letter:'letter',
   duck:'duckling', berry:'berry-cluster', glow:'glowcap', song:'song-crystal-2',
   dig:'burrow-opening', pools:'sea-star', wood:'driftwood', shell:'spiral-shell',
   sail:'sailboat', eels:'sand-eel', hide:'pebble', trail:'trail-lantern',

@@ -630,7 +630,9 @@
     {
      "id": "pip.home.fossil",
      "text": "Digby gave me this little fossil. I can follow the spiral with my paw, all the way to the middle!",
-     "item": {"k": "fossil"},
+     "item": {
+      "k": "fossil"
+     },
      "direction": "[fondly, with quiet wonder]"
     }
    ]
@@ -1175,7 +1177,7 @@
     },
     {
      "id": "owl.d2.first.2",
-     "text": "Some friends have exciting news today.",
+     "text": "See the little red flag? When it’s up, there’s mail at my desk. Climb the steps to my treehouse whenever you’d like to help!",
      "direction": "[warm, unhurried]"
     }
    ]
@@ -4756,7 +4758,7 @@
    "lines": [
     {
      "id": "owl.post.bag",
-     "text": "Tap the satchel to see your letters. Look for the little envelope above a friend.",
+     "text": "Tap the envelope to hear the directions again. Look for a matching envelope above your friend.",
      "direction": "[warm and playful, slowly, like reading a little note aloud]"
     }
    ]
@@ -4766,7 +4768,7 @@
    "lines": [
     {
      "id": "owl.post.reply",
-     "text": "There’s a letter in your satchel for someone back home. Can you work out who?",
+     "text": "I’ll stop by Bramble’s desk on my way home. He’ll have a new clue for me!",
      "direction": "[warm and playful, slowly, like reading a little note aloud]"
     }
    ]
@@ -4776,7 +4778,7 @@
    "lines": [
     {
      "id": "owl.post.done",
-     "text": "All three letters delivered! I’ll keep the replies at home.",
+     "text": "All three letters delivered! I can read the replies at home.",
      "direction": "[warm and playful, slowly, like reading a little note aloud]"
     }
    ]
@@ -4942,12 +4944,20 @@
    ]
   },
   "owl.post.3.note": {
-   "speaker": "owl",
+   "speaker": "crab",
    "lines": [
     {
+     "id": "owl.post.3.note.open",
+     "text": "Click, click! A letter for me? Oh, it’s from Bramble! Let me read it.",
+     "item": {
+      "k": "letter"
+     },
+     "direction": "[delighted to receive a letter, then curious]"
+    },
+    {
      "id": "owl.post.3.note",
-     "text": "Will you save a shell for my shelf?",
-     "direction": "[warm and playful, slowly, like reading a little note aloud]"
+     "text": "“Will you save a shell for my shelf?”",
+     "direction": "[reading the short letter aloud, slowly and clearly]"
     }
    ]
   },
@@ -4956,7 +4966,7 @@
    "lines": [
     {
      "id": "owl.post.3.answer",
-     "text": "I found one with a tiny sea song inside.",
+     "text": "I found one with a tiny sea song inside. I’ll save it for Bramble. Thank you, Pip!",
      "direction": "[warm and playful, slowly, like reading a little note aloud]"
     }
    ]
@@ -4982,12 +4992,20 @@
    ]
   },
   "owl.post.4.note": {
-   "speaker": "owl",
+   "speaker": "seal",
    "lines": [
     {
+     "id": "owl.post.4.note.open",
+     "text": "You came all this way with a letter for me? It’s from Bramble!",
+     "item": {
+      "k": "letter"
+     },
+     "direction": "[delighted to receive a letter, then curious]"
+    },
+    {
      "id": "owl.post.4.note",
-     "text": "What would you like for the beach picnic?",
-     "direction": "[warm and playful, slowly, like reading a little note aloud]"
+     "text": "“What would you like for the beach picnic?”",
+     "direction": "[reading the short letter aloud, slowly and clearly]"
     }
    ]
   },
@@ -4996,7 +5014,7 @@
    "lines": [
     {
      "id": "owl.post.4.answer",
-     "text": "Something round and sweet! Please take my order home.",
+     "text": "Something round and sweet! I’ll send my order to Bramble’s desk.",
      "direction": "[warm and playful, slowly, like reading a little note aloud]"
     }
    ]
@@ -5022,12 +5040,20 @@
    ]
   },
   "owl.post.5.note": {
-   "speaker": "owl",
+   "speaker": "hog",
    "lines": [
     {
+     "id": "owl.post.5.note.open",
+     "text": "Oh, Pip! A letter from Pearl. Let’s see what she’d like.",
+     "item": {
+      "k": "letter"
+     },
+     "direction": "[delighted to receive a letter, then curious]"
+    },
+    {
      "id": "owl.post.5.note",
-     "text": "One little pie shaped like the moon, please!",
-     "direction": "[warm and playful, slowly, like reading a little note aloud]"
+     "text": "“One little pie shaped like the moon, please!”",
+     "direction": "[reading the short letter aloud, slowly and clearly]"
     }
    ]
   },
@@ -5062,12 +5088,20 @@
    ]
   },
   "owl.post.6.note": {
-   "speaker": "owl",
+   "speaker": "mouse",
    "lines": [
     {
+     "id": "owl.post.6.note.open",
+     "text": "Shh! Hear that crinkle? It’s a letter from Bramble. Let me read it.",
+     "item": {
+      "k": "letter"
+     },
+     "direction": "[delighted to receive a letter, then curious]"
+    },
+    {
      "id": "owl.post.6.note",
-     "text": "Can a shell learn your tune?",
-     "direction": "[warm and playful, slowly, like reading a little note aloud]"
+     "text": "“Can a shell learn your tune?”",
+     "direction": "[reading the short letter aloud, slowly and clearly]"
     }
    ]
   },
@@ -5102,12 +5136,20 @@
    ]
   },
   "owl.post.7.note": {
-   "speaker": "owl",
+   "speaker": "nana",
    "lines": [
     {
+     "id": "owl.post.7.note.open",
+     "text": "Mail for me? Bramble’s written to us, little ones. Listen!",
+     "item": {
+      "k": "letter"
+     },
+     "direction": "[delighted to receive a letter, then curious]"
+    },
+    {
      "id": "owl.post.7.note",
-     "text": "Did the little ones sleep through the waves?",
-     "direction": "[warm and playful, slowly, like reading a little note aloud]"
+     "text": "“Did the little ones sleep through the waves?”",
+     "direction": "[reading the short letter aloud, slowly and clearly]"
     }
    ]
   },
@@ -5116,7 +5158,7 @@
    "lines": [
     {
      "id": "owl.post.7.answer",
-     "text": "All four! Will you carry their thank-you note?",
+     "text": "All four! I’ll send their thank-you note to Bramble’s desk.",
      "direction": "[warm and playful, slowly, like reading a little note aloud]"
     }
    ]
@@ -5142,12 +5184,20 @@
    ]
   },
   "owl.post.8.note": {
-   "speaker": "owl",
+   "speaker": "crab",
    "lines": [
     {
+     "id": "owl.post.8.note.open",
+     "text": "Click, click! A letter from Nana Puff! What does she say?",
+     "item": {
+      "k": "letter"
+     },
+     "direction": "[delighted to receive a letter, then curious]"
+    },
+    {
      "id": "owl.post.8.note",
-     "text": "Thank you for the shells above our beds!",
-     "direction": "[warm and playful, slowly, like reading a little note aloud]"
+     "text": "“Thank you for the shells above our beds!”",
+     "direction": "[reading the short letter aloud, slowly and clearly]"
     }
    ]
   },
@@ -5182,12 +5232,20 @@
    ]
   },
   "owl.post.9.note": {
-   "speaker": "owl",
+   "speaker": "duck",
    "lines": [
     {
+     "id": "owl.post.9.note.open",
+     "text": "A letter for me! Gather round, ducklings. It’s from Bramble.",
+     "item": {
+      "k": "letter"
+     },
+     "direction": "[delighted to receive a letter, then curious]"
+    },
+    {
      "id": "owl.post.9.note",
-     "text": "Can you carry a leaf across the pond?",
-     "direction": "[warm and playful, slowly, like reading a little note aloud]"
+     "text": "“Can you carry a leaf across the pond?”",
+     "direction": "[reading the short letter aloud, slowly and clearly]"
     }
    ]
   },
@@ -5222,12 +5280,20 @@
    ]
   },
   "owl.post.10.note": {
-   "speaker": "owl",
+   "speaker": "juniper",
    "lines": [
     {
+     "id": "owl.post.10.note.open",
+     "text": "Oh! Bramble sent me a letter. Let’s read it together.",
+     "item": {
+      "k": "letter"
+     },
+     "direction": "[delighted to receive a letter, then curious]"
+    },
+    {
      "id": "owl.post.10.note",
-     "text": "What helps you find the path in fog?",
-     "direction": "[warm and playful, slowly, like reading a little note aloud]"
+     "text": "“What helps you find the path in fog?”",
+     "direction": "[reading the short letter aloud, slowly and clearly]"
     }
    ]
   },
@@ -5236,7 +5302,7 @@
    "lines": [
     {
      "id": "owl.post.10.answer",
-     "text": "A lantern and a song. Could you take my song request?",
+     "text": "A lantern and a song. I’ll send a song request to Bramble’s desk.",
      "direction": "[warm and playful, slowly, like reading a little note aloud]"
     }
    ]
@@ -5262,12 +5328,20 @@
    ]
   },
   "owl.post.11.note": {
-   "speaker": "owl",
+   "speaker": "mouse",
    "lines": [
     {
+     "id": "owl.post.11.note.open",
+     "text": "Is that a note from Juniper? It is! Let me read it.",
+     "item": {
+      "k": "letter"
+     },
+     "direction": "[delighted to receive a letter, then curious]"
+    },
+    {
      "id": "owl.post.11.note",
-     "text": "Please play the tune that sounds like rain.",
-     "direction": "[warm and playful, slowly, like reading a little note aloud]"
+     "text": "“Please play the tune that sounds like rain.”",
+     "direction": "[reading the short letter aloud, slowly and clearly]"
     }
    ]
   },
@@ -5302,12 +5376,20 @@
    ]
   },
   "owl.post.12.note": {
-   "speaker": "owl",
+   "speaker": "pine",
    "lines": [
     {
+     "id": "owl.post.12.note.open",
+     "text": "For me? I’ll put my hammer down. What does Bramble say?",
+     "item": {
+      "k": "letter"
+     },
+     "direction": "[delighted to receive a letter, then curious]"
+    },
+    {
      "id": "owl.post.12.note",
-     "text": "Could you build a tiny bridge for ants?",
-     "direction": "[warm and playful, slowly, like reading a little note aloud]"
+     "text": "“Could you build a tiny bridge for ants?”",
+     "direction": "[reading the short letter aloud, slowly and clearly]"
     }
    ]
   },
@@ -5342,12 +5424,20 @@
    ]
   },
   "owl.post.13.note": {
-   "speaker": "owl",
+   "speaker": "marina",
    "lines": [
     {
+     "id": "owl.post.13.note.open",
+     "text": "A letter from Bramble, all the way down here! Let me read it.",
+     "item": {
+      "k": "letter"
+     },
+     "direction": "[delighted to receive a letter, then curious]"
+    },
+    {
      "id": "owl.post.13.note",
-     "text": "What do the stars look like from the sea?",
-     "direction": "[warm and playful, slowly, like reading a little note aloud]"
+     "text": "“What do the stars look like from the sea?”",
+     "direction": "[reading the short letter aloud, slowly and clearly]"
     }
    ]
   },
@@ -5356,7 +5446,7 @@
    "lines": [
     {
      "id": "owl.post.13.answer",
-     "text": "Like silver seeds! Will you take my drawing up to the pond?",
+     "text": "Like silver seeds! I’ll send a drawing to Bramble’s desk.",
      "direction": "[warm and playful, slowly, like reading a little note aloud]"
     }
    ]
@@ -5382,12 +5472,20 @@
    ]
   },
   "owl.post.14.note": {
-   "speaker": "owl",
+   "speaker": "duck",
    "lines": [
     {
+     "id": "owl.post.14.note.open",
+     "text": "Oh, ducklings! Marina’s sent us a picture. Look what she wrote!",
+     "item": {
+      "k": "letter"
+     },
+     "direction": "[delighted to receive a letter, then curious]"
+    },
+    {
      "id": "owl.post.14.note",
-     "text": "Here is the sky from under the sea.",
-     "direction": "[warm and playful, slowly, like reading a little note aloud]"
+     "text": "“Here is the sky from under the sea.”",
+     "direction": "[reading the short letter aloud, slowly and clearly]"
     }
    ]
   },
@@ -5506,7 +5604,7 @@
    "lines": [
     {
      "id": "mole.shop.shelf",
-     "text": "Look at that! It’s ready for the long shelf on the right.",
+     "text": "You did it! Now carry your fossil over to the long shelf on the right.",
      "direction": "[gently, with the excitement of sharing a discovery]"
     }
    ]
@@ -5532,7 +5630,9 @@
     {
      "id": "mole.shop.fossil",
      "text": "I saved this tiny spiral for you, Pip. Now you can have a little museum on your shelf at home, too!",
-     "item": {"k": "fossil"},
+     "item": {
+      "k": "fossil"
+     },
      "direction": "[warmly, sharing a small treasured gift with a friend]"
     }
    ]
@@ -6208,12 +6308,20 @@
    ]
   },
   "owl.post.15.note": {
-   "speaker": "owl",
+   "speaker": "mole",
    "lines": [
     {
+     "id": "owl.post.15.note.open",
+     "text": "Mail for me! Let me get my goggles. Oh, it’s from Bramble!",
+     "item": {
+      "k": "letter"
+     },
+     "direction": "[delighted to receive a letter, then curious]"
+    },
+    {
      "id": "owl.post.15.note",
-     "text": "Were the cliffs once under water?",
-     "direction": "[gently, warm and curious, with a smile]"
+     "text": "“Were the cliffs once under water?”",
+     "direction": "[reading the short letter aloud, slowly and clearly]"
     }
    ]
   },
@@ -6248,12 +6356,20 @@
    ]
   },
   "owl.post.16.note": {
-   "speaker": "owl",
+   "speaker": "wool",
    "lines": [
     {
+     "id": "owl.post.16.note.open",
+     "text": "Post for the mill! Bramble’s written to me. Let’s see.",
+     "item": {
+      "k": "letter"
+     },
+     "direction": "[delighted to receive a letter, then curious]"
+    },
+    {
      "id": "owl.post.16.note",
-     "text": "Will the wind be strong enough for baking?",
-     "direction": "[gently, warm and curious, with a smile]"
+     "text": "“Will the wind be strong enough for baking?”",
+     "direction": "[reading the short letter aloud, slowly and clearly]"
     }
    ]
   },
@@ -6262,7 +6378,7 @@
    "lines": [
     {
      "id": "owl.post.16.answer",
-     "text": "The sails are turning! Take this note to our baker.",
+     "text": "The sails are turning! I’ll send a note to Bramble’s desk for our baker.",
      "direction": "[gently, warm and curious, with a smile]"
     }
    ]
@@ -6288,12 +6404,20 @@
    ]
   },
   "owl.post.17.note": {
-   "speaker": "owl",
+   "speaker": "hog",
    "lines": [
     {
+     "id": "owl.post.17.note.open",
+     "text": "A letter from Clover! Let’s see what our miller would like.",
+     "item": {
+      "k": "letter"
+     },
+     "direction": "[delighted to receive a letter, then curious]"
+    },
+    {
      "id": "owl.post.17.note",
-     "text": "Save a slice for the miller, please!",
-     "direction": "[gently, warm and curious, with a smile]"
+     "text": "“Save a slice for the miller, please!”",
+     "direction": "[reading the short letter aloud, slowly and clearly]"
     }
    ]
   },
@@ -6885,7 +7009,7 @@
     {
      "id": "owl.picnic.night.home",
      "speaker": "owl",
-     "text": "You’ve helped so many friends today, Pip. Off home to bed with you. Sweet dreams!",
+     "text": "You’ve helped so many friends today, Pip. It’s bedtime, little otter. Walk down and to the left to your little green door.",
      "direction": "[warmly, proud and affectionate]"
     },
     {
@@ -6920,7 +7044,7 @@
    "lines": [
     {
      "id": "owl.post.hello",
-     "text": "Hoo hoo, Pip! Welcome to Treetop Post. Come see what landed on my desk!",
+     "text": "Welcome to Treetop Post! When the red flag is up, come to my desk on the left for a letter.",
      "direction": "[gentle, friendly, speaking slowly to a young helper]"
     }
    ]
@@ -6940,7 +7064,7 @@
    "lines": [
     {
      "id": "owl.post.explain",
-     "text": "I’ll read a clue. Tap the friend it fits. Then you can carry their letter in your satchel.",
+     "text": "I’ll read a clue. Tap the friend it fits. Then take the letter to that friend and say hello!",
      "direction": "[gentle, friendly, speaking slowly to a young helper]"
     }
    ]
@@ -6950,8 +7074,118 @@
    "lines": [
     {
      "id": "owl.post.checkbag",
-     "text": "Tap a letter to open it. Look for the little envelope over the friend who’s waiting for you.",
+     "text": "No new letters just yet. Come back when the red flag goes up!",
      "direction": "[gentle, friendly, speaking slowly to a young helper]"
+    }
+   ]
+  },
+  "owl.post.deliver.crab": {
+   "speaker": "owl",
+   "lines": [
+    {
+     "id": "owl.post.deliver.crab",
+     "text": "That’s right! Will you take this letter to Grandpa Crab? Just walk over and say hello.",
+     "direction": "[warm and pleased, gently guiding a young helper]"
+    }
+   ]
+  },
+  "owl.post.deliver.mole": {
+   "speaker": "owl",
+   "lines": [
+    {
+     "id": "owl.post.deliver.mole",
+     "text": "That’s right! Will you take this letter to Digby? Just walk over and say hello.",
+     "direction": "[warm and pleased, gently guiding a young helper]"
+    }
+   ]
+  },
+  "owl.post.deliver.duck": {
+   "speaker": "owl",
+   "lines": [
+    {
+     "id": "owl.post.deliver.duck",
+     "text": "That’s right! Will you take this letter to Mama Duck? Just walk over and say hello.",
+     "direction": "[warm and pleased, gently guiding a young helper]"
+    }
+   ]
+  },
+  "owl.post.deliver.hog": {
+   "speaker": "owl",
+   "lines": [
+    {
+     "id": "owl.post.deliver.hog",
+     "text": "That’s right! Will you take this letter to Hazel? Just walk over and say hello.",
+     "direction": "[warm and pleased, gently guiding a young helper]"
+    }
+   ]
+  },
+  "owl.post.deliver.mouse": {
+   "speaker": "owl",
+   "lines": [
+    {
+     "id": "owl.post.deliver.mouse",
+     "text": "That’s right! Will you take this letter to Fern? Just walk over and say hello.",
+     "direction": "[warm and pleased, gently guiding a young helper]"
+    }
+   ]
+  },
+  "owl.post.deliver.seal": {
+   "speaker": "owl",
+   "lines": [
+    {
+     "id": "owl.post.deliver.seal",
+     "text": "That’s right! Will you take this letter to Pearl? Just walk over and say hello.",
+     "direction": "[warm and pleased, gently guiding a young helper]"
+    }
+   ]
+  },
+  "owl.post.deliver.nana": {
+   "speaker": "owl",
+   "lines": [
+    {
+     "id": "owl.post.deliver.nana",
+     "text": "That’s right! Will you take this letter to Nana Puff? Just walk over and say hello.",
+     "direction": "[warm and pleased, gently guiding a young helper]"
+    }
+   ]
+  },
+  "owl.post.deliver.juniper": {
+   "speaker": "owl",
+   "lines": [
+    {
+     "id": "owl.post.deliver.juniper",
+     "text": "That’s right! Will you take this letter to Juniper? Just walk over and say hello.",
+     "direction": "[warm and pleased, gently guiding a young helper]"
+    }
+   ]
+  },
+  "owl.post.deliver.pine": {
+   "speaker": "owl",
+   "lines": [
+    {
+     "id": "owl.post.deliver.pine",
+     "text": "That’s right! Will you take this letter to Pine? Just walk over and say hello.",
+     "direction": "[warm and pleased, gently guiding a young helper]"
+    }
+   ]
+  },
+  "owl.post.deliver.marina": {
+   "speaker": "owl",
+   "lines": [
+    {
+     "id": "owl.post.deliver.marina",
+     "text": "That’s right! Will you take this letter to Marina? Just walk over and say hello.",
+     "direction": "[warm and pleased, gently guiding a young helper]"
+    }
+   ]
+  },
+  "owl.post.deliver.wool": {
+   "speaker": "owl",
+   "lines": [
+    {
+     "id": "owl.post.deliver.wool",
+     "text": "That’s right! Will you take this letter to Clover? Just walk over and say hello.",
+     "direction": "[warm and pleased, gently guiding a young helper]"
     }
    ]
   },
@@ -7312,6 +7546,76 @@
      "id": "pip.west.blocked",
      "text": "Oh! Rocks have fallen across the path to Wildflower Cliffs. I’ll come back when the way is clear.",
      "direction": "[mild surprise, then bright and hopeful]"
+    }
+   ]
+  },
+  "pip.bed.d2": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.bed.d2",
+     "text": "Digby's tunnel is open, the tide pools are found and the new boat is ready. I've helped everyone today! The sun is going down. Time to walk home and go to sleep.",
+     "direction": "[soft, warm and sleepy]"
+    }
+   ]
+  },
+  "pip.bed.d3": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.bed.d3",
+     "text": "Nana's eels, Pebble's hiding and a boat ride home. I've helped everyone today! The stars are coming out. Time to walk home and go to sleep.",
+     "direction": "[soft, warm and sleepy]"
+    }
+   ]
+  },
+  "pip.bed.d4": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.bed.d4",
+     "text": "The lanterns are lit, the bridge is mended and the wind is full of thistle seeds. I've helped everyone today! It's getting dark. Time to walk home and go to sleep.",
+     "direction": "[soft, warm and sleepy]"
+    }
+   ]
+  },
+  "pip.bed.d5": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.bed.d5",
+     "text": "Pearls, glow-jellies and sea lanterns, all found. I've helped everyone today! The water is dark and quiet. Time to go home and go to sleep.",
+     "direction": "[soft, warm and sleepy]"
+    }
+   ]
+  },
+  "pip.bed.d6": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.bed.d6",
+     "text": "The rocks are cleared and everyone has a happy feast. I've helped everyone today! It's late, and my bed is waiting. Time to walk home and go to sleep.",
+     "direction": "[soft, warm and sleepy]"
+    }
+   ]
+  },
+  "nana.bath.scrub": {
+   "speaker": "nana",
+   "lines": [
+    {
+     "id": "nana.bath.scrub",
+     "text": "Oh, those muddy feathers! Rub the mud with your paw. Careful, they wiggle!",
+     "direction": "[warm, gently amused]"
+    }
+   ]
+  },
+  "nana.bath.suds": {
+   "speaker": "nana",
+   "lines": [
+    {
+     "id": "nana.bath.suds",
+     "text": "Now rub the bubbles away. Little Puffling is wiggling again!",
+     "direction": "[warm, gently amused]"
     }
    ]
   }

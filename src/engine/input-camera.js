@@ -3,12 +3,6 @@
 const keys = {};
 addEventListener('keydown', e => {
   if (recipe.open || reader.open || library.open || S.climbing!=null || dayMenu.open || e.target.closest?.('button') || e.defaultPrevented) return;
-  if (running && S.scene==='island' && postOfficeOpen() && !S.dialog && !S.trans && !S.ending &&
-      (e.key===' '||e.key==='Enter') && d2(S.player.x,S.player.y,mailbox.x,mailbox.y)<64){
-    e.preventDefault();
-    if (!e.repeat){ S.byMailbox=true; openPost(true); }
-    return;
-  }
   if (running && S.scene==='echo' && !S.dialog && !S.trans && (e.key===' '||e.key==='Enter')){
     const i=echoPools.findIndex(x=>d2(S.player.x,S.player.y,x,194)<45);
     if(i>=0){ e.preventDefault(); setGoal(echoPools[i],125); return; }
@@ -55,12 +49,18 @@ cvs.addEventListener('pointerdown', e => {
     if (n.scene !== S.scene) continue;
     // The branch and its hint bubble sit well away from the walkable trunk.
     const perch = n.perch && n.talkAt;
-    if (d2(p.x,p.y,n.x,n.y - (perch ? 25 : 0)) >= 50) continue;
+    const branch=perch && p.x>n.talkAt.x+14 && p.x<n.x+55 && p.y>n.y-85 && p.y<n.y+50;
+    const envelope=mailFor(n.id) && d2(p.x,p.y,n.x,n.y-MARK_Y[n.id]-9)<28;
+    if (!branch && !envelope && d2(p.x,p.y,n.x,n.y - (perch ? 25 : 0)) >= 50) continue;
     n.near = false;
     n.tapped = true;
     if (perch) {
-      p.x = n.talkAt.x;
-      p.y = n.talkAt.y + 55;
+      p.x = n.x-32;
+      p.y = n.talkAt.y+17;
+      break;
+    }
+    if (envelope) {
+      p.x=n.x; p.y=n.y;
       break;
     }
   }

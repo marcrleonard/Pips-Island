@@ -28,8 +28,18 @@ function towerGoal(x,y){
   return [x,y];
 }
 function updateTower(){
-  const name=S.towerTarget;
-  if (!name || d2(S.player.x,S.player.y,...towerSpots[name])>26) return;
+  let name=S.towerTarget;
+  if (!name && !S.dialog && !S.trans && !recipe.open){
+    // Walking up to the telescope, lamp or book works too, once per approach.
+    const near=Object.keys(towerSpots).find(k=>d2(S.player.x,S.player.y,...towerSpots[k])<30);
+    if (!near){
+      if (!Object.values(towerSpots).some(p=>d2(S.player.x,S.player.y,...p)<70)) S.towerNear=null;
+      return;
+    }
+    if (S.towerNear===near) return;
+    S.towerNear=near; name=near;
+  } else if (name) S.towerNear=name;
+  if (!name || d2(S.player.x,S.player.y,...towerSpots[name])>30) return;
   S.towerTarget=null;
   if (name==='lamp' && beacon().lit) return speak('pip.beacon.lit');
   const b=beacon();

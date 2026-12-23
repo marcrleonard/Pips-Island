@@ -131,6 +131,7 @@ function prepareScene(scene){
   const requested=scene;
   const groups = joinedLand(scene) ? [...sceneAtlases.island,'westprops'] : [...sceneAtlases[scene]];
   if (joinedLand(scene)) scene='island';
+  if (postOfficeOpen() && !groups.includes('postprops')) groups.push('postprops');
   if (smallScene(scene)) groups.push('room-pip');
   if (['home','treehouse','workshop','nursery','kitchen'].includes(scene)) groups.push('room-friends');
   if (scene==='nursery' || inMill(scene)) groups.push('room-nests');

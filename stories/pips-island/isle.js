@@ -61,14 +61,14 @@ function arriveBy(T){
 function arrived(T){
   if (T.to==='isle' && S.quests.sail.state!=='done') {
     S.quests.sail.state = 'done'; chime([523,659,784,1047],0.12); renderQuests();
-    speak(['pip.isle.first', 'puffin.d3.arrive', puffHint()]);
+    speak(['pip.isle.first', 'puffin.d3.arrive', captainHint()]);
   }
   if (T.then) T.then();
 }
 
 // ---------- Day 3 friends ----------
 // On the isle Captain Puff points Pip at one friend at a time, like Bramble does at home.
-function puffHint(){
+function captainHint(){
   const q = S.quests, next = friendsToday().find(f => q[f.id].state==='new');
   if (!next) return null;
   S.hinted.add(next.owner);
@@ -81,7 +81,7 @@ function talkDay3(npc){
     if (allDone()) return speak('puffin.end.d3', () => sail('island', startEnding)), true;
     if (S.scene!=='isle') return speak('puffin.d3.board.again'), true;
     const busy = friendsToday().find(f => q[f.id].state==='active');
-    const hint = puffHint();
+    const hint = captainHint();
     return speak(['puffin.d3.again', hint || (busy ? 'puffin.remind.' + busy.id : null), 'puffin.d3.home']), true;
   }
   if (npc.id==='nana') {
@@ -277,6 +277,17 @@ function drawEel(e, t){
   else sparkle(e.x + 10, e.y - 12, t + e.ph);
 }
 // Short, broken crests just beyond the painted sand. Leave the dock clear.
+// The painted sea is a dull grey-green. A turquoise wash and a bright ring of shallows bring it in line with the cove.
+function drawIsleWater(t){
+  ctx.save();
+  ctx.fillStyle='rgba(26,190,208,.34)';ctx.fillRect(0,0,IW,IH);
+  ctx.lineJoin='round';
+  for(const [w,a] of [[210,.10],[140,.13],[80,.17]]){
+    ctx.strokeStyle='rgba(110,238,226,'+a+')';ctx.lineWidth=w;polyPath(ISLE_LAND);ctx.stroke();
+  }
+  ctx.fillStyle='rgba(255,255,255,.10)';polyPath(SHALLOWS);ctx.fill();
+  ctx.restore();
+}
 function drawIsleSurf(t){
   ctx.save();
   ctx.lineJoin='round'; ctx.lineCap='round';
@@ -295,15 +306,17 @@ function drawIsle(t){
   drawStoryGround('isle-back', IW, IH, drawIsleSea);
   ctx.strokeStyle = 'rgba(255,255,255,.25)'; ctx.lineWidth = 3; ctx.lineCap='round';
   for (let i=0;i<50;i++){ const x=(i*397)%IW, y=(i*233)%IH, o=Math.sin(t*0.8+i)*10; if (insidePoly(ISLE_LAND, x, y)) continue; ctx.beginPath(); ctx.moveTo(x+o,y); ctx.quadraticCurveTo(x+o+14,y-6,x+o+28,y); ctx.stroke(); }
+  drawIsleWater(t);
   drawIsleSurf(t);
   drawStoryGround('isle-top', IW, IH, drawIsleTop, {transparent:true});
   BURROWS.forEach(([x,y],i) => cached('isle-burrow:'+i,x,y,[-44,-33,44,18],() => seatInGrass(x,y+5,29,10,()=>drawBurrow(x,y)),{shadow:22,shy:4,h:25}));
   cached('nana-cottage',NANA_DOOR.x,NANA_DOOR.y,[-74,-74,74,66],()=>{ doorTrack(NANA_DOOR.x+9,NANA_DOOR.y+5,-39,38,1,13); seatInGrass(NANA_DOOR.x,NANA_DOOR.y+5,41,16,drawNanaHome); },{shadow:35,shy:4,h:50});
   cached('isle-lighthouse',LIGHTHOUSE.x,LIGHTHOUSE.y,[-40,-145,40,21],() => { groundContact(LIGHTHOUSE.x,LIGHTHOUSE.y+4,31,8); drawLighthouse(null); },{shadow:26,h:80});
   S.eels.forEach(e => drawEel(e, t));
-  if (S.boatAt==='isle') drawBoatAt(BOAT_ISLE.bx, BOAT_ISLE.by, t);
 
   const ents = [];
+  // The boat sorts with everyone else, so Pip walks behind its bow, not across it.
+  if (S.boatAt==='isle') ents.push({y:BOAT_ISLE.by, f:() => drawBoatAt(BOAT_ISLE.bx, BOAT_ISLE.by, t)});
   THRIFT.forEach(([x,y,s]) => ents.push({y, f:() => drawThriftLive(x,y,s)}));
   // the flat grey rocks baked into the painting get painted mossy boulders on top
   if (artReady('mossy-rock')) ISLE_ROCKS.forEach(([rx,ry,r],i) => ents.push({y:ry, f:() => cached('isle-rock:'+i, rx, ry, [-r*1.2,-r*1.3,r*1.2,r*0.4], () => paintStorySprite('mossy-rock', rx, ry+r*0.25, i%2?-1:1, r/19), { shadow:r*0.9, h:r*0.6 })}));

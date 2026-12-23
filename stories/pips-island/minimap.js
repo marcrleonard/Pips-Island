@@ -139,7 +139,7 @@ function paintedMap(t, w, h){
     if (S.scene==='meadow') bells.forEach(([x,y],i)=>c(x,y,3*u,S.visit.bells.includes(i)?'#ffdf79':'#8896ed'));
   }
   if (S.scene==='cave') c(visits.workshop.x,visits.workshop.y,4*u,'#ffc367');
-  if ((joined || S.scene==='island') && mapEl.classList.contains('big')) c(mailbox.x+(joined?islandOrigin:0),mailbox.y,3.5*u,'#bd4933');
+  if ((joined || S.scene==='island') && waitingLetter() && mapEl.classList.contains('big')) c(mailbox.x+(joined?islandOrigin:0),mailbox.y,3.5*u,'#bd4933');
   if (S.scene==='kitchen') {
     for (const p of kitchenTargets()) c(p.x,p.y,4*u,'#ffefaa');
     c(kitchenExit.x,kitchenExit.y,4*u,'#a0dc94');

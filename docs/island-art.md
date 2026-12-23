@@ -61,6 +61,6 @@ Pip averages 5.4 points brighter on a 0–255 scale. The contrast differs by onl
 
 ## Interaction cues
 
-- The red mailbox, its sparkle, the branch steps and Bramble’s oak share one fade region. Check that they dim together behind the oak and at the mailbox, then return to full opacity when Pip walks in front. The sparkle means a letter is ready to sort.
+- The red mailbox sits on the left branch. Its flag rises when a letter is waiting at Bramble’s desk and lowers when the desk has no new mail. Keep the box, flag, branch steps and oak fading together. Only the desk offers letters. Keep the outdoor box free of sparkles and interaction triggers. Pip can talk to Bramble from the roots to the right branch without interrupting a climb up the steps.
 - The west trail above Hazel’s is visible from Day 1. Fallen stones block the trail until Day 6. Walk west into Heather Downs and east to return. The small inlet north of the path is scenery. Seagrass Cove is reached through Digby’s tunnel.
 - Use the painted mist at the northern trailhead. Avoid overlapping circles for moving cloud shadows or chimney smoke.

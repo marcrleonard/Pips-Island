@@ -299,7 +299,7 @@ function updateWest(dt){
     if(!allDone())return speak(westHintId());
     return speak('pip.west.feast',()=>{
       S.ending=.001;S.westSunset=S.t;chime([392,494,587,784],.28);
-      gameDelay(()=>{S.finished=true;showEndCard();},8500);
+      gameDelay(beginBedtime,8500);
     });
   }
   if(key==='kit'){f.kit=true;return speak(f.gears.length===3?'wool.pour':'pip.west.fit');}

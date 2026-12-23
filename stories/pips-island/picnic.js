@@ -82,6 +82,16 @@ function headHome(night){
   if(S.scene==='island') setGoal(pipDoor.x,pipDoor.y);
   saveNow();
 }
+// Days 2 and up end the same way: Pip says everyone is helped, then walks home
+// through the evening glow and chooses sleep himself.
+function beginBedtime(){
+  if(S.picnic)return;
+  speak('pip.bed.d'+S.day,()=>{
+    S.picnic={served:[],last:null,playing:true,bedtime:true,later:true};
+    S.ending=Math.max(S.ending,.5);
+    headHome({scene:'island',x:pipDoor.x+30,y:pipDoor.y-150});
+  });
+}
 function sleepAfterSupper(){
   if(!S.picnic?.bedtime || S.scene!=='home' || S.climbing!=null)return;
   library.close();

@@ -8,7 +8,7 @@ function saveSnapshot(){
   if(S.picnic){
     if(S.trans || S.climbing!=null)return null;
     const night=S.picnic.bedtime ? {scene:S.scene,x:S.player.x,y:S.player.y} : undefined;
-    return {day:1,home:S.home,picnic:S.picnic.served,night,progress:null};
+    return {day:S.picnic.later?S.day:1,home:S.home,picnic:S.picnic.served,later:!!S.picnic.later,night,progress:null};
   }
   if (S.ending || S.finished) return { day: Math.min(S.day + 1, LAST_DAY), home:S.home, progress: null };
   // Skip busy moments (talking, scene fades, the light show, Fern playing her tune); the next calm moment saves.
@@ -57,6 +57,14 @@ function restoreSave(d){
   init();
   if (d.day >= 6) startDay6(true); else if (d.day >= 5) startDay5(true); else if (d.day >= 4) startDay4(true); else if (d.day >= 3) startDay3(true); else if (d.day >= 2) startDay2(true);
   if (d.home) S.home=d.home;
+  if(d.later){
+    for(const q of Object.values(S.quests))q.state='done';
+    S.ending=1;
+    S.picnic={served:[],last:null,playing:false,later:true};
+    renderQuests();
+    headHome(d.night);
+    return;
+  }
   if(d.picnic){
     for(const q of Object.values(S.quests))q.state='done';
     S.shell.taken=true;
@@ -111,7 +119,7 @@ function restoreSave(d){
     if (S.baking.stage==='gather') nextIngredient();
   }
   if (p.scene==='kitchen') Object.assign(S.npcs.find(n=>n.id==='hog'),hazelInside);
-  if (p.scene==='island') S.byMailbox=S.byRockfall=true;
+  if (p.scene==='island') S.byRockfall=true;
   if (p.scene==='treehouse') S.atDesk=S.atShelf=true;
   S.scene = p.scene; P.x = p.player.x; P.y = p.player.y; P.face = p.player.face;
   if(d.day===6){

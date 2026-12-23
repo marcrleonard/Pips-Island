@@ -2,12 +2,11 @@
 // points, separate from the painted entrance and from the return position.
 const wideHall=sc=>sc==='echo' || sc==='treehouse' || sc==='workshop';
 const atShore=sc=>sc==='strand' || sc==='lagoon';
-const mailbox={x:1040,y:845};
-const mailStop={x:mailbox.x-31,y:mailbox.y+27};
+const mailbox={x:1100,y:766};
 const visits = {
   echo:{from:'highland',x:1178,y:1204,width:111,height:170,label:'Echo Falls'},
   strand:{from:'cove',x:686,y:511,width:79,height:132,label:'Shellstrand'},
-  lagoon:{from:'strand',x:1330,y:216,width:108,height:160,label:'Turtle Lagoon'},
+  lagoon:{from:'strand',x:1330,y:285,width:108,height:160,label:'Turtle Lagoon'},
   workshop:{from:'cave',x:781,y:844,height:119,width:48,label:'Digby’s workshop'},
   treehouse:{from:'island',x:1128,y:901,height:130,width:70,label:'Bramble’s post office'},
   home:{from:'island',...pipDoor,height:122,width:68,label:'Pip’s house'},
@@ -134,10 +133,6 @@ function visitGoal(x,y){
   if (S.scene==='moonwake') return moonGoal(x,y);
   if (S.scene==='lighthouse') return towerGoal(x,y);
   if (S.scene==='island'){
-    if (postOfficeOpen() && Math.abs(x-mailbox.x)<30 && y>mailbox.y-68 && y<mailbox.y+15){
-      S.byMailbox=false;
-      return [mailStop.x,mailStop.y];
-    }
     // The painted burrow opening sits above their walkable thresholds.
     if (Math.abs(x-burrow.x)<65 && y>burrow.y-39 && y<burrow.y+58){
       S.doorArmed=true;
@@ -180,17 +175,6 @@ function checkVisitDoor(){
   if (S.dialog || S.trans || S.ending || S.show) return;
   const P=S.player;
   if (S.scene==='island'){
-    // Ignore passers-by. Stopping beside the box or aiming for it checks the post.
-    const near=d2(P.x,P.y,mailbox.x,mailbox.y)<56;
-    if (!near) S.byMailbox=false;
-    const checking=P.goal && d2(P.goal.x,P.goal.y,mailStop.x,mailStop.y)<12 &&
-      d2(P.x,P.y,mailStop.x,mailStop.y)<12;
-    if (postOfficeOpen() && near && !S.byMailbox && !S.picnic && pendingDialogue!==S &&
-        (checking || (!P.moving && !P.goal))){
-      S.byMailbox=true;
-      chime([659,880],.1);
-      return openPost(true);
-    }
     if (!passOpen()){
       const close=P.x<rockfallEdge(P.y)+57 && P.y>ROCKWALL_TOP && P.y<ROCKWALL_BOTTOM;
       if (!close) S.byRockfall=false;
@@ -225,7 +209,7 @@ function enterVisit(T){
     const n=S.npcs.find(n=>n.id==='nana');
     Object.assign(n,{scene:T.to,near:!!d,tapped:false},d ? {x:1068,y:498} : {x:180,y:329});
   }
-  S.towerTarget=null; S.replayBells=false; S.nearPool=-1; S.byMoonArch=false;
+  S.towerTarget=null; S.towerNear=null; S.bathNear=-1; S.replayBells=false; S.nearPool=-1; S.byMoonArch=false;
   S.lastMeal=null;
   renderQuests();
 }
@@ -309,6 +293,12 @@ function updateVisit(){
   if (S.scene==='moonwake') return updateMoonwake();
   if (S.scene==='nursery' && e.state==='done'){
     if (S.bathTarget>=0 && near(nests[S.bathTarget])) startNearbyBath();
+    else if (S.bathTarget<0 && !S.dialog && !S.trans && !recipe.open){
+      // Walking up to a nest also starts bath time, once per visit to that nest.
+      const i=nests.findIndex(p=>d2(p[0],p[1],P.x,P.y)<40);
+      if (i<0){ if (!nests.some(p=>d2(p[0],p[1],P.x,P.y)<75)) S.bathNear=-1; }
+      else if (S.bathNear!==i){ S.bathNear=i; startNearbyBath(); }
+    }
   } else if (S.scene==='nursery' && S.day===3 && e.have===4 && e.state!=='done'){
     const i=nests.findIndex((p,i)=>near(p) && !e.served.includes(i));
     if (i<0){ S.byBreakfast=false; return; }
@@ -352,7 +342,7 @@ function drawVisit(t){
   else if (S.scene==='treehouse'){
     roomCharacter('bramble',165,173,1,1.55);
     if (postOfficeOpen()){
-      sparkle(104,114,t);
+      if(waitingLetter()) sparkle(104,114,t);
       if (repliesReady()) sparkle(643,138,t+1);
       sparkle(395,99,t+2);
     }

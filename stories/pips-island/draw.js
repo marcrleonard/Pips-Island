@@ -34,6 +34,24 @@ function drawMainland(t){
   }
   ctx.restore();cam.x=localX;
 }
+// The red flag belongs to the oak, not to a separate interaction.
+function drawPostFlag(up){
+  const {x,y}=mailbox;
+  ctx.save();
+  ctx.shadowColor='rgba(43,22,8,.72)';ctx.shadowOffsetY=3;ctx.shadowBlur=4;
+  paintStorySprite('oak-box',x,y);
+  ctx.translate(x-12,y-15);
+  if(!up)ctx.rotate(-Math.PI/2);
+  ctx.fillStyle='#945325';ctx.fillRect(-2,-39,4,40);
+  ctx.shadowColor='transparent';
+  ctx.fillStyle='#f7c564';ctx.fillRect(-1,-39,1.5,40);
+  const red=ctx.createLinearGradient(-22,-38,-2,-26);
+  red.addColorStop(0,'#ab2316');red.addColorStop(.55,'#ff6041');red.addColorStop(1,'#bb2419');
+  ctx.fillStyle=red;
+  ctx.beginPath();ctx.moveTo(-1,-39);ctx.lineTo(-23,-39);ctx.lineTo(-18,-32);ctx.lineTo(-23,-25);ctx.lineTo(-1,-25);ctx.fill();
+  circ(0,0,3,'#edab48');
+  ctx.restore();
+}
 function drawIsland(t){
   if (!joinedLand(S.scene)) drawStoryGround('island', W, H, drawGroundStatic);
   cached('cottage-path',house.x,house.y,[-52,-10,182,94],()=>{ doorTrack(house.x-15,house.y,165,70,-23,21); cottageStones(); });
@@ -44,7 +62,7 @@ function drawIsland(t){
   cached('burrow-path',burrow.x,burrow.y,[-50,28,50,122],()=>doorTrack(burrow.x,burrow.y+43,-18,52,3,22));
   drawBigTreeShadow();
   drawOrchardLight(t);
-  if (S.picnic)supperGround();
+  if (S.picnic && !S.picnic.later)supperGround();
   if (S.day >= 2) drawPicnic(t);
   drawGroundLive(t);
 
@@ -82,20 +100,9 @@ function drawIsland(t){
     drawTuft(s.x,s.y,t,wig);
     if (wig===1) circ(s.x+4, s.y-36 - Math.sin(t*14)*2, 5, '#f6d55c');
   }, {shadow:20, h:30, key:'tuft:'+s.x, fps:12})}));
-  // Separate depth positions, one fade region extending to the left of the mailbox.
   const {y}=visits.treehouse;
-  const fadeOak=draw=>faded(bigTree.x,y,[mailbox.x-bigTree.x-32,-270,190,54],draw);
-  if (!S.ending) ents.push({y:mailbox.y,f:()=>{
-    const {x,y}=mailbox;
-    fadeOak(()=>{
-      cached('oak-mailbox',x,y,[-24,-56,24,9],()=>{
-        seatInGrass(x,y,10,0,()=>paintStorySprite('postbox',x,y,1,.84));
-      },{shadow:10,h:48});
-      if (postOfficeOpen() && todayPost().some(l=>availablePost(l) && !postState(l))) sparkle(x,y-45,t);
-    });
-  }});
   const oakBox=[-190,-270,190,54];
-  ents.push({y,f:()=>fadeOak(()=>{
+  ents.push({y,f:()=>faded(bigTree.x,y,oakBox,()=>{
     cached(S.ending?'bigtree':'oak-post',bigTree.x,bigTree.y,oakBox,()=>{
       drawBigTree(0);
       if(S.ending)return;
@@ -107,6 +114,12 @@ function drawIsland(t){
       steps.forEach(([dx,dy,a],i)=>paintStorySprite('steps-frame'+i,bigTree.x+dx,bigTree.y+dy,1,1-i*.035,a));
       ctx.restore();
     });
+    if(!S.ending){
+      const up=!!waitingLetter();
+      cached('oak-mailbox-'+up,mailbox.x,mailbox.y,[-60,-70,26,16],()=>{
+        drawPostFlag(up);
+      });
+    }
   })});
   ents.push({y:house.y, f:() => { cached('house'+S.quests.berry.state, house.x, house.y, [-75,-114,74,20], () => seatInGrass(house.x,house.y+4,54,20,()=>drawHouse(0)), {shadow:50, shy:1, h:94}); }});
   ents.push({y:burrow.y+50, f:() => { cached('mound', burrow.x, burrow.y, [-94,-60,94,65], () => seatInGrass(burrow.x,burrow.y+46,73,24,()=>drawMound(0)), {shadow:80, shy:40, h:60}); drawMoundFx(t); }});
@@ -140,7 +153,7 @@ function drawIsland(t){
     drawNorthClouds(t, NORTH_WISPS);
     drawNorthSign();
   }
-  if (S.picnic){
+  if (S.picnic && !S.picnic.later){
     drawNpcStyled(S.npcs.find(n=>n.id==='owl'),t);
     supperDetails(t);
   }else if (S.ending) drawNpcStyled({id:'owl', x:bigTree.x+70, y:bigTree.y+150}, t);

@@ -2406,6 +2406,7 @@
         32
       ]
     },
+    "oak-box": {"atlas":"postprops","rect":[104,18,264,290],"draw":[-21,-46,42,46]},
     "postbox": {
       "atlas": "postprops",
       "rect": [
@@ -2439,10 +2440,10 @@
     "letter": {
       "atlas": "postprops",
       "rect": [
-        66,
-        482,
-        327,
-        216
+        54,
+        551,
+        340,
+        243
       ],
       "draw": [
         -15,

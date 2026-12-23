@@ -470,9 +470,9 @@ function drawCove(t){
   // the tide: a wavy waterline that creeps up the rocks and back down
   drawTideWater(t);
   drawFarIsle(t);
-  drawBoat(t);
 
   const ents = [];
+  ents.push({y:BOAT_COVE.by, f:() => drawBoat(t)});
   const arch=visits.strand;
   ents.push({y:arch.y-18,f:()=>{
     cached('shore-arch',arch.x,arch.y-18,[-88,-128,88,30],()=>paintStorySprite('shore-arch',arch.x,arch.y-18),{shadow:58,h:80});

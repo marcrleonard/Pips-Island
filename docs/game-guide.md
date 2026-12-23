@@ -148,14 +148,14 @@ Two extra plots have their own stories. The star goes to the lower right. **Sorr
 
 ![Bramble’s treehouse](screenshots/treehouse.jpg)
 
-**The post office opens on Day 2.** On Day 1 Pip can explore the treehouse. Bramble is still setting up and asks Pip to come back tomorrow. From Day 2, tap the red mailbox at the oak or stop beside it to check the post. It sparkles when a letter is ready to sort. You can also climb the ladder and use the desk on the left. Bramble explains the mix-up and asks for help. Choose **Maybe later** to keep exploring or **I’ll help!** to hear how to play. The middle window has a different observation each morning. The right shelf starts sparkling after the first delivery. Tap it to read replies from friends. Once there are replies, Pip can also read them at home.
+**The post office opens on Day 2.** On Day 1 Pip can explore the treehouse. Bramble is still setting up and asks Pip to come back tomorrow. From Day 2, a raised red flag on the left branch means a letter is waiting. Climb the branch steps and go to Bramble’s desk on the left to pick it up. Bramble explains the mix-up and asks for help. Choose **Maybe later** to keep exploring or **Yes!** to hear how to play. The middle window has a different observation each morning. The right shelf starts sparkling after the first delivery. Tap it to read replies from friends. Once there are replies, Pip can also read them at home.
 
-Each day has three letters. The first is available at the mailbox and the desk. The second opens once Pip discovers the day’s destination. Deliver that second letter to unlock a letter **from** its recipient. The starting choices are three faces on Days 2 and 3, then four for the last three mornings.
+Each day has three letters. The first waits at the desk each morning. The second opens once Pip discovers the day’s destination. Deliver that second letter to unlock a letter **from** its recipient. The starting choices are three faces on Days 2 and 3, then four for the last three mornings.
 
 1. Hear the clue and pick a portrait. A mistaken guess brings a stronger hint. The Hint button is available immediately.
-2. Read the letter and check its destination. **Leave it here** keeps it at the desk. **Take letter** packs it in Pip’s satchel and Bramble tells Pip where to go. Open the letter again and choose **Where do I go?** to hear the directions again.
-3. Travel to the friend with the envelope. Let them read the note and answer. A friend can receive mail before their main story request.
-4. Tap the mail row when another clue is ready. There’s no need to climb back up to the desk for every letter.
+2. Bramble confirms the friend and asks Pip to deliver the letter. **Maybe later** leaves it for another visit. Choose **I’ll deliver it!** to carry it and hear directions. Tap the envelope button with the friend’s name to hear them again.
+3. Look for the envelope above the friend and walk over. The friend names the sender, reads the note aloud and answers. Any open quest follows in the same visit.
+4. Return to the treehouse desk for the next clue when the flag goes up. The mailbox on the branch is a sign and has no tap action.
 5. Deliver the return letter. Open the reply shelf to leaf through the archive. There are 15 possible replies.
 
 <details>
@@ -181,7 +181,7 @@ The following route includes optional visits at natural pauses. Skip any section
 
 ### The island wakes up
 
-1. **Meet Bramble.** Walk north from the starting clearing to the oak and tap the owl on the right branch. Listen to his first clue. Tap the red mailbox to check the post or the ladder to explore the treehouse.
+1. **Meet Bramble.** Walk north from the starting clearing to the oak and tap the owl on the right branch. Listen to his first clue. Climb the steps on the trunk to explore the treehouse. Mail starts on Day 2.
 2. **Find Mama Duck.** Follow the trail northeast toward the pond. She needs three missing ducklings. Look for grass that gives a little wiggle. Walk into the patch. A duckling pops out and starts following Pip.
 3. **Search the northern edge.** Check near the top of the island below the mist. The North Path is closed today. You can find the duckling without entering the mist.
 4. **Loop down the east.** Visit the grass east of the central clearing, then continue toward Grandpa Crab on the southeast shore. He’s missing his shell. Remember that the coast continues all the way around.
@@ -468,7 +468,7 @@ The browser keeps one local save per game origin in that browser profile. It che
 | A friend starts by reading a letter | Keep going through the conversation. The regular quest follows the reply. |
 | Pip just came through a door and won’t go back | Step several paces clear and reapproach the ladder, jetty or doorway. |
 | The tide pools are covered or the driftwood floats away | Let the tide turn while staying in the cove. Check the arrow and the waterline. |
-| The post office has no new clue | Reach the day’s new region, or deliver the second letter and reopen the satchel. |
+| The post office has no new clue | Reach the day’s new region or deliver the second letter, then return to Bramble’s desk. |
 | The home garden won’t open | Reach Day 4 or later and finish the repair conversation inside Pip’s house. |
 | The lookout plays music but there’s no calf | Go behind the Highland waterfall and send a four-note song. The lookout has its own tune. |
 | The valley apple counter is full | Follow the hoofprints to both foals. Keep the third apple for Sorrel. |
