@@ -474,10 +474,8 @@ function drawCove(t){
   const ents = [];
   ents.push({y:BOAT_COVE.by, f:() => drawBoat(t)});
   const arch=visits.strand;
-  ents.push({y:arch.y-18,f:()=>{
-    cached('shore-arch',arch.x,arch.y-18,[-88,-128,88,30],()=>paintStorySprite('shore-arch',arch.x,arch.y-18),{shadow:58,h:80});
-    if (!S.home.turtles) sparkle(arch.x,arch.y-48,t);
-  }});
+  // the Shellstrand cave mouth is painted into the cliff
+  if (!S.home.turtles) ents.push({y:arch.y-18,f:()=>sparkle(arch.x,arch.y-40,t)});
   S.wood.forEach(w => ents.push({y:w.y, f:() => (w.state==='beach' || w.state==='float') && styled(w.x, w.y, [-30,-30,34,36], () => drawWood(w,t), w.state==='beach' ? {shadow:20, h:8} : {})}));
   ents.push({y:COVE_LADDER.y, f:() => {
     const L = COVE_LADDER;

@@ -5,7 +5,7 @@ const atShore=sc=>sc==='strand' || sc==='lagoon';
 const mailbox={x:1100,y:766};
 const visits = {
   echo:{from:'highland',x:1178,y:1204,width:111,height:170,label:'Echo Falls'},
-  strand:{from:'cove',x:686,y:511,width:79,height:132,label:'Shellstrand'},
+  strand:{from:'cove',x:867,y:505,width:79,height:132,label:'Shellstrand'},
   lagoon:{from:'strand',x:1330,y:285,width:108,height:160,label:'Turtle Lagoon'},
   workshop:{from:'cave',x:781,y:844,height:119,width:48,label:'Digby’s workshop'},
   treehouse:{from:'island',x:1128,y:901,height:130,width:70,label:'Bramble’s post office'},
