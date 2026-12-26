@@ -65,6 +65,13 @@ function food(name,x,y,size,angle=0){
   bench.drawImage(storyAtlases[s.atlas].bmp,...s.rect,-size/2,-size/2,size,size);
   bench.restore();
 }
+// A drawn tick, centred on its point: a glyph's ✓ sits off-centre in most fonts.
+function checkMark(x,y,size,color='#fff9e6'){
+  const s=size/2;
+  bench.save();bench.strokeStyle=color;bench.lineWidth=size*.17;bench.lineCap='round';bench.lineJoin='round';
+  bench.beginPath();bench.moveTo(x-s*.6,y+s*.02);bench.lineTo(x-s*.15,y+s*.45);bench.lineTo(x+s*.62,y-s*.42);bench.stroke();
+  bench.restore();
+}
 function disc(x,y,r,color){
   bench.fillStyle=color;
   bench.beginPath();bench.arc(x,y,r,0,Math.PI*2);bench.fill();
@@ -96,8 +103,7 @@ function paintRecipe(){
   if (recipeDone){
     station.querySelectorAll('button').forEach(el=>el.remove());
     disc(645,410,50,'#405d35'); disc(645,406,47,'#92bc59');
-    bench.textAlign='center'; bench.fillStyle='#fff9e6'; bench.font='bold 58px system-ui';
-    bench.fillText('✓',645,426);
+    checkMark(645,406,52);
     recipeButton(645,409,120,120,'Take it with you',finishStation);
   }
   saveNow();

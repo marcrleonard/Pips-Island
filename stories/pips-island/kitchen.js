@@ -72,9 +72,14 @@ function updateKitchen(){
   S.atRecipe=true;
   if (b.stage==='gather' && !b.accepted && !b.jars) return inviteBaking(openRecipe);
   if (target!==oven) return openRecipe();
-  b.stage='done';
-  chime([523,659,784,1047],.1); renderQuests();
-  speak('hog.kitchen.done');
+  if (S.ovenAt!=null) return;
+  // The pie leaves Pip's paws, bakes for a moment, and comes back out golden.
+  S.ovenAt=S.t; chime([392,330],.1);
+  gameDelay(()=>{
+    S.ovenAt=null; b.stage='done'; S.pieHeld=true;
+    chime([523,659,784,1047],.1); renderQuests();
+    speak('hog.kitchen.done',()=>{S.pieHeld=false;});
+  },1600);
 }
 function bakingOutside(){
   return S.day>=2 && S.scene==='island' && ['honey','berries'].includes(S.baking.stage);
@@ -130,13 +135,21 @@ function drawKitchen(t){
   const ents=[
     {y:S.player.y,f:()=>drawPipStyled(t)},
     {y:hazel.y,f:()=>roomCharacter('hazel',hazel.x,hazel.y,hazel.face||1)},
-    {y:277,f:()=>cached('worktable:'+b.stage,221,280,[-65,-104,65,15],()=>{
+    {y:277,f:()=>cached('worktable:'+b.stage+(S.pieHeld?'h':''),221,280,[-65,-104,65,15],()=>{
       paintStorySprite('kitchen-table',221,280);
+      // The bowl is poured into the pie, which Pip carries to the oven and back.
+      if (b.stage==='bake' || S.pieHeld) return;
       groundContact(221,226,20,6,.4);
       paintStorySprite(b.stage==='done'?'kitchen-pie':'kitchen-bowl',221,229);
     },{shadow:50,h:44,shy:-7})}
   ];
+  if ((b.stage==='bake' && S.ovenAt==null) || S.pieHeld) ents.push({y:S.player.y+1,f:()=>
+    paintStorySprite('kitchen-pie',S.player.x+12*(S.player.face||1),S.player.y-16,1,.5)});
   ents.sort((a,b)=>a.y-b.y).forEach(e=>e.f());
+  if (S.ovenAt!=null){
+    const glow=.25+.15*Math.sin((S.t-S.ovenAt)*8);
+    ell(oven.x+10,oven.y-58,46,34,'rgba(255,168,74,'+glow.toFixed(2)+')');
+  }
   for (const p of kitchenTargets()) sparkle(p.x+17,p.y-(p===mixingBowl?87:p===oven?89:p===kitchenExit?14:79),t);
   drawPops(); drawTargetRing();
 }

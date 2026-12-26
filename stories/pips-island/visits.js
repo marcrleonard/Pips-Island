@@ -355,9 +355,9 @@ function drawVisit(t){
     drawWorkshop(t);
     ents.push({y:178,f:()=>roomCharacter('digby',475,178,-1,1.14)});
     const held=S.home.dig?.held;
-    if (held && (digStep()==='bench' || digStep()==='shelf')) ents.push({y:S.player.y+1,f:()=>{
+    if (held && !recipe.open) ents.push({y:S.player.y+1,f:()=>{
       const x=S.player.x+11*S.player.face,y=S.player.y-14;
-      if (digStep()==='bench') brokenShell(x,y,24,held.turns);
+      if (finds[held.i].pieces && held.turns.some(Boolean)) brokenShell(x,y,24,held.turns);
       else paintStorySprite(finds[held.i].art,x,y,1,.44);
     }});
   }

@@ -133,7 +133,7 @@ function drawIsland(t){
     }
   })});
   ents.push({y:house.y, f:() => { cached('house'+S.quests.berry.state, house.x, house.y, [-75,-114,74,20], () => seatInGrass(house.x,house.y+4,54,20,()=>drawHouse(0)), {shadow:50, shy:1, h:94}); }});
-  ents.push({y:burrow.y+50, f:() => { cached('mound', burrow.x, burrow.y, [-94,-60,94,65], () => seatInGrass(burrow.x,burrow.y+46,73,24,()=>drawMound(0)), {shadow:80, shy:40, h:60}); drawMoundFx(t); }});
+  ents.push({y:burrow.y+50, f:() => { cached('mound'+(storyAtlases['detail-props']?.bmp?'p':''), burrow.x, burrow.y, [-94,-60,94,65], () => seatInGrass(burrow.x,burrow.y+46,73,24,()=>drawMound(0)), {shadow:80, shy:40, h:60}); drawMoundFx(t); }});
   if (!S.ending) drawNest();
   if (!S.shell.taken) ents.push({y:S.shell.y, f:() => styled(S.shell.x, S.shell.y, [-16,-40,34,6], () => drawShell(S.shell,t), {shadow:12, h:10, key:'shell', fps:8})});
   S.ducklings.forEach(d => {

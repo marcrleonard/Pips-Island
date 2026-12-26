@@ -14,13 +14,16 @@ function inviteDig(next){
 function digStep(){
   const d=S.home.dig;
   if (!d?.held) return d?.display.length===3?'full':'intro';
+  // Every find is carried from the rocks to the workbench before Pip works on it.
+  const h=d.held, unfinished=h.rubbing || h.dust.length || (finds[h.i].pieces && h.turns.some(Boolean));
+  if (!h.benched && unfinished) return 'carry';
   if (d.held.rubbing) return 'rub';
   if (d.held.dust.length) return 'brush';
   // Old saves also assigned rotations to intact finds. Only fractured finds need the bench.
   return finds[d.held.i].pieces && d.held.turns.some(Boolean)?'bench':'shelf';
 }
 function workshopHud(){
-  const label={intro:'Find a fossil',brush:'Brush the rock',rub:'Fern rubbing',bench:'Workbench',shelf:'Display shelf',full:'Fossils'};
+  const label={intro:'Find a fossil',carry:'Workbench',brush:'Brush the rock',rub:'Fern rubbing',bench:'Workbench',shelf:'Display shelf',full:'Fossils'};
   const step=digStep();
   return [['fossil',label[step],(S.home.dig?.display.length||0)+'/3',step==='full'?'done':'active']];
 }
@@ -53,8 +56,7 @@ function startRock(d,i){
   if (f.rubbing) d.held.rubbing=Array(dustSide**2).fill(0);
   else if (!f.pieces) d.held.dust=Array.from({length:5+level*2},(_,i)=>i);
   renderQuests();
-  if (f.pieces) return speak('mole.shop.bench');
-  return openFossil();
+  return speak(f.pieces?'mole.shop.bench':'mole.shop.carry');
 }
 function updateWorkshop(){
   const p=S.player, d=S.home.dig, step=digStep();
@@ -65,11 +67,11 @@ function updateWorkshop(){
   // Pip steps away before it opens by itself again.
   const byRocks=p.x<171 && p.y<216;
   if (!byRocks) S.atRocks=false;
-  else if (!spot && !S.atRocks && !p.target && !p.moving && (step==='intro' || step==='brush' || step==='rub')) spot=nearestRock(p.x,p.y);
+  else if (!spot && !S.atRocks && !p.target && !p.moving && step==='intro') spot=nearestRock(p.x,p.y);
   // Walking up works too. Only trigger once on arrival, even if the child closes the puzzle.
   const atBench=Math.abs(p.x-384)<63 && p.y<215;
   if(!atBench) S.atBench=false;
-  if(!spot && atBench && !S.atBench && step==='bench' && !p.goal && !p.moving)
+  if(!spot && atBench && !S.atBench && ['carry','bench','brush','rub'].includes(step) && !p.goal && !p.moving)
     spot={kind:'bench'};
   // A walk up to the counter works anywhere along it. Let a targeted walk
   // reach its selected slot so the new fossil is in view when Pip arrives.
@@ -83,7 +85,10 @@ function updateWorkshop(){
     if (!d.accepted && !d.display.length) return inviteDig(()=>startRock(d,spot.i));
     return startRock(d,spot.i);
   }
-  if ((spot.kind==='bench' && step==='bench') || (spot.kind==='rock' && (step==='brush' || step==='rub'))) return openFossil();
+  if (spot.kind==='bench' && ['carry','bench','brush','rub'].includes(step)){
+    d.held.benched=true; saveNow();
+    return openFossil();
+  }
   if (spot.kind==='case'){
     if (step==='shelf'){
       const i=d.held.i;
@@ -125,13 +130,13 @@ function drawWorkshop(t){
       paintStorySprite(f.art,caseX(i),132);
       continue;
     }
-    if (d?.held?.i===i && (step==='bench' || step==='shelf')) continue;
+    if (d?.held?.i===i) continue;
     shadow(f.x,f.y+19,18,26);
     if (f.pieces) brokenShell(f.x,f.y+20,41,f.pieces);
     else paintStorySprite(f.art,f.x,f.y+20,1,.8);
-    if (step==='intro' || d?.held?.i===i) sparkle(f.x,f.y-18,t+i);
+    if (step==='intro') sparkle(f.x,f.y-18,t+i);
   }
-  if (step==='bench') sparkle(384,97,t);
+  if (step==='carry' || step==='bench') sparkle(384,97,t);
   if (step==='shelf') sparkle(caseX(d.held.i),116,t);
 }
 function openFossil(){

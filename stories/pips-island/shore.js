@@ -193,7 +193,7 @@ function paintReef(hint=false){
     disc(x,y,radius+3,i===next?'#ffcb32':active?'#fff9d3':'#abebe583');
     disc(x,y,radius,k==='E'?'#023b76':active?'#62dbd9':'#116975b8');
     if(k==='*' && !r.lit.includes(i)) postPicture('sea-star',x,y,size*.59);
-    if(k==='*' && r.lit.includes(i)) postText('✓',x,y,size*.46,size,'#ffec97');
+    if(k==='*' && r.lit.includes(i)) checkMark(x,y,size*.42,'#ffec97');
     if(k==='E') postText('↑',x,y,size*.55,size,'#fff');
     if(i===r.pos) postPicture('little-swimmer',x,y,size*.87);
     if(active) recipeButton(x,y,size,size,k==='E'?'Open sea':k==='*'?'Sea star':'Swim '+i,()=>stepReef(i,b));

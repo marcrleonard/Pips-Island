@@ -67,11 +67,11 @@ const JUMPS=[
     bedtimeJump],
 ];
 
-function jumpTo(day,{to,from='island',at,sail:port,prep,save,pass},home){
+function jumpTo(day,{to,from='island',at,sail:port,prep,save,pass},home,keep=null){
   home=JSON.parse(JSON.stringify(home || {beds:[0,0,0]}));
   delete home.pathClear; delete home.clearing;
   if (pass) Object.assign(home,{pathClear:true,clearing:{left:CLEAR_PILES.map(()=>0),seen:true}});
-  restoreSave({day,home,progress:null,...save});
+  restoreSave({day,home,progress:save?null:keep,...save});
   if (prep) prep();
   if (at){
     S.scene=at[0];

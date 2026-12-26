@@ -266,10 +266,11 @@ function drawMound(t){
     ctx.strokeStyle='#b38a63'; ctx.lineWidth=6; ctx.beginPath(); ctx.arc(x,y+30,28,Math.PI,0); ctx.stroke();
     circ(x-30,y+24,3,'#b38a63'); circ(x+30,y+24,3,'#b38a63');
   }
-  // lantern on a post
-  ctx.strokeStyle='#8c6a4d'; ctx.lineWidth=4; ctx.beginPath(); ctx.moveTo(x+52,y+56); ctx.lineTo(x+52,y+14); ctx.lineTo(x+40,y+14); ctx.stroke();
-  ctx.fillStyle='#ffe08a'; ctx.beginPath(); ctx.roundRect(x+34,y+16,12,14,3); ctx.fill();
-  ctx.strokeStyle='#5e4636'; ctx.lineWidth=2; ctx.strokeRect(x+34,y+16,12,14);
+  // the painted trail lantern by the door, the same one that lines the burrow
+  if (!paintStorySprite('trail-lantern',x+50,y+58,1,.9)){
+    ctx.strokeStyle='#8c6a4d'; ctx.lineWidth=4; ctx.beginPath(); ctx.moveTo(x+52,y+56); ctx.lineTo(x+52,y+14); ctx.lineTo(x+40,y+14); ctx.stroke();
+    ctx.fillStyle='#ffe08a'; ctx.beginPath(); ctx.roundRect(x+34,y+16,12,14,3); ctx.fill();
+  }
 }
 function drawMoundStones(){ const {x,y} = burrow; [[0,72],[-10,94],[6,114]].forEach(([dx,dy]) => { ell(x+dx+1,y+dy+2,12,6,'rgba(52,67,58,.14)'); ell(x+dx,y+dy,12,6,'#cfcdc0'); ell(x+dx-3,y+dy-2,6,2.5,'#e2e0d6'); }); }
 function drawMoundFx(t){ const {x,y} = burrow; const glow = 0.6 + Math.sin(t*3)*0.15; circ(x+40,y+24,16,`rgba(255,224,138,${glow*0.35})`); }

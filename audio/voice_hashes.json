@@ -401,7 +401,7 @@
  "nana.bath.soap": "a25f4e719171a255428ce95518ade7b0ab59e6d7",
  "nana.bath.rinse": "308ca74d647b25463a6fc0c5976bda68ae2b5f4d",
  "nana.bath.dry": "b78cf0d943a367263316e32a52c8e2db30ec66a0",
- "nana.bath.song": "1a06e7a13349eb57eb00ca0da21e8e3f78573ef4",
+ "nana.bath.song": "ccdbee844c5bc16b053992c701ef18914ca3ed50",
  "nana.bath.help": "744805cb79800565d0ab02478383f4f1fb2f8152",
  "nana.bath.tuck": "8193a7ce7eca6fd3c77fb31f0b39d2fa6d04da0f",
  "nana.bath.asleep": "325a76f54f303262f628506356a1678b108d1c56",
@@ -787,5 +787,6 @@
  "pip.beacon.boat.1": "7c3fe90a67b9761556cb3f5b346a2c96f26d43ad",
  "pip.beacon.boat.2": "cc3a71264407d9b6bed89d06bdd7ac90d8938649",
  "pip.beacon.dock": "74e9f8bb1d89ab95f74db28ef61fbbd9f6bafb42",
- "pip.beacon.wrong": "34af32b41925d5c3f5085a3bf1e08df0d7633467"
+ "pip.beacon.wrong": "34af32b41925d5c3f5085a3bf1e08df0d7633467",
+ "mole.shop.carry": "cdf7e43bc0704b5cd221fdb1db03cd86c1bc8f4e"
 }

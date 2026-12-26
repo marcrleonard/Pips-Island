@@ -67,7 +67,7 @@ function showJumps(){
   jumpList.hidden = false;
   if (!jumpList.childElementCount) {
     const note = document.createElement('p');
-    note.textContent = 'For testing. Your saved game stays as it is.';
+    note.textContent = 'For testing. Missions you finished today stay done.';
     jumpList.append(note);
     JUMPS.forEach((places, index) => {
       const day = index + 1, title = document.createElement('h3'), row = document.createElement('div');
@@ -77,9 +77,12 @@ function showJumps(){
         button.textContent = label;
         button.addEventListener('click', () => {
           const home = running ? S.home : saved?.home;
+          // Jumping within today keeps the missions already done, and the jump is saved like normal play.
+          const now = running ? (saveSnapshot() || readSave()) : saved;
+          const keep = now?.day === day ? now.progress : null;
           leaveGame();
-          saveHeld = true;
-          jumpTo(day, spot, home);
+          saveHeld = false;
+          jumpTo(day, spot, home, keep);
           resize();
           begin();
         });

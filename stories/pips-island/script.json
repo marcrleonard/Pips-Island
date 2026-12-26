@@ -279,7 +279,7 @@
    "lines": [
     {
      "id": "nana.bath.song",
-     "text": "Listen to my shells. Can you play the same tune? Tap the round arrow to hear it again.",
+     "text": "Listen to my shells, then play the same tune. Tap Again to hear it once more.",
      "direction": "[soft, gently playful]"
     }
    ]
@@ -7666,6 +7666,16 @@
      "id": "pip.beacon.wrong",
      "text": "Not quite! A gold light means that dial is right. Let’s try the others.",
      "direction": "[hushed, curious, filled with wonder]"
+    }
+   ]
+  },
+  "mole.shop.carry": {
+   "speaker": "mole",
+   "lines": [
+    {
+     "id": "mole.shop.carry",
+     "text": "Good pick! Carry it to my workbench in the middle. We’ll work on it there.",
+     "direction": "[gently, with the excitement of sharing a discovery]"
     }
    ]
   }
