@@ -7688,6 +7688,16 @@
      "direction": "[warm, unhurried]"
     }
    ]
+  },
+  "hog.kitchen.again": {
+   "speaker": "hog",
+   "lines": [
+    {
+     "id": "hog.kitchen.again",
+     "text": "I still think about our blueberry pie, Pip. Thank you for helping me bake it!",
+     "direction": "[warm and playful]"
+    }
+   ]
   }
  }
 }

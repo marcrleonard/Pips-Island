@@ -564,7 +564,7 @@ function startDay2(quiet){
   document.getElementById('end').hidden = true;
   S.timers.clear();
   Object.values(S.quests).forEach(q => { q.state = 'done'; });
-  S.baking = { picked:[], stage:'gather', visited:false };
+  S.baking = { picked:[], stage:S.home?.baked?'done':'gather', visited:false };
   S.day = 2; S.ending = 0; S.finished = false; S.dialog = null; dlg.hidden = true;
   S.quests.dig = { state:'new' };
   S.quests.pools = { state:'new', seen:0 };

@@ -57,6 +57,8 @@ function restoreSave(d){
   init();
   if (d.day >= 6) startDay6(true); else if (d.day >= 5) startDay5(true); else if (d.day >= 4) startDay4(true); else if (d.day >= 3) startDay3(true); else if (d.day >= 2) startDay2(true);
   if (d.home) S.home=d.home;
+  // One-time side activities stay done on later mornings.
+  if (S.home.baked && S.baking) S.baking.stage='done';
   if(d.later){
     for(const q of Object.values(S.quests))q.state='done';
     S.ending=1;

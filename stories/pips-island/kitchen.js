@@ -11,6 +11,8 @@ function inviteBaking(next){
 }
 function bakingHint(){
   const stage=S.baking.stage;
+  // The pie is a one-time treat: on later mornings Hazel just remembers it.
+  if (stage==='done' && S.home.baked && S.home.baked<S.day) return 'hog.kitchen.again';
   return ['bake','done'].includes(stage)?'hog.kitchen.'+stage:'hog.recipe.'+stage;
 }
 function nextIngredient(){
@@ -76,7 +78,7 @@ function updateKitchen(){
   // The pie leaves Pip's paws, bakes for a moment, and comes back out golden.
   S.ovenAt=S.t; chime([392,330],.1);
   gameDelay(()=>{
-    S.ovenAt=null; b.stage='done'; S.pieHeld=true;
+    S.ovenAt=null; b.stage='done'; S.pieHeld=true; S.home.baked=S.day;
     chime([523,659,784,1047],.1); renderQuests();
     speak('hog.kitchen.done',()=>{S.pieHeld=false;});
   },1600);
