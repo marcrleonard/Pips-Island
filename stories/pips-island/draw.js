@@ -184,7 +184,7 @@ function drawIsland(t){
     ell(b.x-4*fl, b.y, 5*fl+1, 4, b.c); ell(b.x+4*fl, b.y, 5*fl+1, 4, b.c);
   }
   for (const g of S.gulls) drawGull(g,t);
-  if (S.scene==='island'){ drawPops(); drawTargetRing(); }
+  if (S.scene==='island'){ if (S.picnic?.bedtime) sparkle(pipDoor.x,pipDoor.y-70,S.t); drawPops(); drawTargetRing(); }
 }
 function drawPops(){
   ctx.font = '800 20px Grandstander, system-ui, sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';

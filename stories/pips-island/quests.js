@@ -42,7 +42,7 @@ function talkFriend(npc){
     // On Day 5 Bramble points Pip down to the cove, where Marina waits to lead the dive.
     if (S.day===5) return speak('owl.d5');
     // On Day 4 Bramble just waves Pip toward the newly-open North Path; Willow hosts up in the highlands.
-    if (S.day===4) return speak('owl.d4');
+    if (S.day===4) return speak(['owl.d4', !S.home.repaired && 'owl.d4.steps']);
     if (allDone() && S.day===1) return offer('owl.picnic.offer','Start picnic',()=>speak('owl.end.d1',startEnding));
     if (allDone()) return speak(`owl.end.d${S.day}`, startEnding);
     // Bramble drip-feeds: one new friend at a time, or a gentle reminder about one already started.

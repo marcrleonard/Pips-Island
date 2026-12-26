@@ -79,10 +79,10 @@ function headHome(night){
     cam.snap=true;
   }
   renderQuests();
-  if(S.scene==='island') setGoal(pipDoor.x,pipDoor.y);
+  // The player walks Pip home: the door sparkles, nothing moves him.
   saveNow();
 }
-// Days 2 and up end the same way: Pip says everyone is helped, then walks home
+// Days 2 and up end the same way: Pip says everyone is helped, the player walks him home
 // through the evening glow and chooses sleep himself.
 function beginBedtime(){
   if(S.picnic)return;

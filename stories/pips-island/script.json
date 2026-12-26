@@ -639,7 +639,7 @@
    "lines": [
     {
      "id": "pip.home.2",
-     "text": "Nana made me a little puffling. This one never wakes up hungry!",
+     "text": "Captain Puff gave me a little boat, just like his. Now I can sail it in the bath!",
      "direction": "[warm and delighted]"
     }
    ]
@@ -7676,6 +7676,16 @@
      "id": "mole.shop.carry",
      "text": "Good pick! Carry it to my workbench in the middle. We’ll work on it there.",
      "direction": "[gently, with the excitement of sharing a discovery]"
+    }
+   ]
+  },
+  "owl.d4.steps": {
+   "speaker": "owl",
+   "lines": [
+    {
+     "id": "owl.d4.steps",
+     "text": "Oh, and Hazel and Digby were very busy at your house this morning. Go and look at your back steps!",
+     "direction": "[warm, unhurried]"
     }
    ]
   }

@@ -438,7 +438,7 @@
  "pip.home.bed": "037b2d7a1fbdd8adeb78ea9181345a4f80e43537",
  "pip.home.empty": "afa4a1cd44ba13289b1449d3dba62acec4a3bce7",
  "pip.home.0": "b7f3de22be75c640b4a5af2a44cd79cdd5e7a1a2",
- "pip.home.2": "f9bbfb4eaf031db71e840a00213ad738173dd804",
+ "pip.home.2": "4f7520dc6594e4542006cc2009c0bf738ac6a0ce",
  "pip.home.1": "e7536ab4fae6d1439492042eb5ca47d8f200f3d8",
  "pip.home.4": "c9968aac3626a9c3dd89025e8038832a00f2d636",
  "pip.home.3": "76b07e891f2682678d0f2d7fbdee0263fc6a14f0",
@@ -788,5 +788,6 @@
  "pip.beacon.boat.2": "cc3a71264407d9b6bed89d06bdd7ac90d8938649",
  "pip.beacon.dock": "74e9f8bb1d89ab95f74db28ef61fbbd9f6bafb42",
  "pip.beacon.wrong": "34af32b41925d5c3f5085a3bf1e08df0d7633467",
- "mole.shop.carry": "cdf7e43bc0704b5cd221fdb1db03cd86c1bc8f4e"
+ "mole.shop.carry": "cdf7e43bc0704b5cd221fdb1db03cd86c1bc8f4e",
+ "owl.d4.steps": "c11fa1f57e8e91e0989f45a218cd205ec5687fb2"
 }

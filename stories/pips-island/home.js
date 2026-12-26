@@ -53,11 +53,9 @@ function homeWelcome(){
   if (S.day>=4 && !h.repaired){
     h.welcome=true;
     S.surprise=true;
-    speak(['hog.home.thanks','mole.home.steps'],()=>{
-      h.repaired=true; S.surprise=false;
-      chime([392,523,659,784,1047],.15);
-      speak('pip.home.garden');
-    });
+    // Bramble tells Pip to go and look; the friends wait by the new steps and let Pip find them.
+    chime([392,523,659,784,1047],.15);
+    speak('pip.home.garden',()=>{ h.repaired=true; S.surprise=false; });
   } else if (!h.welcome){
     h.welcome=true;
     speak('pip.home.welcome');
@@ -170,7 +168,7 @@ function updateHome(){
 function drawHome(t,ents){
   const h=S.home;
   if (S.scene==='home'){
-    if (S.day<4 || !h.repaired) paintStorySprite('stairs',1072*600/1448,280*600/1448);
+    if (S.day<4 || (!h.repaired && !S.surprise)) paintStorySprite('stairs',1072*600/1448,280*600/1448);
     else sparkle(505,109,t);
     if (S.surprise){
       roomCharacter('hazel',401,247);
@@ -180,7 +178,7 @@ function drawHome(t,ents){
       paintStorySprite('star-book',119,135);
       sparkle(127,114,t);
     }
-    const items=['glowcap','spiral-shell','chick-asleep','hollyhock','loose-pearl','star-seed','ammonite'];
+    const items=['glowcap','spiral-shell','toy-boat','hollyhock','loose-pearl','star-seed','ammonite'];
     treasures().forEach((owned,i)=>{
       if (!owned) return;
       const x=shelfX[i];
@@ -194,7 +192,7 @@ function drawHome(t,ents){
         paintStorySprite('sunflower',x-7,140,1,.40);
         paintStorySprite('bluebells',x+6,140,1,.39);
       }
-      paintStorySprite(items[i],x,139,1,[.86,.95,.67,.35,1.48,.74,.49][i]);
+      paintStorySprite(items[i],x,139,1,[.86,.95,.3,.35,1.48,.74,.49][i]);
       sparkle(x+12,116,t+i);
     });
     return;
@@ -204,7 +202,8 @@ function drawHome(t,ents){
   if (h.wild) drawWestBed(t,ents);
   if (h.star==='planted' && !h.starWater && !h.water) sparkle(82,107,t);
   if (step==='shed') sparkle(528,94,t);
-  if (!h.water || step==='grown') paintStorySprite('water-can',83,143);
+  const pouring=S.bloom && t-S.bloom.t<=.54;
+  if (!h.water || (step==='grown' && !pouring)) paintStorySprite('water-can',83,143);
   if (step==='spring') sparkle(82,107,t);
   for (const [i,[x,y]] of beds.entries()){
     paintStorySprite('seed-bed',x,y);
@@ -213,9 +212,9 @@ function drawHome(t,ents){
       const u=S.bloom?.i===i?Math.min(1,(t-S.bloom.t)/.54):1;
       const kind=n===1?'sprout':flowersAtHome[i];
       paintStorySprite(kind,x,y,1,.25+.75*Math.sin(u*Math.PI/2));
-      if (n===2 && u<1) paintStorySprite('water-can',x+43,y-30,1,.8,-.6);
     }});
     if ((step==='plant' && !n) || (step==='water' && n===1)) sparkle(x-15,y-32,t+i);
   }
-  if (step==='water' && (!S.bloom || t-S.bloom.t>.54)) ents.push({y:S.player.y+1,f:()=>paintStorySprite('water-can',S.player.x+14*S.player.face,S.player.y-4,-S.player.face,.52)});
+  // The can stays in Pip's paws and just tips while he pours.
+  if (step==='water' || pouring) ents.push({y:S.player.y+1,f:()=>paintStorySprite('water-can',S.player.x+14*S.player.face,S.player.y-4,-S.player.face,.52,pouring?.5*S.player.face:0)});
 }
