@@ -206,7 +206,7 @@ function enterVisit(T){
   }
   else Object.assign(S.player,{x:300,y:T.to==='home' || T.to==='garden' || T.to==='lighthouse' ? 284 : 333});
   S.atWindow=S.atDesk=S.atShelf=false;
-  S.echoTarget=null; S.digTarget=null; S.atBench=false; S.atRocks=false;
+  S.echoTarget=null; S.echoNear=null; S.digTarget=null; S.atBench=false; S.atRocks=false;
   S.bathTarget=-1; S.byBreakfast=false; S.homeNear=null; S.keepsake=-1; S.bloom=null; S.nearBell=-1;
   if (T.to==='nursery' || T.from==='nursery'){
     const n=S.npcs.find(n=>n.id==='nana');

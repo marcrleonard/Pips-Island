@@ -28,8 +28,20 @@ function drawEcho(t){
   });
 }
 function updateEcho(){
-  const i=S.echoTarget;
-  if (i==null || d2(S.player.x,S.player.y,echoPools[i],194)>20) return;
+  const P=S.player;
+  let i=S.echoTarget;
+  if (i==null && !recipe.open){
+    // Walking up to a pool works too, once per approach.
+    const near=echoPools.findIndex(x=>d2(P.x,P.y,x,194)<36);
+    if (near<0){
+      if (!echoPools.some(x=>d2(P.x,P.y,x,194)<80)) S.echoNear=null;
+      return;
+    }
+    if (S.echoNear===near) return;
+    i=near;
+  }
+  if (i==null || d2(P.x,P.y,echoPools[i],194)>36) return;
+  S.echoNear=i;
   S.echoTarget=null;clearGoal();dragging=false;
   const e=echoBook();
   if(e.lit.length<3 && e.lit.includes(i)){
