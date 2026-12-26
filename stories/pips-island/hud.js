@@ -65,26 +65,9 @@ function renderQuests(){
     return '<div class="quest '+(st==='new'?'locked':st==='done'?'done':'')+'"><span class="dot">'+ICONS[k]+'</span><span class="label">'+label+'</span><span class="n">'+val+'</span></div>';
   }).join('');
   if(S.picnic?.bedtime){
-    const home=S.scene==='home', button=document.createElement('button');
-    button.className='quest mail handin';
-    button.textContent=home?'Bedtime':'Walk home';
-    button.onclick=()=>{
-      button.blur();
-      if(S.trans || S.dialog || S.climbing!=null || S.finished)return;
-      if(home) setGoal(116,135);
-      else setGoal(pipDoor.x,pipDoor.y);
-    };
-    hud.append(button);
+    // A mission line, not a shortcut: Pip walks home and to bed himself.
+    hud.insertAdjacentHTML('beforeend','<div class="quest"><span class="label">'+(S.scene==='home'?'Bedtime':'Go home')+'</span></div>');
     return;
   }
   postHud();
-  if(S.visitedCove && S.day>=2 && !S.ending && ['island','cove'].includes(S.scene)){
-    loadPictureAtlas('mole-cart');
-    const ride=document.createElement('button'),dest=S.scene==='island'?'Cove':'Home';
-    ride.className='quest mail handin';
-    ride.setAttribute('aria-label','Ride to '+dest);
-    ride.innerHTML='<span class="dot">'+(ICONS.cart||'')+'</span>'+dest;
-    ride.onclick=()=>{ride.blur();rideCart();};
-    hud.append(ride);
-  }
 }
