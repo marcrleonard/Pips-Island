@@ -60,9 +60,9 @@ function newTunnelLights(lights){
 // ---------- Seagrass Cove ----------
 const VW = 1800, VH = 1200;
 // One smooth beach from the sea cave (left) to the dock (right); the cliff covers its top edge.
-const BEACH = smoothPts([[433,474],[760,472],[1060,476],[1360,470],[1580,486],[1700,530],[1716,606],[1640,686],[1460,772],[1180,852],[880,858],[600,804],[513,773],[453,733],[387,680],[347,627],[327,573],[333,527],[373,490]]);
+const BEACH = smoothPts([[92,600],[88,380],[150,298],[300,292],[392,372],[470,474],[760,472],[1060,476],[1360,470],[1580,486],[1700,530],[1716,606],[1640,686],[1460,772],[1180,852],[880,858],[600,804],[380,724],[200,660]]);
 // The cave mouth in the cliff, and the low rock shelf in front of the beach (pools are cut into it).
-const CAVE_ARCH = smoothPts([[816,478],[818,442],[842,420],[882,420],[908,442],[914,478]]);
+const CAVE_ARCH = smoothPts([[50,640],[44,400],[96,262],[230,214],[372,252],[440,370],[468,500],[470,640]]);
 const SHELF = smoothPts([[600,770],[800,800],[1000,812],[1200,800],[1380,752],[1500,700],[1606,716],[1618,812],[1530,884],[1380,944],[1150,990],[900,994],[690,962],[584,894]]);
 const POOLS = [
   { x:690,  y:880, k:'star',    name:'a sea star' },
@@ -82,7 +82,7 @@ const poolOutline = (i,scale=1) => {
   return smoothPts(POOL_SHAPES[i].map(([dx,dy]) => [x+dx*scale,y+dy*scale]),4);
 };
 const POOL_WATER = POOLS.map((_,i) => poolOutline(i));
-const COVE_LADDER = { x:867, y:488 };   // the cave mouth in the cliff
+const COVE_LADDER = { x:200, y:356 };
 const DOCK = { x0:1680, x1:1800, y0:572, y1:626 };
 const WOOD_SPOTS = [[560,742],[860,800],[1150,812],[1400,744]];
 const LIGHTHOUSE = { x:1600, y:600 };   // on Puffin Isle's eastern point
@@ -479,11 +479,23 @@ function drawCove(t){
     if (!S.home.turtles) sparkle(arch.x,arch.y-48,t);
   }});
   S.wood.forEach(w => ents.push({y:w.y, f:() => (w.state==='beach' || w.state==='float') && styled(w.x, w.y, [-30,-30,34,36], () => drawWood(w,t), w.state==='beach' ? {shadow:20, h:8} : {})}));
+  ents.push({y:COVE_LADDER.y, f:() => {
+    const L = COVE_LADDER;
+    groundContact(L.x,L.y+6,28,6);
+    if (paintStorySprite('cove-ladder',L.x,L.y+6)) return;
+    ell(L.x, L.y+6, 34, 12, 'rgba(30,24,20,.5)');
+    ctx.strokeStyle='#a07c58'; ctx.lineWidth=5; ctx.beginPath(); ctx.moveTo(L.x-14,L.y+6); ctx.lineTo(L.x-14,L.y-40); ctx.moveTo(L.x+14,L.y+6); ctx.lineTo(L.x+14,L.y-40); ctx.stroke();
+    ctx.lineWidth=4; for (let yy=L.y-32; yy<L.y+6; yy+=12){ ctx.beginPath(); ctx.moveTo(L.x-14,yy); ctx.lineTo(L.x+14,yy); ctx.stroke(); }
+  }});
   if (S.day >= 3) ents.push({y:PUFF_ROCK.y - 30, f:drawPuffRock});
   S.npcs.forEach(n => { if (n.scene==='cove') ents.push({y:n.y, f:() => drawNpcStyled(n,t,false)}); });
   S.ducklings.forEach(d => { if (d.state==='follow') ents.push({y:d.y, f:() => drawDucklingStyled(d,t)}); });
   ents.push({y:S.player.y, f:() => drawPipStyled(t)});
   ents.sort((a,b) => a.y-b.y).forEach(e => e.f());
+  // the sea cave is shadowy inside
+  const g = ctx.createRadialGradient(220,360,40,220,360,260);
+  g.addColorStop(0,'rgba(24,18,22,.4)'); g.addColorStop(1,'rgba(24,18,22,0)');
+  ctx.fillStyle = g; ctx.fillRect(0,80,560,700);
   for (const gl of S.gulls) drawGull(gl,t);
   drawDiveSpot(t);
   drawMarkers(t);

@@ -85,7 +85,7 @@ function updateTrans(dt){
     else if (T.sail) arriveBy(T); else
     if (T.to==='cave' && T.from==='cove') { P.x = 995; P.y = 245; S.ladder2Armed = false; }
     else if (T.to==='cave') { P.x = shaft.x; P.y = shaft.y - 75; S.shaftArmed = false; }
-    else if (T.to==='cove') { P.x = 867; P.y = 540; S.coveLadderArmed = false; }
+    else if (T.to==='cove') { P.x = 255; P.y = 470; S.coveLadderArmed = false; }
     else if (T.to==='highland') { P.x = HILL_ENTRY.x; P.y = HILL_ENTRY.y; S.hExitArmed = false; }
     else if (T.from==='highland') { P.x = NORTH_PATH.x; P.y = NORTH_PATH.y + 70; S.northArmed = false; }
     else if (T.to==='deep') { P.x = SURFACE.x; P.y = SURFACE.y + 70; S.surfaceArmed = false; }
