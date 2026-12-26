@@ -5,6 +5,8 @@ const menuHeading = document.getElementById('menu-heading');
 const dayConfirm = document.getElementById('day-confirm');
 const dayGo = document.getElementById('day-go');
 const dayCancel = document.getElementById('day-cancel');
+const jumpList = document.getElementById('jumps');
+const jumpOpen = document.getElementById('jump-open');
 let selectedDay;
 
 function openDayMenu(day){
@@ -29,6 +31,8 @@ function chooseDay(day){
   selectedDay = day;
   document.getElementById('sound-controls').hidden = !running || !!day;
   dayList.hidden = !!day;
+  jumpOpen.hidden = !!day;
+  jumpList.hidden = true;
   dayConfirm.hidden = !day;
   menuHeading.textContent = !day ? 'Choose a day' : day === 1 ? 'Start over?' : `Start Day ${day}?`;
   dayGo.textContent = day === 1 ? 'Start over' : `Start Day ${day}`;
@@ -44,19 +48,56 @@ function closeDayMenu(){
   if (actx) actx.resume().catch(() => {});
 }
 document.getElementById('gear').addEventListener('click', () => openDayMenu());
-dayCancel.addEventListener('click', closeDayMenu);
+dayCancel.addEventListener('click', () => jumpList.hidden ? closeDayMenu() : chooseDay());
 dayMenu.addEventListener('cancel', e => { e.preventDefault(); closeDayMenu(); });
 dayMenu.addEventListener('click', e => { if (e.target === dayMenu) closeDayMenu(); });
-dayGo.addEventListener('click', () => {
-  const replay = selectedDay === 1 && S.finished;
+// Clear away whatever was on screen before starting somewhere new.
+function leaveGame(){
   stopVoice();
   closeDayMenu();
   dlg.hidden = true;
   document.getElementById('end').hidden = true;
   if (mapEl.classList.contains('big')) toggleMap();
   sceneLoad = undefined;
+}
+// The day menu's second level: key places on each day, for testing (JUMPS in the story's jumps.js).
+function showJumps(){
+  menuHeading.textContent = 'Jump to a place';
+  document.getElementById('sound-controls').hidden = dayList.hidden = jumpOpen.hidden = true;
+  jumpList.hidden = false;
+  if (!jumpList.childElementCount) {
+    const note = document.createElement('p');
+    note.textContent = 'For testing. Your saved game stays as it is.';
+    jumpList.append(note);
+    JUMPS.forEach((places, index) => {
+      const day = index + 1, title = document.createElement('h3'), row = document.createElement('div');
+      title.textContent = `Day ${day}`;
+      for (const [label, spot] of places) {
+        const button = document.createElement('button');
+        button.textContent = label;
+        button.addEventListener('click', () => {
+          const home = running ? S.home : saved?.home;
+          leaveGame();
+          saveHeld = true;
+          jumpTo(day, spot, home);
+          resize();
+          begin();
+        });
+        row.append(button);
+      }
+      jumpList.append(title, row);
+    });
+  }
+  dayCancel.textContent = 'Back';
+  dayMenu.scrollTop = 0;
+}
+jumpOpen.addEventListener('click', showJumps);
+dayGo.addEventListener('click', () => {
+  const replay = selectedDay === 1 && S.finished;
+  leaveGame();
   const morning = { day: selectedDay, progress: null };
-  if (selectedDay>1) morning.home=running ? S.home : saved?.home;
+  if (selectedDay>1) morning.home=saveHeld ? readSave()?.home : running ? S.home : saved?.home;
+  saveHeld = false;
   if (selectedDay === 1) resetSoundChoices();
   restoreSave(morning);
   resize();

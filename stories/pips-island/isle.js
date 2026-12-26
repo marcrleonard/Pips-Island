@@ -20,7 +20,11 @@ const DECO_PUFFINS = [[560,480,1],[690,400,-1],[910,350,1],[1040,425,-1],[1330,5
 const EEL_SPOTS = [[760,1120],[1010,1150],[1250,1110],[1470,1010]];
 // Pebble's hiding places: in the sea pinks, behind a rock, down an empty burrow
 const HIDE_SPOTS = [[520,566,'thrift'],[1482,640,'rock'],[760,424,'burrow']];
-const onJetty = (x,y) => x > JETTY.x0+6 && x < JETTY.x1-6 && y > JETTY.y0 && y < JETTY.y1;
+// The keeper's own dock, below the lighthouse. It stands empty until the relit beam brings a boat in (lighthouse.js).
+const KEEPER_DOCK = { x:1684, y:697, x0:1615, x1:1738, y0:675, y1:717 };
+const KEEPER_BOARD = { x:1721, y:697 }, KEEPER_BOAT = { x:1724, y:770 };
+const onJetty = (x,y) => x > JETTY.x0+6 && x < JETTY.x1-6 && y > JETTY.y0 && y < JETTY.y1 ||
+  x > KEEPER_DOCK.x0 && x < KEEPER_DOCK.x1 && y > KEEPER_DOCK.y0 && y < KEEPER_DOCK.y1;
 function isleBlocked(x,y){
   if (BURROWS.some(([bx,by]) => d2(x,y,bx,by-6) < 24)) return true;
   if (d2(x,y,NANA_DOOR.x,NANA_DOOR.y-10) < 44) return true;
@@ -124,6 +128,7 @@ function poof(x,y){ for (let i=0;i<10;i++){ const a = Math.random()*Math.PI*2, v
 function updateIsle(dt){
   const P = S.player, q = S.quests;
   updateBoatStop(BOAT_ISLE, 'cove');
+  updateKeeperBoat();
   // sand eels leap in the shallows. Their ripples show where; Pip has to be there when one jumps.
   for (const e of S.eels) {
     if (e.caught || S.dialog) continue;
@@ -300,11 +305,14 @@ function drawIsle(t){
   BURROWS.forEach(([x,y],i) => cached('isle-burrow:'+i,x,y,[-44,-33,44,18],() => seatInGrass(x,y+5,29,10,()=>drawBurrow(x,y)),{shadow:22,shy:4,h:25}));
   cached('nana-cottage',NANA_DOOR.x,NANA_DOOR.y,[-74,-74,74,66],()=>{ doorTrack(NANA_DOOR.x+9,NANA_DOOR.y+5,-39,38,1,13); seatInGrass(NANA_DOOR.x,NANA_DOOR.y+5,41,16,drawNanaHome); },{shadow:35,shy:4,h:50});
   cached('isle-lighthouse',LIGHTHOUSE.x,LIGHTHOUSE.y,[-40,-145,40,21],() => { groundContact(LIGHTHOUSE.x,LIGHTHOUSE.y+4,31,8); drawLighthouse(null); },{shadow:26,h:80});
+  cached('keeper-dock',KEEPER_DOCK.x,KEEPER_DOCK.y,[-62,-34,62,34],()=>paintStorySprite('dock-deck',KEEPER_DOCK.x,KEEPER_DOCK.y));
   S.eels.forEach(e => drawEel(e, t));
 
   const ents = [];
   // The boat sorts with everyone else, so Pip walks behind its bow, not across it.
   if (S.boatAt==='isle') ents.push({y:BOAT_ISLE.by, f:() => drawBoatAt(BOAT_ISLE.bx, BOAT_ISLE.by, t)});
+  const keeper = keeperBoatAt(t);
+  if (keeper) ents.push({y:keeper.y, f:() => drawKeeperBoat(keeper, t)});
   THRIFT.forEach(([x,y,s]) => ents.push({y, f:() => drawThriftLive(x,y,s)}));
   // the flat grey rocks baked into the painting get painted mossy boulders on top
   if (artReady('mossy-rock')) ISLE_ROCKS.forEach(([rx,ry,r],i) => ents.push({y:ry, f:() => cached('isle-rock:'+i, rx, ry, [-r*1.2,-r*1.3,r*1.2,r*0.4], () => paintStorySprite('mossy-rock', rx, ry+r*0.25, i%2?-1:1, r/19), { shadow:r*0.9, h:r*0.6 })}));

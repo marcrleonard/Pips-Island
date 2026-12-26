@@ -119,6 +119,10 @@ function paintedMap(t, w, h){
   if (S.scene==='deep' && S.home.echo?.song) c(calfAt.x,calfAt.y,4*u,'#83dafa');
   if (joined) mctx.translate(-islandOrigin,0);
   if (S.day===6) for (const [x,y] of westDoors[joined?'downs':S.scene]||[]) c(x,y,4*u,'#ffe59c');
+  if (S.scene==='isle'){
+    mctx.fillStyle='#8a6a4d'; mctx.fillRect(KEEPER_DOCK.x-58,KEEPER_DOCK.y-24,116,48);
+    if (S.home.beacon?.boat) c(KEEPER_BOAT.x,KEEPER_BOAT.y,4*u,'#ffe79e');
+  }
   if (S.scene==='cove') c(visits.strand.x,visits.strand.y,4*u,'#ffe79e');
   if (atShore(S.scene)){
     if (S.scene==='strand'){

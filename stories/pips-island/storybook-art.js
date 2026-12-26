@@ -52,7 +52,7 @@ const sceneAtlases = {
   strand: ['shorecritters','quest-items'],
   lagoon: ['shorecritters','quest-items'],
   cove: ['shorecritters','island-friends', 'quest-items', 'coast-extras', 'round3-props', 'regional-props'],
-  isle: ['island-props', 'quest-items', 'travel-friends', 'coast-extras', 'regional-props'],
+  isle: ['island-props', 'quest-items', 'travel-friends', 'coast-extras', 'round3-props', 'regional-props'],
   echo: ['echo-art','echo-board'],
   highland: ['echo-art','visits','island-props', 'quest-items', 'travel-friends', 'highland-extras', 'regional-props', 'detail-props', 'round3-mist', 'round3-mist-band'],
   deep: ['echo-art','shorecritters','quest-items', 'travel-friends', 'swim-friends', 'cave-deep-extras', 'regional-props', 'detail-props'],

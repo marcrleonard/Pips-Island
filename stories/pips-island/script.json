@@ -94,13 +94,53 @@
     }
    ]
   },
-  "pip.beacon.sail": {
+  "pip.beacon.found": {
    "speaker": "pip",
    "lines": [
     {
-     "id": "pip.beacon.sail",
-     "text": "The moon arch! Tap the little boat. We can sail there from the lighthouse!",
+     "id": "pip.beacon.found",
+     "text": "The moon arch! It’s much too far to swim. Let’s go outside and look at the sea.",
+     "direction": "[excited, then thoughtful]"
+    }
+   ]
+  },
+  "pip.beacon.glimpse": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.beacon.glimpse",
+     "text": "Wait… what’s that, out on the water?",
      "direction": "[hushed, curious, filled with wonder]"
+    }
+   ]
+  },
+  "pip.beacon.boat": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.beacon.boat.0",
+     "text": "A little boat, all on its own! Our light showed it the way home.",
+     "direction": "[amazed, delighted]"
+    },
+    {
+     "id": "pip.beacon.boat.1",
+     "text": "It must be the keeper’s boat. I bet it knows the way to the moon arch!",
+     "direction": "[excited, warm]"
+    },
+    {
+     "id": "pip.beacon.boat.2",
+     "text": "Let’s walk to the end of the dock and hop in.",
+     "direction": "[cheerful, inviting]"
+    }
+   ]
+  },
+  "pip.beacon.dock": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.beacon.dock",
+     "text": "There’s the moon arch! Our little boat is waiting at the dock outside.",
+     "direction": "[happy, warm]"
     }
    ]
   },

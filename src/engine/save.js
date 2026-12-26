@@ -7,6 +7,7 @@
 const SAVE_FORMAT = 'story-save', SAVE_VERSION = 1;
 const SAVE_KEY = `${STORY.id || 'story'}:save`;
 let saveClock = 0, lastSaved = '';
+let saveHeld = false;   // true after a testing jump, so the real saved game is left alone
 
 function readSave(){
   try {
@@ -18,7 +19,7 @@ function readSave(){
 }
 function clearSave(){ try { localStorage.removeItem(SAVE_KEY); } catch (e) {} lastSaved = ''; }
 function saveNow(snap = saveSnapshot()){          // the story returns null when it is mid-animation and shouldn't be saved
-  if (!snap) return;
+  if (!snap || saveHeld) return;
   const body = JSON.stringify(snap);
   if (body === lastSaved) return;
   try {

@@ -218,6 +218,8 @@ move NPCs away or pre-set `near`.
   on the cove cliff.
 - **Day 3:** Bramble hints the boat trip, Captain Puff sails Pip over, Nana Puff wants 4 sand eels (they leap in the
   shallows), Pebble plays hide and seek 3 times, then Captain Puff sails everyone home for the picnic.
+- **Moonwake Cove:** Pip never sails from inside the lighthouse. Finding the moon arch sends him outside, where the relit
+  beam brings an empty boat in to the keeper's dock (`updateKeeperBoat`, `lighthouse.js`). He sails from there and returns there.
 - **Day 4 (the Highlands):** the mystery is seeded from Day 1 — a misty, roped-off North Path you can walk up to but
   not through. It opens two ways at once (both were on the table): the north wind lifts the mist overnight (region
   unlocks on Day 4), and you actively clear it as you climb (lanterns relight the low fog, planks drop the bridge).

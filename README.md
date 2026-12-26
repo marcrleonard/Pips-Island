@@ -76,7 +76,7 @@ From Day 2, look for the flowered tunnel in the cliff east of Seagrass Cove’s 
 
 After feeding all four pufflings on Day 3, tap a nest to help with bath time. Find a favorite toy, wash and rinse the feathers, dry the puffling and echo a shell lullaby before pulling up the quilt. The tune grows from two to five notes. The round arrow replays it, and the question mark shows the next shell. Each nest saves separately. This is optional and remains available on later days. After all four are asleep, tap the toy puffling on Pip’s shelf to hear the lullaby.
 
-On Puffin Isle, the lighthouse opens an optional route to Moonwake Cove. Read the keeper’s illustrated log, set the three brass dials and use the telescope to spot the moon arch. Drag the sea or tap the arrows. Tap the arch, then the boat to sail. Explore all three singing pools and walk up to the arch. The jetty returns Pip to the tower. His shell back home remembers the whales.
+On Puffin Isle, the lighthouse opens an optional route to Moonwake Cove. Read the keeper’s illustrated log, set the three brass dials and use the telescope to spot the moon arch. Drag the sea or tap the arrows. Tap the arch, then go outside: the relit beam guides the keeper’s empty boat in to the dock below the lighthouse. Walk to the end of the dock to sail. Explore all three singing pools and walk up to the arch. The jetty returns Pip to the same dock. His shell back home remembers the whales.
 
 On Day 4, follow the stream east of the rope bridge to the waterfall. Slip through the gap and explore Echo Falls. Tip the stone ledges until water reaches each bowl, then put four notes together in any order. Send the song downstream. On Day 5, swim northeast of Marina and listen for a familiar tune. Tap the whale calf to hear it again.
 
@@ -97,6 +97,8 @@ At the first picnic, tap a friend to pass the pie and hear what they remember. F
 - **Play offline.** A single HTML file can include the game, artwork and all 679 recordings. The hosted game loads each area as you reach it.
 
 Tap the gear to pause, start over or choose any of the six days. Confirming a day replaces the current save with that morning.
+
+For testing, **Jump to a place** in the same menu goes straight to key places, picnics and bedtimes on each day. Nothing is saved after a jump: reload to return to the real save. Add more in `stories/pips-island/jumps.js`.
 
 ## Play on a tablet
 

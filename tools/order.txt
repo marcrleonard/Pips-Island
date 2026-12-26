@@ -36,6 +36,7 @@ stories/pips-island/west.js
 stories/pips-island/clearing.js
 stories/pips-island/draw.js
 stories/pips-island/save.js
+stories/pips-island/jumps.js
 src/engine/save.js
 src/engine/day-menu.js
 src/engine/boot.js

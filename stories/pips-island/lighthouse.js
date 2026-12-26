@@ -159,7 +159,7 @@ function showScope(){
   }
   recipeButton(78,394,99,106,'Read the chart',()=>showLog());
   paintHorizon();
-  playConversationVoice('pip.beacon.'+(b.found?'sail':b.lit?'scope':'dark'));
+  playConversationVoice('pip.beacon.'+(b.boat?'dock':b.found?'found':b.lit?'scope':'dark'));
 }
 function paintHorizon(){
   const b=beacon(), sea=storyAtlases['beacon-horizon'].bmp;
@@ -184,12 +184,12 @@ function paintHorizon(){
     disc(x,235,45,'#bc8033');disc(x,235,40,'#ffe5a3');logText(dir<0?'‹':'›',x,228,76);
   }
   brass('book',78,394,83);
-  station.querySelector('[data-sail]')?.remove();
+  station.querySelector('[data-out]')?.remove();
   if (b.found){
     brass('boat',642,394,97);
-    recipeButton(642,394,108,111,'Sail to Moonwake Cove',()=>{leaveRecipe();moonTrip('moonwake');}).dataset.sail='yes';
+    recipeButton(642,394,108,111,'Go outside',()=>{leaveRecipe();goTo('isle');}).dataset.out='yes';
   }
-  recipeLabel(b.found?'Sail to Moonwake Cove':b.lit?'Find the moon arch':'The beacon is dark','');
+  recipeLabel(b.found?'Go outside':b.lit?'Find the moon arch':'The beacon is dark','');
 }
 function inspectHorizon(e){
   if (scopeDrag && e.detail){scopeDrag=false;return;}
@@ -202,15 +202,62 @@ function inspectHorizon(e){
     recipeLabel('Twin Peaks','');playConversationVoice('pip.beacon.peaks');
   } else {
     b.found=true;chime([392,494,587,784],.14);
-    paintHorizon();renderQuests();saveNow();playConversationVoice('pip.beacon.sail');
+    paintHorizon();renderQuests();saveNow();playConversationVoice('pip.beacon.'+(b.boat?'dock':'found'));
   }
 }
 
-// The keeper's little boat is separate from Captain Puff's ferry.
+// ---------- The keeper's boat ----------
+// Finding the moon arch doesn't sail anywhere by itself. Back outside, the relit beam guides an empty
+// little boat in to the dock below the lighthouse. From then on it's tied up there, separate from Captain Puff's.
+const BOAT_IN = 5.5;     // seconds to drift in
+function updateKeeperBoat(){
+  const b=S.home.beacon, p=S.player;
+  if (!b?.found || S.dialog || S.trans || S.ending || pendingDialogue===S) return;
+  if (b.landed) b.boat=true;      // saves from when the telescope sailed straight there
+  if (!b.boat){
+    if (S.boatIn!=null){
+      p.face=1;
+      if (S.t-S.boatIn<BOAT_IN) return;
+      S.boatIn=null; b.boat=true; S.moonArmed=true;
+      chime([392,494,587,784],.16); renderQuests(); saveNow();
+      return speak('pip.beacon.boat');
+    }
+    // Wait until the dock is in view, in case a save reopens across the isle.
+    if (d2(p.x,p.y,KEEPER_DOCK.x,KEEPER_DOCK.y)<170)
+      speak('pip.beacon.glimpse',()=>{ clearGoal(); S.boatIn=S.t; chime([784,659,587],.3); });
+    return;
+  }
+  const d=d2(p.x,p.y,KEEPER_BOARD.x,KEEPER_BOARD.y);
+  if (d>70) S.moonArmed=true;
+  if (S.moonArmed && d<24) moonTrip('moonwake');
+}
+function keeperBoatAt(t){
+  const {x,y}=KEEPER_BOAT;
+  if (S.home.beacon?.boat) return {x,y,left:0};
+  if (S.boatIn==null) return null;
+  const left=(1-Math.min(1,(t-S.boatIn)/BOAT_IN))**2;      // slows down as it reaches the dock
+  return {x:x+150*left,y:y+130*left,left};
+}
+function drawKeeperBoat({x,y,left},t){
+  const bob=Math.sin(t*1.5)*2.3;
+  ctx.save();
+  ctx.lineCap='round'; ctx.lineWidth=2;
+  ctx.strokeStyle='rgba(255,255,255,.5)';
+  ctx.beginPath(); ctx.ellipse(x,y+6,43,8,0,0,Math.PI*2); ctx.stroke();
+  if (left>.01){
+    ctx.globalAlpha=Math.min(1,left*4);
+    for (const n of [1,2,3]){
+      ctx.beginPath(); ctx.moveTo(x+28+n*13,y+1+n*7); ctx.lineTo(x+12+n*13,y+12+n*8); ctx.stroke();
+    }
+  }
+  ctx.restore();
+  paintStorySprite('plain-boat',x,y+bob,-1);
+  if (!S.home.beacon.landed && S.home.beacon.boat && !S.dialog) sparkle(x,y-34,t);
+}
 function moonTrip(to){
   goTo(to);
   S.trans.half=1.15;
-  S.trans.label=to==='moonwake'?'Sailing to Moonwake Cove…':'Back to the lighthouse…';
+  S.trans.label=to==='moonwake'?'Sailing to Moonwake Cove…':'Back to Puffin Isle…';
 }
 const moonPools=[[260,486],[770,642],[1173,394]];
 const moonVoices=[392,523,659];
@@ -230,7 +277,7 @@ function moonGoal(x,y){
 }
 function updateMoonwake(){
   const p=S.player, b=beacon();
-  if (p.y>851) return moonTrip('lighthouse');
+  if (p.y>851) return moonTrip('isle');
   const i=moonPools.findIndex(([x,y])=>d2(x,y,p.x,p.y)<133);
   if (i>=0 && i!==S.nearPool){
     chime([moonVoices[i],moonVoices[i]*1.5],.23);

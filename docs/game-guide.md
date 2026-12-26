@@ -52,7 +52,8 @@ Pip’s Island
 │       ├── Shellstrand ── Turtle Lagoon
 │       ├── Dock ── Puffin Isle
 │       │   ├── Nana Puff’s house
-│       │   └── Lighthouse ── Moonwake Cove
+│       │   ├── Lighthouse
+│       │   └── Keeper’s dock ── Moonwake Cove
 │       └── Dive spot ── The Deep
 ├── North Path ── Cloudtop Highlands
 │   ├── Waterfall ── Echo Falls
@@ -68,7 +69,7 @@ Pip’s Island
 | --- | --- | --- |
 | Day 1 | Look for the teal door south of Hazel beside the apple trees, the ladder at the oak and the earth mound northeast of the pond | Pip’s bedroom and shelf, the post office, the Burrow and Digby’s workshop |
 | Day 2 | Enter Hazel’s front door or take the new upper tunnel in the Burrow | Baking at home with Hazel, the beach and the optional turtle rescue |
-| Day 3 | Talk to Captain Puff and walk to the boat at the end of the cove dock | Puffin Isle, the nursery and the lighthouse. The lighthouse puzzle opens Moonwake Cove |
+| Day 3 | Talk to Captain Puff and walk to the boat at the end of the cove dock | Puffin Isle, the nursery and the lighthouse. The lighthouse puzzle brings in the keeper’s boat to Moonwake Cove |
 | Day 4 | Visit Pip’s house for the repaired stairs. Walk north from the island for the mountain | Willow Garden and the lower Highlands. Pine’s bridge opens the crown and its route into Starbell Hollow |
 | Day 5 | Go back to the cove and approach the glow on the lower rock shelf | The Deep. A song sent from Echo Falls brings a particular visitor |
 | Day 6 | Follow the cleared west trail above Hazel’s cottage | Heather Downs and its four branches. Hidden Valley also links to Starbell Hollow |
@@ -291,9 +292,10 @@ Each finished bedtime adds one more washing spot and one more note for a fresh r
 1. Go east to the lighthouse. Inside, find the log on the right, the great lens in the middle and the telescope on the left.
 2. Read the log. It gives the order of the three brass symbols and sketches the landmark beyond the twin peaks.
 3. Turn the dials to **moon, wave, anchor** from left to right and use the lighting control. If you started with the lamp, the log can still be opened from there.
-4. Look through the telescope at dusk. Drag the view or use the arrows. A whale’s tail is worth a look. Keep moving right past the twin peaks. Centre the moon arch, tap it to recognise the cove and tap the boat to sail.
-5. Explore the left, lower-middle and right singing pools. After all three, approach the arch at the back to hear the whales together. The jetty returns Pip to the lighthouse.
-6. Listen to the shell at home on a later visit. This encounter adds a whale call to the shell. The mountain song and the calf in the Deep are a separate discovery.
+4. Look through the telescope at dusk. Drag the view or use the arrows. A whale’s tail is worth a look. Keep moving right past the twin peaks. Centre the moon arch, tap it to recognise the cove and tap the boat picture to go outside.
+5. Watch the water by the lighthouse. An empty little boat follows the light in and ties up at the old dock. Tap it, or walk to the end of the dock, to sail. It stays there for later trips.
+6. Explore the left, lower-middle and right singing pools. After all three, approach the arch at the back to hear the whales together. The jetty returns Pip to the dock by the lighthouse.
+7. Listen to the shell at home on a later visit. This encounter adds a whale call to the shell. The mountain song and the calf in the Deep are a separate discovery.
 
 ## Day 4
 

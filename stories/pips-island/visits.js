@@ -12,7 +12,8 @@ const visits = {
   home:{from:'island',...pipDoor,height:122,width:68,label:'Pip’s house'},
   garden:{from:'home',x:506,y:213,height:181,label:'Willow Garden'},
   nursery:{from:'isle',x:1180,y:462,height:110,label:'Nana Puff’s house'},
-  moonwake:{from:'lighthouse',x:78,y:224,label:'Moonwake Cove'},
+  // Reached by the keeper's boat (lighthouse.js), not a door, so its door point sits off the map.
+  moonwake:{from:'isle',x:-999,y:-999,height:0,label:'Moonwake Cove'},
   lighthouse:{from:'isle',x:1600,y:637,height:178,label:'The lighthouse'},
   meadow:{from:'highland',x:742,y:298,height:100,label:'Starbell Hollow'},
   hollow:{from:'meadow',x:1155,y:118,height:90,label:'Blossom Lookout'},
@@ -75,6 +76,7 @@ function trailGoal(x,y){
       return cross(stop,'boatArmed');
     }
     if (S.scene==='isle'){
+      if (S.home.beacon?.boat && hit(KEEPER_BOAT,46,78,20)) return cross(KEEPER_BOARD,'moonArmed');
       const eel=S.eels.find(e=>!e.caught && hit(e,40,52,24));
       if (eel) return [eel.x,eel.y];
     }
@@ -191,7 +193,8 @@ function checkVisitDoor(){
 }
 function enterVisit(T){
   const d=visits[T.from]?.from===T.to ? visits[T.from] : null;
-  if (d) Object.assign(S.player,{x:d.x,y:d.y+71});
+  if (T.from==='moonwake'){ Object.assign(S.player,{x:1664,y:KEEPER_BOARD.y,face:-1}); S.moonArmed=false; }
+  else if (d) Object.assign(S.player,{x:d.x,y:d.y+71});
   else if (T.to==='strand') Object.assign(S.player,{x:231,y:282});
   else if (T.to==='lagoon') Object.assign(S.player,{x:768,y:849});
   else if (T.to==='moonwake') Object.assign(S.player,{x:668,y:730});

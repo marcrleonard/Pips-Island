@@ -11,7 +11,7 @@ function update(dt){
   const P = S.player;
   const scriptedEnding=S.ending && !S.picnic?.bedtime;
   let vx = 0, vy = 0;
-  if (!S.dialog && !S.finished && !S.trans && !S.show) {
+  if (!S.dialog && !S.finished && !S.trans && !S.show && S.boatIn==null) {
     const kx = (keys['arrowright']||keys['d']?1:0) - (keys['arrowleft']||keys['a']?1:0);
     const ky = (keys['arrowdown']||keys['s']?1:0) - (keys['arrowup']||keys['w']?1:0);
     if ((kx||ky) && !scriptedEnding) { const l=Math.hypot(kx,ky); vx=kx/l; vy=ky/l; clearGoal(); }
