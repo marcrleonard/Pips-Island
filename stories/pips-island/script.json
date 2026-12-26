@@ -39,7 +39,7 @@
    "lines": [
     {
      "id": "pip.beacon.turn",
-     "text": "Tap each dial to turn it. A little gold light means it’s just right.",
+     "text": "Turn each dial to match the book. Then press Try it.",
      "direction": "[hushed, curious, filled with wonder]"
     }
    ]
@@ -7656,6 +7656,16 @@
      "id": "nana.bath.suds",
      "text": "Now rub the bubbles away. Little Puffling is wiggling again!",
      "direction": "[warm, gently amused]"
+    }
+   ]
+  },
+  "pip.beacon.wrong": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.beacon.wrong",
+     "text": "Not quite! A gold light means that dial is right. Let’s try the others.",
+     "direction": "[hushed, curious, filled with wonder]"
     }
    ]
   }

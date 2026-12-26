@@ -383,7 +383,7 @@
  "pip.beacon.intro": "db9d018dd4ba88d63fb3d41b1ccc25290b9259c7",
  "pip.beacon.log": "4bf57e2391c021707345a10d8318dbada4121acb",
  "pip.beacon.lit": "a894927f548f0f357f006e5fa3b338a3dcc50db0",
- "pip.beacon.turn": "97efc96ee253911472d483df4ddcd481628549dc",
+ "pip.beacon.turn": "33191d13e14b23c7903033a89bc5005f484f6e7c",
  "pip.beacon.dark": "93c295b8898e7557a54ace801b7a8547864f5bf8",
  "pip.beacon.tail": "5fb305a4ccb09165e6dcc9a1fa794b642a95005d",
  "pip.beacon.scope": "f068ea302d8ba1d4e6b0f6907826703991e7134e",
@@ -786,5 +786,6 @@
  "pip.beacon.boat.0": "c75ec7864e2bc434ff9b1c4d094af59a1e8a30cb",
  "pip.beacon.boat.1": "7c3fe90a67b9761556cb3f5b346a2c96f26d43ad",
  "pip.beacon.boat.2": "cc3a71264407d9b6bed89d06bdd7ac90d8938649",
- "pip.beacon.dock": "74e9f8bb1d89ab95f74db28ef61fbbd9f6bafb42"
+ "pip.beacon.dock": "74e9f8bb1d89ab95f74db28ef61fbbd9f6bafb42",
+ "pip.beacon.wrong": "34af32b41925d5c3f5085a3bf1e08df0d7633467"
 }

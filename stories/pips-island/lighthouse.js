@@ -118,19 +118,32 @@ function paintDials(){
   recipeButton(360,354,109,96,'Check the keeper’s book',()=>showLog());
   for (let i=0;i<3;i++){
     const x=162+i*198, key=emblems[b.dials[i]];
-    const aligned=b.read && b.dials[i]===keeperCode[i];
-    disc(x,140,13,'#261c12');disc(x,140,9,aligned?'#ffe68c':'#94512e');
+    // The little light only answers after a try, like a real lock.
+    const lamp=b.tried?.[i];
+    disc(x,140,13,'#261c12');disc(x,140,9,lamp===true?'#ffe68c':lamp===false?'#5a2a1a':'#94512e');
     brass(key,x,239,171);
     recipeButton(x,237,173,168,'Turn dial '+(i+1)+', '+key,()=>{
       b.dials[i]=(b.dials[i]+1)%emblems.length;
+      if (b.tried) b.tried[i]=null;
       chime([294+55*b.dials[i]],.08);paintDials();saveNow();
     });
   }
-  if (b.dials.every((v,i)=>v===keeperCode[i])){
+  // The lever: nothing happens until Pip pulls it.
+  disc(600,400,46,'#5a3016');disc(600,400,41,'#bc8033');disc(600,400,35,'#ffe5a3');
+  logText('Try it',600,401,22);
+  recipeButton(600,400,100,100,'Try it',tryDials);
+}
+function tryDials(){
+  const b=beacon();
+  b.tried=b.dials.map((v,i)=>v===keeperCode[i]);
+  if (b.tried.every(Boolean)){
     if(!b.read) return showLog();
-    b.lit=true;S.lightAt=S.t;leaveRecipe();renderQuests();
+    b.tried=null;b.lit=true;S.lightAt=S.t;leaveRecipe();renderQuests();
     chime([330,494,659,988],.17);speak('pip.beacon.lit');
+    return;
   }
+  chime([262,220],.12);paintDials();saveNow();
+  playConversationVoice('pip.beacon.wrong');
 }
 // A sliding optical field over a single panorama. Drag or step by arrow.
 // Capture on the panel so a swipe never becomes an accidental sighting.
