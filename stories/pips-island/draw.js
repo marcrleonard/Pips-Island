@@ -143,6 +143,7 @@ function drawIsland(t){
     if (n.scene!=='island') return;
     if (n.id==='owl') { if (!S.ending) ents.push({y:visits.treehouse.y+1, f:() => drawNpcStyled(n,t)}); return; }
     if (n.id==='duck' && S.day>=2 && !S.ending) return;
+    if (['willow','juniper','pine','lark'].includes(n.id)) return ents.push({y:n.y, f:() => drawHNpc(n,t)});
     ents.push({y:n.y, f:() => drawNpcStyled(n,t,false)});
   });
   if(S.scene==='island'){

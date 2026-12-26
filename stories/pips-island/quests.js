@@ -42,7 +42,7 @@ function talkFriend(npc){
     // On Day 5 Bramble points Pip down to the cove, where Marina waits to lead the dive.
     if (S.day===5) return speak('owl.d5');
     // On Day 4 Bramble just waves Pip toward the newly-open North Path; Willow hosts up in the highlands.
-    if (S.day===4) return speak(['owl.d4', !S.home.repaired && 'owl.d4.steps']);
+    if (S.day===4) return allDone() && S.d4Bye ? speak('owl.end.d4', startEnding) : speak(['owl.d4', !S.home.repaired && 'owl.d4.steps']);
     if (allDone() && S.day===1) return offer('owl.picnic.offer','Start picnic',()=>speak('owl.end.d1',startEnding));
     if (allDone()) return speak(`owl.end.d${S.day}`, startEnding);
     // Bramble drip-feeds: one new friend at a time, or a gentle reminder about one already started.
@@ -126,18 +126,6 @@ function pop(x,y,text){ S.pops.push({x,y,text,t:0,scene:S.scene}); }
 function startEnding(){
   if(S.day===1)return beginSupper();
   S.ending = 0.001;
-  if (S.day===4) {
-    // Day 4's picnic is up on the cloud meadow. Bring the friends onto the crown (some were far down the
-    // climb) so they gather around Pip in time, then walk the last few steps to their spots.
-    const spots = { willow:[PICNIC.x+120,PICNIC.y+40], juniper:[PICNIC.x-110,PICNIC.y+30], pine:[PICNIC.x+30,PICNIC.y-70], lark:[PICNIC.x-50,PICNIC.y-90] };
-    S.npcs.forEach(n => { if (spots[n.id]) { n.scene='highland'; n.gliding=false;
-      n.x = PICNIC.x + (spots[n.id][0] < PICNIC.x ? -160 : 160); n.y = PICNIC.y + 150;
-      n.goal = spots[n.id]; sendNpc(n, n.goal[0], n.goal[1], 'highland'); } });
-    setGoal(PICNIC.x-30, PICNIC.y+80);
-    chime([392,523,659,784,1046],0.18);
-    gameDelay(beginBedtime, 7000);
-    return;
-  }
   if (S.day===5) {
     // Day 5's gather is down in the deep: the friends drift around Pip over a sunlit patch of seabed.
     const c = { x: MARINA_SPOT.x, y: MARINA_SPOT.y + 60 };
@@ -151,6 +139,11 @@ function startEnding(){
     return;
   }
   const spots = { duck:[bigTree.x-120,bigTree.y+110], hog:[bigTree.x+20,bigTree.y+150], crab:[bigTree.x+130,bigTree.y+100], mole:[bigTree.x+200,bigTree.y+40], mouse:[bigTree.x-190,bigTree.y+50], puffin:[bigTree.x+90,bigTree.y+200] };
+  if (S.day===4){
+    // The highland friends come down the North Path to join the goodnight under the oak.
+    Object.assign(spots,{ willow:[bigTree.x-250,bigTree.y+150], juniper:[bigTree.x-200,bigTree.y+215], pine:[bigTree.x+190,bigTree.y+190], lark:[bigTree.x+250,bigTree.y+120] });
+    S.npcs.forEach(n => { if (['willow','juniper','pine','lark'].includes(n.id)) { n.scene='island'; n.gliding=false; n.x=NORTH_PATH.x; n.y=NORTH_PATH.y+40; } });
+  }
   S.npcs.forEach(n => { if (n.scene==='cave') { n.scene='island'; n.x = burrow.x; n.y = burrow.y+70; } });
   S.npcs.forEach(n => { if (spots[n.id]) { n.goal = spots[n.id]; sendNpc(n, n.goal[0], n.goal[1], 'island'); } });
   S.ducklings.forEach((d,i) => { d.state='picnic'; d.goal=[bigTree.x-170+i*30, bigTree.y+160+(i%2)*14]; });

@@ -489,6 +489,7 @@ function npcMarker(n){
       return waiting ? null : 'new'; }
     if (n.id==='juniper') return q.trail.state==='new' ? (S.hinted.has('juniper') ? 'new' : null) : (q.trail.state==='active' && q.trail.lit>=3 ? 'ready' : null);
     if (n.id==='pine') return q.bridge.state==='new' ? (S.hinted.has('pine') ? 'new' : null) : (q.bridge.state==='active' && q.bridge.have>=3 ? 'ready' : null);
+    if (n.id==='owl') return allDone() && S.d4Bye ? 'ready' : null;
     if (n.id==='lark') return q.seeds.state==='new' ? (S.hinted.has('lark') || S.bridge ? 'new' : null) : (q.seeds.state==='active' && q.seeds.have>=4 ? 'ready' : null);
     return null;
   }

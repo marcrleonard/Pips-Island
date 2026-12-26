@@ -253,7 +253,7 @@
  "willow.close.first": "50b79556b0aac00d8eca6e71b0d637d7477cdce9",
  "willow.close.next": "548f82accd3e9d6dedabfbfc78b592da2cdf7138",
  "willow.end.1": "eebb7de3d43d663fa1c74cff56a58765ae2783cc",
- "willow.end.2": "f8a1f28da61a5a0b3b638e5f758a5c23b3c98937",
+ "willow.end.2": "c1d91b86048e1e980b6c3b32aad9603bf6c57139",
  "juniper.ask.open.1": "5e155ce8ee234af538249317f150e85e8fa469ee",
  "juniper.ask.open.2": "7f0d00fa3b4128afe5c844487812c19414a387c3",
  "juniper.ask.need": "dee1ce9f5b9aa9e0dd811aef3fcffa7e0826a882",
@@ -790,5 +790,10 @@
  "pip.beacon.wrong": "34af32b41925d5c3f5085a3bf1e08df0d7633467",
  "mole.shop.carry": "cdf7e43bc0704b5cd221fdb1db03cd86c1bc8f4e",
  "owl.d4.steps": "c11fa1f57e8e91e0989f45a218cd205ec5687fb2",
- "hog.kitchen.again": "a398c4df0da8780bed623697ffc0efe3701c5815"
+ "hog.kitchen.again": "a398c4df0da8780bed623697ffc0efe3701c5815",
+ "willow.end": "eebb7de3d43d663fa1c74cff56a58765ae2783cc",
+ "willow.end.3": "153e380dc0ac4f8760a315ef9d8c5b8d7599b9e5",
+ "willow.after.d4": "146ce6fc9e594fd47a9d3d5cca41c2a84d1c6b24",
+ "owl.end.d4": "a5b81186090e848a8eebe921ea1027205b001e81",
+ "pip.highland.gate.shut": "d2379d3122379a7369e687e899a4e84855491790"
 }

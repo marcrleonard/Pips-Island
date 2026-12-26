@@ -26,7 +26,7 @@ function saveSnapshot(){
         metOwl: S.metOwl, hinted: [...S.hinted], early: { ...S.early },
         visitedCave: S.visitedCave, visitedCove: S.visitedCove, visitedHighland: !!S.visitedHighland, visitedDeep: !!S.visitedDeep,
         hasLantern: S.hasLantern, moleLantern: S.moleLantern, boat: S.boat, boatAt: S.boatAt || null, fed: !!S.fed,
-        bridge: !!S.bridge, northWondered: !!S.northWondered,
+        bridge: !!S.bridge, northWondered: !!S.northWondered, d4Bye: !!S.d4Bye,
       },
       world: {
         ducklings: S.ducklings.map(d => ({ state: d.state, x: Math.round(d.x), y: Math.round(d.y), a: d.a || 0 })),
@@ -81,7 +81,7 @@ function restoreSave(d){
   S.metOwl = f.metOwl; S.hinted = new Set(f.hinted); S.early = f.early;
   S.visitedCave = f.visitedCave; S.visitedCove = f.visitedCove;
   S.hasLantern = f.hasLantern; S.moleLantern = f.moleLantern; S.boat = f.boat; S.boatAt = f.boatAt || S.boatAt; S.fed = !!f.fed;
-  S.visitedHighland = !!f.visitedHighland; S.bridge = !!f.bridge; S.northWondered = !!f.northWondered;
+  S.visitedHighland = !!f.visitedHighland; S.bridge = !!f.bridge; S.northWondered = !!f.northWondered; S.d4Bye = !!f.d4Bye;
   S.visitedDeep = !!f.visitedDeep;
   w.ducklings.forEach((s, i) => Object.assign(S.ducklings[i], s));
   w.berries.forEach((b, i) => { S.bushes[i].berry = b; });

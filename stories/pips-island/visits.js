@@ -19,6 +19,8 @@ const visits = {
   hollow:{from:'meadow',x:1155,y:118,height:90,label:'Blossom Lookout'},
 };
 const nests = [[109,276],[227,235],[388,248],[492,319]];
+// Starbell Hollow's gate is a Day 4 teaser (Willow points it out) and opens on Day 5.
+const hollowOpen = () => S.day>4;
 const smallScene = sc => inMill(sc) || sc==='kitchen' || (!atShore(sc) && sc!=='meadow' && sc!=='moonwake' && !!visits[sc]);
 function sceneWalkable(sc){
   if (joinedLand(sc)) return sc==='downs'?landWalk:(x,y)=>landWalk(x+islandOrigin,y);
@@ -144,6 +146,7 @@ function visitGoal(x,y){
   for (const door of Object.values(visits)){
     // The owl's tap target is at the trunk, just right of the ladder's feet.
     if (door===visits.treehouse && x>door.x+34 && y>door.y-47) continue;
+    if (door===visits.meadow && !hollowOpen()) continue;
     if (S.scene===door.from && Math.abs(x-door.x)<(door.width||48) && y>=door.y-door.height && y<door.y+16)
       return [door.x,door.y];
   }
@@ -188,6 +191,12 @@ function checkVisitDoor(){
   }
   for (const [id,d] of Object.entries(visits)){
     if ((wideHall(id) || atShore(id) || id==='home') && P.goal && d2(P.goal.x,P.goal.y,d.x,d.y)>28) continue;
+    if (id==='meadow' && !hollowOpen()){
+      const near=S.scene==='highland' && d2(P.x,P.y,d.x,d.y)<40;
+      if (near && !S.gateNear) { S.gateNear=true; speak('pip.highland.gate.shut'); return; }
+      if (!near) S.gateNear=false;
+      continue;
+    }
     if (S.scene===d.from && d2(P.x,P.y,d.x,d.y)<25) return goTo(id);
   }
 }
@@ -252,6 +261,7 @@ function visitWelcome(){
     if (e.breakfast || e.served.length) return;
     return inviteBreakfast(['nana.thanks']);
   }
+  if (S.scene==='meadow') S.home.hollowSeen=true;
   if (S.scene==='meadow' && !S.visit.entered){
     S.visit.entered=true;
     speak('pip.highland.meadow');

@@ -598,7 +598,7 @@ function drawHighland(t){
   H_PINES.forEach(([x,y,s],i) => ents.push({y, f:() => faded(x,y,[-50*s,-104*s,50*s,6], () => drawHPine(x,y,s,i))}));
   H_ROCKS.forEach(([x,y,r],i) => ents.push({y, f:() => drawHRock(x,y,r,i)}));
   ents.push({y: CAIRN.y, f: drawCairn});
-  ents.push({y:visits.meadow.y,f:drawGardenGate});
+  ents.push({y:visits.meadow.y,f:()=>{ drawGardenGate(); if (hollowOpen() && !S.home.hollowSeen) sparkle(visits.meadow.x,visits.meadow.y-70,t); }});
   S.hLanterns.forEach(L => ents.push({y:L.y, f:() => drawHLantern(L,t)}));
   S.hPlanks.forEach(pk => { if (!pk.taken) ents.push({y:pk.y, f:() => styled(pk.x, pk.y, [-30,-24,34,12], () => drawPlank(pk,t), { key:'plank:'+pk.i, fps:10 })}); });
   S.npcs.forEach(n => { if (n.scene==='highland') ents.push({y:n.y, f:() => drawHNpc(n,t)}); });
@@ -661,7 +661,10 @@ function willowHint(){
 function talkDay4(npc){
   const q = S.quests;
   if (npc.id === 'willow') {
-    if (allDone()) return speak('willow.end', startEnding), true;
+    // Everyone helped: Willow points out the garden gate (it opens tomorrow) and sends Pip
+    // down to Bramble's tree, where all the friends gather to say goodnight.
+    if (allDone()) return S.d4Bye ? speak('willow.after.d4') :
+      speak('willow.end', () => { S.d4Bye=true; chime([523,659,784,1046],0.14); saveNow(); }), true;
     const first = !S.metOwl; S.metOwl = true;
     const hint = willowHint();
     const busy = friendsToday().find(f => q[f.id].state === 'active');

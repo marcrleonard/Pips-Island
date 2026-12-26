@@ -3408,13 +3408,18 @@
    "speaker": "willow",
    "lines": [
     {
-     "id": "willow.end.1",
+     "id": "willow.end",
      "text": "You did it, Pip. The path is bright, the bridge is mended, and little Lark can glide.",
      "direction": "[warm, proud]"
     },
     {
      "id": "willow.end.2",
-     "text": "Come — let's all sit up on the crown and watch the clouds roll by. A picnic above the world.",
+     "text": "See that old garden gate? Tomorrow the morning wind will blow it open. Starbell Hollow is waiting behind it.",
+     "direction": "[warm, proud]"
+    },
+    {
+     "id": "willow.end.3",
+     "text": "Then come down to Bramble's tree. We'll all meet there to say goodnight.",
      "direction": "[warm, proud]"
     }
    ]
@@ -7696,6 +7701,36 @@
      "id": "hog.kitchen.again",
      "text": "I still think about our blueberry pie, Pip. Thank you for helping me bake it!",
      "direction": "[warm and playful]"
+    }
+   ]
+  },
+  "willow.after.d4": {
+   "speaker": "willow",
+   "lines": [
+    {
+     "id": "willow.after.d4",
+     "text": "We'll see you at Bramble's tree, Pip. Everyone's going down to say goodnight!",
+     "direction": "[warm, proud]"
+    }
+   ]
+  },
+  "owl.end.d4": {
+   "speaker": "owl",
+   "lines": [
+    {
+     "id": "owl.end.d4",
+     "text": "Hoo! There you are, Pip. Willow told me everything. Everyone came down from the high hill to say goodnight!",
+     "direction": "[proud, warm]"
+    }
+   ]
+  },
+  "pip.highland.gate.shut": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.highland.gate.shut",
+     "text": "This old gate is shut tight. I wonder what's on the other side.",
+     "direction": "[quiet wonder]"
     }
    ]
   }
