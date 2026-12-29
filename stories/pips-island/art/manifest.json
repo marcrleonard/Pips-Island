@@ -1686,6 +1686,11 @@
         54
       ]
     },
+    "garden-gate-closed": {
+      "atlas": "garden-gate-closed",
+      "rect": [0, 0, 300, 256],
+      "draw": [-62, -98, 124, 106]
+    },
     "garden-gate": {
       "atlas": "visits",
       "rect": [
@@ -3093,6 +3098,9 @@
     "kitchen-props": {
       "file": "kitchen-props.webp"
     },
+    "garden-gate-closed": {
+      "file": "garden-gate-closed.webp"
+    },
     "visits": {
       "file": "visits.webp"
     },
@@ -3261,7 +3269,7 @@
     },
     "highland": {
       "file": "highland-terrain.webp",
-      "scale": 1.5,
+      "scale": 2,
       "edge": "#99a742"
     },
     "deep": {
@@ -3396,6 +3404,25 @@
     },
     "island-west": {
       "file": "island-west.webp"
-    }
+    },
+    "shore-inset-dusk": {"file": "shore-inset-dusk.webp"},
+    "cove-back-dusk": {"file": "cove-back-terrain-dusk.webp", "scale": 1.5, "edge": "#14374a"},
+    "cove-top-dusk": {"file": "cove-top-terrain-dusk.webp", "scale": 1.5},
+    "isle-back-dusk": {"file": "isle-back-terrain-dusk.webp", "scale": 1.5, "edge": "#14374a"},
+    "isle-top-dusk": {"file": "isle-top-terrain-dusk.webp", "scale": 1.5},
+    "highland-dusk": {"file": "highland-terrain-dusk.webp", "scale": 2, "edge": "#364533"},
+    "deep-dusk": {"file": "deep-terrain-dusk.webp", "scale": 1.5, "edge": "#123949"},
+    "meadow-dusk": {"file": "meadow-terrain-dusk.webp", "scale": 1.6, "edge": "#364533"},
+    "island-north-dusk": {"file": "island-north-dusk.webp"},
+    "highland-north-dusk": {"file": "highland-north-dusk.webp"},
+    "highland-south-dusk": {"file": "highland-south-dusk.webp"},
+    "west-inlet-dusk": {"file": "west-inlet-dusk.webp", "bounds": [1100,0,1060,500]},
+    "west-bend-dusk": {"file": "west-bend-dusk.webp", "bounds": [1100,340,1060,770]},
+    "west-cliffs-dusk": {"file": "west-cliffs-dusk.webp", "bounds": [1100,970,1060,830]},
+    "west-fields-dusk": {"file": "west-fields-dusk.webp", "bounds": [0,900,1240,900]},
+    "downs-dusk": {"file": "west-downs-dusk.webp", "scale": 1.625, "edge": "#364533"},
+    "gannet-dusk": {"file": "west-gannet-dusk.webp", "scale": 1.625, "edge": "#364533"},
+    "vale-dusk": {"file": "west-vale-dusk.webp", "scale": 1.625, "edge": "#364533"},
+    "island-west-dusk": {"file": "island-west-dusk.webp"}
   }
 }

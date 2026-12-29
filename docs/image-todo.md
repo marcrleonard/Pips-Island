@@ -65,18 +65,20 @@ no glitter.
 The problem is the painting style, not only the colours: match the island's soft 2.5D storybook look
 (see `docs/island-art.md`), as if the same artist painted it.
 
-1. **Lighthouse interior, lamp unlit** (`beacon-dusk.webp`, 2400 × 1800): the same as item 1 of the
+- [x] **Lighthouse interior, lamp unlit** (`beacon-dusk.webp`, 2400 × 1800): the same as item 1 of the
    Day 3 list above. Sunlight through the windows, a blue daytime sea, the brass lamp cold.
-2. **Lighthouse interior, lamp lit** (`beacon-lit.webp`, 2400 × 1800): the same room by day with the lamp
+- [x] **Lighthouse interior, lamp lit** (`beacon-lit.webp`, 2400 × 1800): the same room by day with the lamp
    glowing warm. It fades in when Pip lights the beacon.
-3. **Moonwake Cove beach** (`beacon-moonshore.webp`, 2400 × 1800): the same layout (stone arch at the back,
+- [x] **Moonwake Cove beach** (`beacon-moonshore.webp`, 2400 × 1800): the same layout (stone arch at the back,
    three shell-ringed pools, the jetty and the little boat at the bottom). Late-afternoon sun, pale
    golden sand, calm blue-green water, a pale daytime moon low in the arch so the name still fits. Pools
    clear and soft, not glowing. Leave out the glitter trails across the sand.
-4. **Telescope view** (`beacon-horizon.webp`, same size): the sea at golden hour, the two rocks and the
+- [x] **Telescope view** (`beacon-horizon.webp`, same size): the sea at golden hour, the two rocks and the
    arch, whales far off, a pale moon in the arch.
-5. **Whale panel** (`beacon-whales.webp`, same size): the mother and calf whale in calm sunlit water by
+- [x] **Whale panel** (`beacon-whales.webp`, same size): the mother and calf whale in calm sunlit water by
    the arch. Gentle, not glowing.
+
+- [x] Delivered all five daytime WebPs at their original dimensions. Both lamp states share one four-view room mosaic. The beach uses four views too. Foam, shell spacing and distant clouds vary slightly. The whale tail is smaller within the same telescope target. Check the three pools and boat in play.
 
 ## High Pass ground (Dec 2026 playtest)
 
@@ -93,20 +95,25 @@ waterfall and stream, the nooks and the crown. The walking areas are traced from
 palette back to the current painting, and update `scale` for `highland` in `art/manifest.json`. Check the
 two edge strips (`highland-north`, `highland-south`) still join it cleanly.
 
+- [x] Delivered 3400 × 5200 at scale 2. Twelve overlapping views add grass, stone and trail detail over the original contours. Compared both feathered edge strips against the new terrain. Fine tufts and petals differ. The full decoded ground needs about 67 MiB.
+
 ## High Pass props (Dec 2026 playtest)
 
 Both sit on the High Pass ground, so paint them together with the ground mosaic above and match its
 light, palette and texture. Keep the transparent background, and keep each sprite's footprint
 (the `draw` box in `art/manifest.json`) so walking and tap areas still fit.
 
-1. **Echo Falls** (`echo-falls` in the `echo-art` atlas, drawn 208 × 152 at 1202, 1186): Marc says it
+- [x] **Echo Falls** (`echo-falls` in the `echo-art` atlas, drawn 208 × 152 at 1202, 1186): Marc says it
    looks pasted on top of the ground. Repaint it in the soft storybook style: a small waterfall
    spilling over mossy rocks into a pool, with the cave opening behind the water. Feather the base
    into the grass and stream so it sits in the ground instead of on it.
-2. **Starbell Hollow gate** (`garden-gate` in the `visits` atlas, drawn 124 × 106): Marc says the old
+- [x] **Starbell Hollow gate** (`garden-gate` in the `visits` atlas, drawn 124 × 106): Marc says the old
    shut gate looks bad. Repaint it as a small, old wooden garden gate in a mossy arch with flowers.
    It needs two states: shut tight (Day 4) and open (once the hollow opens). It now stands on the
    grass west of the trail at 500, 372, so it no longer needs a path leading to it.
+
+- [x] The High Pass terrain and north strip now have a recessed mossy bank and worn stone threshold underneath the arch. The gorge and stream banks continue into Echo Falls. Both atlas rectangles and draw boxes are unchanged. The open gate remains in `visits`. The matching shut gate has its own `garden-gate-closed.webp` and manifest entry to preserve atlas size.
+- [ ] Code follow-up needed in `storybook-art.js` and `drawGardenGate` to load the closed atlas on the High Pass, select it until `hollowOpen()`, and key the cache by state. Keep the return gate open.
 
 ## Evening versions of the outdoor places (Dec 2026 playtest)
 
@@ -117,6 +124,9 @@ outdoor ground, the same size and layout as the day one, with the same golden-du
 `island-terrain-dusk`: the High Pass (`highland-terrain`, together with its new mosaic), Seagrass Cove
 (`cove-back` and `cove-top`), Puffin Isle (`isle-back` and `isle-top`), the Deep (`deep-terrain`) and
 Heather Downs. Hook-up: fade them in over the day ground the way `drawIslandGround` does with the island.
+
+- [x] Delivered 19 evening terrain layers, each with a `-dusk` manifest key. These cover the two High Pass approaches and climb, the Hollow, both layers each of Seagrass Cove and Puffin Isle, the Deep, Heather Downs with four crossing tiles, Gannet and the vale, and the island’s north, west and shore inserts. Sunset Bluff already has sunset light. All use the daytime geometry. The two shore overlays and inset retain identical alpha masks.
+- [ ] Code follow-up for evening travel. In `loadStoryGround`, use the day key for placement, feathering and south-strip detection. Fade the matching layers together, including `paintHeadland`, and dim the foreground props with them. Load only the current scene’s layers to limit memory.
 
 ## Starbell Hollow (Dec 2026 playtest)
 
@@ -144,3 +154,5 @@ foot of the surrounding slopes. The pond stays in the same place and shape (`mea
 spots (`bells`) and the gate at the bottom (`meadowGate`, where Pip comes in from the High Pass) stay
 where they are. Leave open grass where the props stand (`plantMeadow` lists them), because they are
 drawn on top. Same size, 3840 × 2880.
+
+- [x] Delivered a 3840 × 2880 nine-view valley mosaic. The sky is now a grassy bank. Worn trail edges, plant groupings and individual pond reeds vary. The return arch has a recessed earth bank and stone threshold aligned with the gate at (1138, 1612). No collision data changed.
