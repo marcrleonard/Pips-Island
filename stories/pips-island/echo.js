@@ -109,7 +109,7 @@ function paintCascade(hint=false){
       station.querySelectorAll('button').forEach(el=>el.remove());
       const ready=e.lit.length===3;
       recipeLabel('The pool sings!',e.lit.length+'/3');
-      postButton(ready?'Make a song':'Explore',bowl>360?156:564,411,206,ready?()=>{
+      postButton(ready?'Make a song':'Next pool',bowl>360?156:564,411,206,ready?()=>{
         paintComposer();playConversationVoice(echoLine('make'));
       }:leaveRecipe);
     });

@@ -15,7 +15,7 @@ const visits = {
   // Reached by the keeper's boat (lighthouse.js), not a door, so its door point sits off the map.
   moonwake:{from:'isle',x:-999,y:-999,height:0,label:'Moonwake Cove'},
   lighthouse:{from:'isle',x:1600,y:637,height:178,label:'The lighthouse'},
-  meadow:{from:'highland',x:742,y:298,height:100,label:'Starbell Hollow'},
+  meadow:{from:'highland',x:500,y:372,height:100,label:'Starbell Hollow'},   // on the grass west of the trail, off the path
   hollow:{from:'meadow',x:1155,y:118,height:90,label:'Blossom Lookout'},
 };
 const nests = [[109,276],[227,235],[388,248],[492,319]];
@@ -177,7 +177,7 @@ function visitGoal(x,y){
 function checkVisitDoor(){
   if(S.picnic?.bedtime && !S.trans && !S.dialog && S.scene==='island' &&
       d2(S.player.x,S.player.y,pipDoor.x,pipDoor.y)<25) return goTo('home');
-  if (S.dialog || S.trans || S.ending || S.show) return;
+  if (S.dialog || S.trans || eveningLocked() || S.show) return;
   const P=S.player;
   if (S.scene==='island'){
     if (!passOpen()){

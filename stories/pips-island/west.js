@@ -265,12 +265,12 @@ function westWelcome(){
   if(S.scene==='bluff'&&S.home.echo?.answered&&!f.whale){f.whale=true;speak('pip.west.whale');}
 }
 function updateWest(dt){
-  if(S.dialog || S.ending || S.trans || S.finished || !westDoors[S.scene] || pendingDialogue===S)return;
+  if(S.dialog || eveningLocked() || S.trans || S.finished || !westDoors[S.scene] || pendingDialogue===S)return;
   const p=S.player,near=(x,y,r)=>d2(x,y,p.x,p.y)<r;
   for(const [x,y,to] of westDoors[S.scene]){
     if(near(x,y,29) && (!p.goal || d2(x,y,p.goal.x,p.goal.y)<42))return goTo(to);
   }
-  if(!isWest(S.scene))return;
+  if(!isWest(S.scene) || S.ending)return;   // the evening walk uses the doors, not the day's jobs
   const {flour:f,brood:b,orchard:o}=S.quests;
   if(S.scene==='vale')return tendOrchard(o,near,dt);
   if(S.scene==='downs'){
@@ -365,11 +365,13 @@ function makeRockfall(){
   });
 }
 // Five bands, each sorted by its own depth, so Pip stands in front of the lower rocks and behind the upper ones.
-function addRockfall(ents){
+// Day 6 keeps the same heap and passes `keep` (which rocks are still there) plus a tag for the cache key.
+function addRockfall(ents,keep,tag='',behind=false){
   rockfallBands??=makeRockfall();
-  rockfallBands.forEach(({top,bottom,span,rocks},b)=>{
+  rockfallBands.forEach(({top,bottom,span,rocks:all},b)=>{
+    const rocks=keep?all.filter(keep):all;
     if(!rocks.length)return;
-    ents.push({y:bottom-20,f:()=>cached('west-rockfall'+b,150,(top+bottom)/2,[-170,-span/2-130,170,span/2+40],()=>{
+    ents.push({y:behind?top-2000:bottom-20,f:()=>cached('west-rockfall'+b+tag,150,(top+bottom)/2,[-170,-span/2-130,170,span/2+40],()=>{
       for(const [x,y,k,face,shape] of rocks){
         const [,dy,w,h]=STORY_ART.sprites[shape].draw;
         groundContact(x,y+(dy+h-2)*k,.48*w*k,6*k,.62);
@@ -377,6 +379,41 @@ function addRockfall(ents){
       }
     })});
   });
+}
+// The calf, far out at sea below the sunset: only ever partly above the water. It rises with rings on the
+// water, shows its back and spouts, then dives head first so its tail flips up, and swims on unseen.
+const BLUFF_SEA=394;   // the waterline where the calf surfaces, in the bluff painting
+function drawBluffWhale(t){
+  const k=.5, cycle=12, u=(t%cycle)/cycle, L=BLUFF_SEA;
+  const x=440+46*Math.sin(t*2*Math.PI/(cycle*2)), face=Math.cos(t*2*Math.PI/(cycle*2))>=0?-1:1;
+  let sink=1, tip=0;
+  if(u<.16) sink=1-u/.16;
+  else if(u<.56) sink=0;
+  else if(u<.78){ const d=(u-.56)/.22; sink=d*d; tip=-.6*Math.sin(Math.min(1,d*1.4)*Math.PI/2); }
+  const ring=(cx,age)=>{ if(age<0||age>1)return;
+    ctx.strokeStyle=`rgba(255,236,210,${.55*(1-age)})`;ctx.lineWidth=1.4;
+    ctx.beginPath();ctx.ellipse(cx,L+2,22+age*50,(22+age*50)*.22,0,0,Math.PI*2);ctx.stroke(); };
+  ctx.save();
+  ring(x,u/.22); ring(x,(u-.6)/.25);
+  if(u<.78){
+    // only the part above the waterline shows
+    ctx.beginPath();ctx.rect(x-140,L-120,280,120+1);ctx.clip();
+    paintStorySprite('echo-calf',x,L+13+sink*22,face,k,tip);
+    ctx.restore();ctx.save();
+    // a soft foam line where the back meets the sea
+    if(sink<.9){ ctx.strokeStyle=`rgba(255,244,226,${.7*(1-sink)})`;ctx.lineWidth=2;ctx.lineCap='round';
+      ctx.beginPath();ctx.moveTo(x-44,L+1);ctx.quadraticCurveTo(x,L+4+Math.sin(t*3),x+44,L+1);ctx.stroke(); }
+    // the spout
+    const s=(u-.22)/.2;
+    if(s>0&&s<1){
+      const bx=x-50*k*face, top=L-14-s*48;
+      for(let i=0;i<9;i++){
+        const a=(i/8-.5)*1.1, r=s*22*(1+(i%3)*.2);
+        circ(bx+Math.sin(a)*r, top+Math.abs(Math.sin(a))*r*.6+i%2*4, 2.2+1.4*(1-s), `rgba(255,248,236,${.85*(1-s)})`);
+      }
+    }
+  }
+  ctx.restore();
 }
 function onWestBank(sc,x,y){
   const [gx,gy]=westDoors[sc][0], dx=Math.abs(x-gx);
@@ -473,7 +510,7 @@ function drawWest(t,sc=S.scene){
     prop('ammonite',573,369,.85);
     if(!S.home.spiral)sparkle(581,348,t);
   }else if(sc==='bluff'){
-    if(S.home.echo?.answered)paintStorySprite('echo-calf',441+58*Math.sin(t*.38),389+6*Math.sin(t*1.4),1,.51);
+    if(S.home.echo?.answered)drawBluffWhale(t);
     prop('west-basket',768,695);
     if(allDone()){
       prop('hazel',651,663,1.25);prop('west-wool',690,558);

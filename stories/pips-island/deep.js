@@ -41,7 +41,7 @@ function updateDeep(dt){
   // surface back to the cove
   const ds = d2(P.x,P.y,SURFACE.x,SURFACE.y);
   if (ds > 80) S.surfaceArmed = true;
-  if (S.surfaceArmed && ds < 40 && !S.dialog && !S.trans && !S.ending) goTo('cove');
+  if (S.surfaceArmed && ds < 40 && !S.dialog && !S.trans && !eveningLocked()) goTo('cove');
   // pearls: swim up and collect
   for (const pl of S.pearls) {
     if (!pl.taken && d2(P.x,P.y,pl.x,pl.y) < 48 && !S.dialog) {
@@ -386,7 +386,7 @@ function updateCoveDive(){
   if (S.day < 5) return;
   const P = S.player, d = d2(P.x,P.y,DIVE_SPOT.x,DIVE_SPOT.y);
   if (d > 70) S.diveArmed = true;
-  if (S.diveArmed && d < 36 && !S.dialog && !S.ending && !S.trans) goTo('deep');
+  if (S.diveArmed && d < 36 && !S.dialog && !eveningLocked() && !S.trans) goTo('deep');
 }
 function drawDiveSpot(t){
   if (S.day < 5 || S.scene !== 'cove') return;

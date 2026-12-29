@@ -86,7 +86,6 @@ const COVE_LADDER = { x:200, y:356 };
 const DOCK = { x0:1680, x1:1800, y0:572, y1:626 };
 const WOOD_SPOTS = [[560,742],[860,800],[1150,812],[1400,744]];
 const LIGHTHOUSE = { x:1600, y:600 };   // on Puffin Isle's eastern point
-const FAR_ISLE = { x:1660, y:1160 };   // Puffin Isle, out at sea: Captain Puff's boat goes there on Day 3
 const tideH = () => 0.5 - 0.5*Math.cos(2*Math.PI*S.tideT/36);
 const onShelf = (x,y) => insidePoly(SHELF, x, y, 8);
 const onSandCove = (x,y) => insidePoly(BEACH, x, y, 10);
@@ -361,22 +360,6 @@ function drawBoat(t){
   if (!S.boat || (S.boatAt && S.boatAt !== 'cove')) return;
   drawBoatAt(BOAT_COVE.bx, BOAT_COVE.by, t, S.boatT > 0 ? 1 + Math.sin(S.boatT*20)*0.04 : 1);
 }
-// Puffin Isle on the horizon, with its puffins circling: you can see where they live, but only a boat gets there.
-function drawFarIsle(t){
-  const {x,y} = FAR_ISLE;
-  cached('far-isle', x, y, [-230,-110,230,40], () => {
-    if (paintStorySprite('far-puffin-isle',x,y)) return;
-    ctx.fillStyle = 'rgba(255,255,255,.55)'; polyPath(smoothPts([[x-210,y+14],[x-120,y-10],[x+40,y-16],[x+200,y+6],[x+150,y+26],[x-150,y+28]])); ctx.fill();
-    ctx.fillStyle = '#86a98a'; polyPath(smoothPts([[x-190,y+8],[x-120,y-44],[x-40,y-70],[x+60,y-78],[x+150,y-40],[x+190,y+6]])); ctx.fill();
-    ctx.fillStyle = '#9dbd8f'; polyPath(smoothPts([[x-150,y-20],[x-60,y-62],[x+60,y-72],[x+120,y-44],[x+20,y-30]])); ctx.fill();
-    ctx.fillStyle = '#c9b48e'; polyPath(smoothPts([[x-180,y+8],[x-60,y-6],[x+80,y-6],[x+180,y+8],[x,y+16]])); ctx.fill();
-  });
-  for (let i=0;i<5;i++){
-    const a = t*0.7 + i*1.26, px = x - 20 + Math.cos(a)*(70 + i*12), py = y - 110 + Math.sin(a)*22, f = Math.abs(Math.sin(t*9 + i))*5;
-    ctx.fillStyle = '#2e3138'; ctx.beginPath(); ctx.moveTo(px-8, py-f); ctx.lineTo(px, py+2); ctx.lineTo(px+8, py-f); ctx.lineTo(px, py-1); ctx.closePath(); ctx.fill();
-    circ(px+(Math.cos(a+1.6)>0?3:-3), py+1, 1.4, '#f08a3c');
-  }
-}
 // The cove is drawn in three layers: a baked sea, the moving shoreline (foam and wet sand that grow and
 // shrink with the tide), then a baked top layer (beach, cliff and cave, rock shelf, dock).
 function drawCoveBack(){
@@ -469,7 +452,6 @@ function drawCove(t){
   POOLS.forEach(p => drawPool(p, t));
   // the tide: a wavy waterline that creeps up the rocks and back down
   drawTideWater(t);
-  drawFarIsle(t);
 
   const ents = [];
   ents.push({y:BOAT_COVE.by, f:() => drawBoat(t)});
@@ -533,7 +515,6 @@ function drawCoveMap(t, w){
   poly(CAVE_ARCH, '#5a4e44');
   poly(SHELF, '#9d9485');
   POOLS.forEach(p => c(p.x,p.y,30,'#5aa9b8'));
-  poly(smoothPts([[FAR_ISLE.x-190,FAR_ISLE.y+8],[FAR_ISLE.x-40,FAR_ISLE.y-70],[FAR_ISLE.x+150,FAR_ISLE.y-40],[FAR_ISLE.x+190,FAR_ISLE.y+6]]), '#86a98a');
   mctx.fillStyle='#8a6a4d'; mctx.fillRect(DOCK.x0, DOCK.y0, DOCK.x1-DOCK.x0, DOCK.y1-DOCK.y0);
   c(COVE_LADDER.x, COVE_LADDER.y, R, '#ffe9a8');
   const NC = { seal:'#ebe7dd', puffin:'#2e3138' };

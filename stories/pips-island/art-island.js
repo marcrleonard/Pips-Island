@@ -289,6 +289,13 @@ function drawOtter(P,t){
       ctx.beginPath();ctx.ellipse(0,2,2.8,3.2,0,0,Math.PI*2);ctx.stroke();
       paintStorySprite('pip-hand-lantern',0,0);
       ctx.restore();
+    } else if (!S.ending && carryingMail()){
+      // the letter held in his front paw, swaying a little with each step
+      const [px,py]=!stepping ? [11,-21] : stride>=0 ? [17,-21] : [15,-22];
+      ctx.save(); ctx.translate(x,y); ctx.scale(P.face||1,1); ctx.translate(px,py);
+      ctx.rotate(-.18 + (P.moving ? Math.sin(P.walk-.55)*.08 : 0));
+      paintStorySprite('letter',0,8,1,.62);
+      ctx.restore();
     }
     return;
   }

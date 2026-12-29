@@ -51,3 +51,96 @@ shapes are traced from the existing paintings.
    (`drawBathFrame` in `pufflings.js`) currently sways one still painting and draws the mud on top.
 5. **Evening island** (island terrain). A dusk grade for the picnic and bedtime. Every day now ends with
    a walk home through the evening, Days 2 to 6.
+
+## Moonwake Cove and the lighthouse set (Dec 2026 playtest)
+
+Marc: it is confusing that the lighthouse is dark, then Pip sails to Moonwake Cove and it is still daytime on
+Puffin Isle in between. Moonwake also looks "crazy", not chill and painterly. Every painting in the beacon
+set is a neon night scene, while the isle around it is bright day. Fix: repaint the whole set in the same
+warm golden-hour daylight as the rest of the game. "Dark" then means the lamp is unlit, not night.
+Keep every size, layout and walkable area the same as the current file (the collision shapes are traced
+from them). Soft and painterly like the island: muted colours, no glowing trails, no neon cyan or violet,
+no glitter.
+
+The problem is the painting style, not only the colours: match the island's soft 2.5D storybook look
+(see `docs/island-art.md`), as if the same artist painted it.
+
+1. **Lighthouse interior, lamp unlit** (`beacon-dusk.webp`, 2400 × 1800): the same as item 1 of the
+   Day 3 list above. Sunlight through the windows, a blue daytime sea, the brass lamp cold.
+2. **Lighthouse interior, lamp lit** (`beacon-lit.webp`, 2400 × 1800): the same room by day with the lamp
+   glowing warm. It fades in when Pip lights the beacon.
+3. **Moonwake Cove beach** (`beacon-moonshore.webp`, 2400 × 1800): the same layout (stone arch at the back,
+   three shell-ringed pools, the jetty and the little boat at the bottom). Late-afternoon sun, pale
+   golden sand, calm blue-green water, a pale daytime moon low in the arch so the name still fits. Pools
+   clear and soft, not glowing. Leave out the glitter trails across the sand.
+4. **Telescope view** (`beacon-horizon.webp`, same size): the sea at golden hour, the two rocks and the
+   arch, whales far off, a pale moon in the arch.
+5. **Whale panel** (`beacon-whales.webp`, same size): the mother and calf whale in calm sunlit water by
+   the arch. Gentle, not glowing.
+
+## High Pass ground (Dec 2026 playtest)
+
+Marc: the High Pass background looks fuzzy next to the rocks, pines and friends drawn on top of it.
+`highland-terrain.webp` is 2550 × 3900 for a 1700 × 2600 scene (1.5 px per unit), and it was clearly
+enlarged from a smaller painting, so it has no fine texture.
+
+Repaint it as a **mosaic** (see "Resolution and mosaics" in `docs/interior-art.md`): plan the whole
+climb once, paint overlapping views from bottom to top (sea of clouds and pine switchbacks, the gorge,
+the grassy crown), and join them along natural edges like ridges and the gorge rims. Target 3400 × 5200
+(2 px per unit), delivered as one WebP. The game can split it into tiles if phones need the memory.
+Keep the layout exactly the same as the current painting: the trail, the gorge and its rims, the
+waterfall and stream, the nooks and the crown. The walking areas are traced from it. Then match the
+palette back to the current painting, and update `scale` for `highland` in `art/manifest.json`. Check the
+two edge strips (`highland-north`, `highland-south`) still join it cleanly.
+
+## High Pass props (Dec 2026 playtest)
+
+Both sit on the High Pass ground, so paint them together with the ground mosaic above and match its
+light, palette and texture. Keep the transparent background, and keep each sprite's footprint
+(the `draw` box in `art/manifest.json`) so walking and tap areas still fit.
+
+1. **Echo Falls** (`echo-falls` in the `echo-art` atlas, drawn 208 × 152 at 1202, 1186): Marc says it
+   looks pasted on top of the ground. Repaint it in the soft storybook style: a small waterfall
+   spilling over mossy rocks into a pool, with the cave opening behind the water. Feather the base
+   into the grass and stream so it sits in the ground instead of on it.
+2. **Starbell Hollow gate** (`garden-gate` in the `visits` atlas, drawn 124 × 106): Marc says the old
+   shut gate looks bad. Repaint it as a small, old wooden garden gate in a mossy arch with flowers.
+   It needs two states: shut tight (Day 4) and open (once the hollow opens). It now stands on the
+   grass west of the trail at 500, 372, so it no longer needs a path leading to it.
+
+## Evening versions of the outdoor places (Dec 2026 playtest)
+
+The walk home at the end of each day is now free: Pip can wander back up the High Pass, into the cove,
+the deep or the Downs before bed. Only the island has an evening painting (`island-terrain-dusk`), so
+the other places stay in daylight while the island glows at dusk. Paint an evening version of each
+outdoor ground, the same size and layout as the day one, with the same golden-dusk light as
+`island-terrain-dusk`: the High Pass (`highland-terrain`, together with its new mosaic), Seagrass Cove
+(`cove-back` and `cove-top`), Puffin Isle (`isle-back` and `isle-top`), the Deep (`deep-terrain`) and
+Heather Downs. Hook-up: fade them in over the day ground the way `drawIslandGround` does with the island.
+
+## Starbell Hollow (Dec 2026 playtest)
+
+Marc: Starbell Hollow doesn't fit with the rest of the island. It looks like it's floating in the sky, and
+something about the art is off. What's wrong with `meadow-terrain.webp` (3840 × 2880, a mosaic of the
+original 1448 × 1086 layout):
+
+- **It floats.** A flat lawn with a cliff rim, cut out against blue sky and clouds. A "hollow" should feel
+  tucked away: a sheltered dip in the hills, closed in on every side.
+- **It reads as a diagram, not a place.** Straight overhead, with neat symmetrical loops of path meeting in
+  the middle. The island is seen from a gentle angle with paths that wander.
+- **The grass is a different material.** Streaky, very saturated yellow-green brush strokes, unlike the
+  island's soft, even grass.
+- **The props don't match it.** The cherry trees, birches, bush, rocks and log (`meadow-props`) are
+  painted crisply in the island's style, so they sit on top of the ground like stickers.
+
+Repaint: a small, secret valley just over the crown of the High Pass, at golden hour. Grassy slopes, old
+pines and mossy rocks rise all around the edge, where the sky is now. Blossoms here and there. The pond
+sits in a soft hollow. The paths are worn trails that wander between the bells and the pond. Paint it
+from the same gentle angle and in the same grass and light as the island and the High Pass, so walking
+through the gate feels like walking into a corner of the same hillside.
+
+Keep the layout so the game still fits: the walkable outline (`meadowEdge` in `meadow.js`) becomes the
+foot of the surrounding slopes. The pond stays in the same place and shape (`meadowPool`). The three bell
+spots (`bells`) and the gate at the bottom (`meadowGate`, where Pip comes in from the High Pass) stay
+where they are. Leave open grass where the props stand (`plantMeadow` lists them), because they are
+drawn on top. Same size, 3840 × 2880.

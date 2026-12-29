@@ -36,6 +36,8 @@ function mailFor(id){
   if (!postOfficeOpen() || !S.home.post?.[S.day]) return;
   return todayPost().find(l=>l.to===id && postState(l)===1);
 }
+// Pip holds a letter in his paw while one is waiting to be delivered.
+const carryingMail=()=>postOfficeOpen() && !!S.home.post?.[S.day] && todayPost().some(l=>postState(l)===1);
 function deliverPost(l){
   S.home.post[l.day][l.i]=2;
   chime([659,784,988],.12);
@@ -133,25 +135,32 @@ function invitePost(){
     postButton('Hear the first clue',360,384,272,()=>sortPost(todayPost()[0]));
   });
 }
-function sortPost(l,choices=shuffled([...l.choices]),hint=false){
+// A wrong pick never gives the answer away: Bramble asks Pip to think again and that friend fades.
+// Only "Help me" highlights the right friend.
+function sortPost(l,choices=shuffled([...l.choices]),hint=false,tried=[]){
   const source=l.i===2?postPlaces[todayPost()[1].to][0]:'Bramble';
-  postPage('Who gets this letter?', '',postId(l,hint?'hint':'clue'));
+  const wrong=tried.length && !hint;
+  postPage(wrong?'Hmm, not quite!':'Who gets this letter?', '',wrong?'owl.post.wrong':postId(l,hint?'hint':'clue'));
   postPicture('letter',254,80,54);
   postText('From '+source,394,80,22,210,'#95522d');
   const step=Math.min(185,526/choices.length);
   choices.forEach((id,i)=>{
     const x=360+step*(i-(choices.length-1)/2);
-    const [name,art]=postPlaces[id];
+    const [name,art]=postPlaces[id], out=tried.includes(id);
+    bench.save();
+    if (out) bench.globalAlpha=.35;
     disc(x,266,55,'#bf8649');disc(x,266,52,hint && id===l.to?'#c5e297':'#fff3ce');
     postPicture(art,x,266,92);
     postText(name,x,340,21,step-7);
+    bench.restore();
     recipeButton(x,284,step-5,150,name,()=>{
-      if (id!==l.to) return sortPost(l,choices,true);
+      if (out) return;
+      if (id!==l.to) return sortPost(l,choices,false,[...tried,id]);
       chime([523,659,784],.1);
       showPost(l);
     });
   });
-  postButton('Help me',243,394,154,()=>sortPost(l,choices,true));
+  postButton('Help me',243,394,154,()=>sortPost(l,choices,true,tried));
   postButton('Maybe later',461,394,174,leaveRecipe);
 }
 function showPost(l){

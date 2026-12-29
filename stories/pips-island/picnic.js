@@ -84,12 +84,15 @@ function headHome(night){
 }
 // Days 2 and up end the same way: Pip says everyone is helped, the player walks him home
 // through the evening glow and chooses sleep himself.
+// The end-of-day gathering is scripted, but the walk home afterwards is free: every way between places stays open.
+function eveningLocked(){ return !!S.ending && !S.picnic?.bedtime; }
 function beginBedtime(){
   if(S.picnic)return;
   speak('pip.bed.d'+S.day,()=>{
     S.picnic={served:[],last:null,playing:true,bedtime:true,later:true};
     S.ending=Math.max(S.ending,.5);
-    headHome({scene:'island',x:pipDoor.x+30,y:pipDoor.y-150});
+    // Every day: Pip stays where he is and the player walks him home (from the deep, up through the cove).
+    headHome();
   });
 }
 function sleepAfterSupper(){

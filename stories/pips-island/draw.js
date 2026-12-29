@@ -114,9 +114,9 @@ function drawIsland(t){
   const {y}=visits.treehouse;
   const oakBox=[-190,-270,190,54];
   ents.push({y,f:()=>faded(bigTree.x,y,oakBox,()=>{
-    cached(S.ending?'bigtree':'oak-post',bigTree.x,bigTree.y,oakBox,()=>{
+    // The post office (steps and mailbox) stays on the oak through the picnic too.
+    cached('oak-post',bigTree.x,bigTree.y,oakBox,()=>{
       drawBigTree(0);
-      if(S.ending)return;
       // Branch treads follow the root up to the hollow and fade with the bark.
       ctx.save();
       ctx.shadowColor='rgba(43,22,8,.78)';ctx.shadowBlur=3;
@@ -125,12 +125,10 @@ function drawIsland(t){
       steps.forEach(([dx,dy,a],i)=>paintStorySprite('steps-frame'+i,bigTree.x+dx,bigTree.y+dy,1,1-i*.035,a));
       ctx.restore();
     });
-    if(!S.ending){
-      const up=!!waitingLetter();
-      cached('oak-mailbox-'+up,mailbox.x,mailbox.y,[-60,-70,26,16],()=>{
-        drawPostFlag(up);
-      });
-    }
+    const up=!S.ending && !!waitingLetter();
+    cached('oak-mailbox-'+up,mailbox.x,mailbox.y,[-60,-70,26,16],()=>{
+      drawPostFlag(up);
+    });
   })});
   ents.push({y:house.y, f:() => { cached('house'+S.quests.berry.state, house.x, house.y, [-75,-114,74,20], () => seatInGrass(house.x,house.y+4,54,20,()=>drawHouse(0)), {shadow:50, shy:1, h:94}); }});
   ents.push({y:burrow.y+50, f:() => { cached('mound'+(storyAtlases['detail-props']?.bmp?'p':''), burrow.x, burrow.y, [-94,-60,94,65], () => seatInGrass(burrow.x,burrow.y+46,73,24,()=>drawMound(0)), {shadow:80, shy:40, h:60}); drawMoundFx(t); }});
@@ -185,7 +183,7 @@ function drawIsland(t){
     ell(b.x-4*fl, b.y, 5*fl+1, 4, b.c); ell(b.x+4*fl, b.y, 5*fl+1, 4, b.c);
   }
   for (const g of S.gulls) drawGull(g,t);
-  if (S.scene==='island'){ if (S.picnic?.bedtime) sparkle(pipDoor.x,pipDoor.y-70,S.t); drawPops(); drawTargetRing(); }
+  if (S.scene==='island'){ drawPops(); drawTargetRing(); }
 }
 function drawPops(){
   ctx.font = '800 20px Grandstander, system-ui, sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
@@ -202,8 +200,9 @@ function drawTargetRing(){
 }
 const MARK_Y = { wool:71,gannet:71,pony:94, owl:55, duck:48, hog:52, crab:52, mole:62, mouse:56, seal:50, puffin:70, nana:72, pebble:44, willow:118, juniper:66, pine:62, lark:42, marina:54 };
 function drawMarkers(t,scene=S.scene){
+  // Pip carries the letter himself; its friend just shows a "!".
   S.npcs.forEach(n => { if (n.scene!==scene) return; if (!S.ending && mailFor(n.id)){
-    paintStorySprite('letter',n.x,n.y-MARK_Y[n.id]+Math.sin(t*3)*3); return;
+    marker(n.x, n.y - MARK_Y[n.id], t, 'new'); return;
   }
   const k = npcMarker(n); if (k) marker(n.x, n.y - MARK_Y[n.id], t, k); });
 }
@@ -233,17 +232,9 @@ function drawOverlays(t){
       // a little boat bobbing across the dark while Captain Puff sails
       ctx.globalAlpha = (a-0.5)*2; ctx.save();
       const bx = innerWidth/2 - 120 + Math.min(1, T.t/(2*half))*240, by = innerHeight/2 - 20;
-      if(T.cart){
-        ctx.strokeStyle='#af8464';ctx.lineWidth=4;ctx.beginPath();
-        ctx.moveTo(innerWidth/2-168,by);ctx.lineTo(innerWidth/2+168,by);ctx.stroke();
-        paintStorySprite('pip-idle-pose',bx,by-31);
-        paintStorySprite('mole-cart',bx,by+Math.sin(S.t*32));
-        ctx.restore();
-      }else{
       drawBoatAt(bx, by, S.t, 0.8); ctx.restore();
       ctx.strokeStyle = 'rgba(140,200,212,.8)'; ctx.lineWidth = 3; ctx.beginPath();
       for (let x = innerWidth/2 - 160; x <= innerWidth/2 + 160; x += 8) ctx.lineTo(x, by + 12 + Math.sin(x*0.08 + S.t*3)*3); ctx.stroke();
-      }
       ctx.font = '800 24px Grandstander, system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillStyle = '#fffaf0'; ctx.fillText(T.label, innerWidth/2, by + 64);
       ctx.globalAlpha = 1;

@@ -4,7 +4,7 @@ const flowersAtHome=['sunflower','hollyhock','bluebells'];
 const shelfX=[231,264,297,330,363,396,429];
 function treasures(){
   const q=S.quests, h=S.home;
-  return [S.day>1 || q.glow.have===4, S.day>2 || q.pools?.seen===4,
+  return [S.day>1 || q.glow.have>=4, S.day>2 || q.pools?.seen===4,
     S.day>3 || !!S.fed, h.beds.every(n=>n===2), h.pearl || q.pearls?.have===3, ['found','planted','grown'].includes(h.star),
     h.dig?.display.length===3];
 }
@@ -48,7 +48,8 @@ function homeWelcome(){
   if(S.picnic?.bedtime){
     h.welcome=true;
     saveNow();
-    return speak('pip.home.night');
+    // Day 1 is the night the glowcap first lights the shelf; later evenings remember that day's adventure.
+    return speak(S.day>1 ? 'pip.home.night.d'+S.day : 'pip.home.night');
   }
   if (S.day>=4 && !h.repaired){
     h.welcome=true;
@@ -182,7 +183,6 @@ function drawHome(t,ents){
     treasures().forEach((owned,i)=>{
       if (!owned) return;
       const x=shelfX[i];
-      if (i===1 && h.beacon?.whales) paintStorySprite('brass-whale',x+7,115,1,.65);
       if (i===5){
         paintStorySprite(h.star==='grown'?'star-flower':'star-seed',x,h.star==='grown'?139:124,1,h.star==='grown'?.42:.74);
         sparkle(x+9,108,t);
@@ -192,9 +192,12 @@ function drawHome(t,ents){
         paintStorySprite('sunflower',x-7,140,1,.40);
         paintStorySprite('bluebells',x+6,140,1,.39);
       }
-      paintStorySprite(items[i],x,139,1,[.86,.95,.3,.35,1.48,.74,.49][i]);
+      // the toy boat's picture is centred, so lift it to sit on the shelf like the rest
+      paintStorySprite(items[i],x,i===2?136:139,1,[.86,.95,.48,.35,1.48,.74,.49][i]);
       sparkle(x+12,116,t+i);
     });
+    // The whale badge from Moonwake hangs on the wall above the shell, so the shell never covers it.
+    if (treasures()[1] && h.beacon?.whales) paintStorySprite('brass-whale',shelfX[1]+2,96,1,.5);
     return;
   }
   const step=gardenStep();

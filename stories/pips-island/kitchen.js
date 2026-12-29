@@ -44,7 +44,7 @@ function kitchenGoal(x,y){
   return [x,y];
 }
 function updateCottageDoor(){
-  if (S.day<2 || S.trans || S.dialog || S.ending) return;
+  if (S.day<2 || S.trans || S.dialog || eveningLocked()) return;
   if (d2(S.player.x,S.player.y,house.x-16,house.y+48)<27) goTo('kitchen');
 }
 function enterKitchenDoor(scene){

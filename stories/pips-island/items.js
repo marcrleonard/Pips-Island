@@ -15,7 +15,6 @@ const portraits={
 };
 const questPictures = {
   ...Object.fromEntries(Object.entries(portraits).map(([key,value])=>['face-'+key,value])),
-  cart:'mole-cart',
   flour:'west-grain',brood:'west-chick',orchard:'west-apple',turtles:'hatchling', fossil:'ammonite', letter:'letter',
   duck:'duckling', berry:'berry-cluster', glow:'glowcap', song:'song-crystal-2',
   dig:'burrow-opening', pools:'sea-star', wood:'driftwood', shell:'spiral-shell',

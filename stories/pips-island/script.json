@@ -179,7 +179,7 @@
    "lines": [
     {
      "id": "pip.beacon.whales",
-     "text": "A whale and her baby! I’ll listen for them in my shell back home.",
+     "text": "A whale and her baby, singing to each other! I’ll always remember their song.",
      "direction": "[hushed, curious, filled with wonder]"
     }
    ]
@@ -189,7 +189,7 @@
    "lines": [
     {
      "id": "pip.home.whales",
-     "text": "That deep voice is the mama whale. Here comes the little one!",
+     "text": "When I hold my shell to my ear, I can hear the whales! That deep voice is the mama. Here comes the little one!",
      "direction": "[whispering in delight]"
     }
    ]
@@ -732,8 +732,8 @@
    "lines": [
     {
      "id": "pip.home.invite.orchard",
-     "text": "Was that hammering at my house? Let’s look for my green door down past Hazel’s, among the apple trees.",
-     "direction": "[soft and fond]"
+     "text": "And was that hammering I heard? I’ll go and ask Bramble.",
+     "direction": "[curious, wondering]"
     }
    ]
   },
@@ -3149,8 +3149,8 @@
    "lines": [
     {
      "id": "pip.day4.start",
-     "text": "The mist is gone from the big hill! Bramble says the high path is open. Let's climb!",
-     "direction": "[excited, bright]"
+     "text": "Good morning, island! The wind blew and blew last night. Everything feels fresh and new.",
+     "direction": "[cheerful, bright, a little curious]"
     }
    ]
   },
@@ -6536,16 +6536,6 @@
     }
    ]
   },
-  "pip.cove.cart": {
-   "speaker": "pip",
-   "lines": [
-    {
-     "id": "pip.cove.cart",
-     "text": "Digby left us a little cart! Tap it for a ride between the oak and the beach.",
-     "direction": "[warm and unhurried, speaking to a friend]"
-    }
-   ]
-  },
   "pip.picnic.share": {
    "speaker": "pip",
    "lines": [
@@ -7074,6 +7064,56 @@
     }
    ]
   },
+  "pip.home.night.d2": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.home.night.d2",
+     "text": "Home at last! A sea cave and a whole new beach. Now my cozy bed is waiting.",
+     "direction": "[soft, contented and sleepy]"
+    }
+   ]
+  },
+  "pip.home.night.d3": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.home.night.d3",
+     "text": "What a day! A boat ride, a puffling and a whole new island. Time to climb into bed.",
+     "direction": "[soft, contented and sleepy]"
+    }
+   ]
+  },
+  "pip.home.night.d4": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.home.night.d4",
+     "text": "My paws are tired from all that climbing. My cozy bed is waiting.",
+     "direction": "[soft, contented and sleepy]"
+    }
+   ]
+  },
+  "pip.home.night.d5": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.home.night.d5",
+     "text": "I can still feel the waves rocking me. Time to snuggle into bed.",
+     "direction": "[soft, contented and sleepy]"
+    }
+   ]
+  },
+  "pip.home.night.d6": {
+   "speaker": "pip",
+   "lines": [
+    {
+     "id": "pip.home.night.d6",
+     "text": "The path is open and all my friends are together. Time to climb into bed.",
+     "direction": "[soft, contented and sleepy]"
+    }
+   ]
+  },
   "pip.picnic.shell": {
    "speaker": "pip",
    "lines": [
@@ -7111,6 +7151,16 @@
      "id": "owl.post.explain",
      "text": "I’ll read a clue. Tap the friend it fits. Then take the letter to that friend and say hello!",
      "direction": "[gentle, friendly, speaking slowly to a young helper]"
+    }
+   ]
+  },
+  "owl.post.wrong": {
+   "speaker": "owl",
+   "lines": [
+    {
+     "id": "owl.post.wrong",
+     "text": "Hmm, I don’t think that’s right. Who else might it be?",
+     "direction": "[gentle and encouraging, never disappointed, a soft thinking hum first]"
     }
    ]
   },

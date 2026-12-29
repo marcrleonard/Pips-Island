@@ -92,7 +92,7 @@ function updateHighland(dt){
   // climb back down to the island
   const de = d2(P.x,P.y,HILL_EXIT.x,HILL_EXIT.y);
   if (de > 70) S.hExitArmed = true;
-  if (S.hExitArmed && de < 34 && !S.dialog && !S.trans && !S.ending) goTo('island');
+  if (S.hExitArmed && de < 34 && !S.dialog && !S.trans && !eveningLocked()) goTo('island');
   // relight trail lanterns by walking up to them
   for (const L of S.hLanterns) {
     if (!L.lit && d2(P.x,P.y,L.x,L.y) < 52 && !S.dialog) {
@@ -569,20 +569,28 @@ function trailMistEnts(t, ents){
   }
 }
 // The sea of clouds at the base of the climb: in front of everything, so the trail fades down into it.
+// The drifting band and the two banks beside the way home overlap a lot, so they are painted together into
+// one small low-resolution layer (soft clouds need no detail) and stamped once: far less work for the GPU.
+const SEA_TOP = 2340, SEA_RES = 0.5;
+const seaC = document.createElement('canvas'), seaX = seaC.getContext('2d');
 function seaOfCloudEnts(t, ents){
-  if (cam.y+cam.vh<=2320) return;
+  if (cam.y+cam.vh<=SEA_TOP || !artReady('mist-band')) return;
   ents.push({ y: HH, f: () => {
+    const w = Math.ceil(HW*SEA_RES), h = Math.ceil((HH+120-SEA_TOP)*SEA_RES);
+    if (seaC.width !== w || seaC.height !== h) { seaC.width = w; seaC.height = h; }
+    const keep = ctx;
+    seaX.setTransform(1,0,0,1,0,0); seaX.clearRect(0,0,w,h);
+    seaX.setTransform(SEA_RES,0,0,SEA_RES,0,-SEA_TOP*SEA_RES);
+    ctx = seaX;   // paintStorySprite draws into the shared ctx
+    try {
+      const drift=(t*11)%1200;
+      for (let x=600-drift; x<HW+600; x+=1200) paintStorySprite('mist-band',x,HH-8);
+      for (const side of [-1,1]) paintStorySprite(mistSprite(side+1),HW/2+side*475+Math.sin(t*.18)*26,2450,side);
+    } finally { ctx = keep; }
     ctx.save(); ctx.globalAlpha=0.85;
-    const drift=(t*11)%1200;
-    for (let x=600-drift; x<HW+600; x+=1200) paintStorySprite('mist-band',x,HH-8);
+    ctx.drawImage(seaC, 0, SEA_TOP, HW, h/SEA_RES);
     ctx.restore();
   }});
-  // two banks framing the way home, leaving the central trail clear between them
-  for (const side of [-1,1]){
-    const x=HW/2+side*475+Math.sin(t*.18)*26;
-    if (onScreen(x,2450,[-200,-100,200,100])) ents.push({ y: mistFoot(2450, 1), f: () => {
-      ctx.save(); ctx.globalAlpha=0.85; paintStorySprite(mistSprite(side+1),x,2450,side); ctx.restore(); } });
-  }
 }
 
 function drawHighland(t){
@@ -704,7 +712,7 @@ function updateNorthPath(){
   const P = S.player, d = d2(P.x,P.y,NORTH_PATH.x,NORTH_PATH.y);
   const near = S.day >= 4 ? 32 : 72;   // the misty gate speaks up as soon as Pip comes close
   if (d > near + 50) S.northArmed = true;
-  if (!S.northArmed || d >= near || S.dialog || S.ending || S.trans) return;
+  if (!S.northArmed || d >= near || S.dialog || eveningLocked() || S.trans) return;
   if (S.day >= 4) { goTo('highland'); return; }
   S.northArmed = false; pop(NORTH_PATH.x, NORTH_PATH.y-46, 'Too misty to climb today');
   if (!S.dialog && !S.northWondered) { S.northWondered = true; gameDelay(() => { if (!S.dialog) speak('pip.north.locked'); }, 350); }

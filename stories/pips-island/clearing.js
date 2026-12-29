@@ -25,8 +25,19 @@ function clearingLeft(){
 function clearingDone(){ return clearingLeft().filter(n=>n===0).length; }
 function clearingNeed(i){ const left=clearingLeft()[i]; return left?CLEAR_PILES[i][CLEAR_PILES[i].length-left]:null; }
 
+// The same big heap as Days 1-5 stays in place. Each rock belongs to its nearest work pile and goes when
+// that pile is cleared; rocks right around a pile still being worked are left out so it stays easy to tap.
+const pileOf=new Map();
+function rockPile(r){
+  if (!pileOf.has(r)) pileOf.set(r,CLEAR_SPOTS.reduce((best,[x,y],i)=>
+    (r[0]-x)**2+(r[1]-y)**2 < (r[0]-CLEAR_SPOTS[best][0])**2+(r[1]-CLEAR_SPOTS[best][1])**2 ? i : best,0));
+  return pileOf.get(r);
+}
 function addClearingRocks(ents){
   const left=clearingLeft();
+  // drawn behind the work piles so the friends' jobs always show on top
+  addRockfall(ents,r=>left[rockPile(r)]>0 && !CLEAR_SPOTS.some(([x,y],i)=>left[i] && Math.abs(r[0]-x)<56 && Math.abs(r[1]-y)<46),
+    ':'+left.map(n=>n?1:0).join(''),true);
   CLEAR_SPOTS.forEach(([x,y],i)=>{
     if (!left[i]) return;
     ents.push({y,f:()=>drawPassPile(i,x,y,left[i])});

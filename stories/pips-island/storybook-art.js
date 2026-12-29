@@ -64,7 +64,12 @@ const sceneLabels = {
   island: 'Pip’s Island', cave: 'Digby’s burrow', cove: 'Seagrass Cove',
   isle: 'Puffin Isle', highland: 'Cloudtop Highlands', deep: 'The Deep',
 };
-const caveGround = () => ['cave', 'cave-digging', 'cave-open'][digStage()];
+const CAVE_STAGES = ['cave', 'cave-digging', 'cave-open'];
+// Show the newest burrow floor that has finished loading, so the floor never blinks dark while Digby starts digging.
+const caveGround = () => {
+  for (let i = digStage(); i > 0; i--) if (storyTerrain[CAVE_STAGES[i]]?.can) return CAVE_STAGES[i];
+  return CAVE_STAGES[0];
+};
 // Only the trail ends extend beyond the original paintings. Feather each
 // strip once on decode, then share it between the camera and the little map.
 const trailEnds = {
@@ -122,7 +127,7 @@ function terrainForScene(scene){
   if (joinedLand(scene)) return ['island',...trailEnds.island,...headlandTiles,'downs'];
   if (scene==='lighthouse') return ['lighthouse','beacon-lit'];
   if (trailEnds[scene]) return [scene,...trailEnds[scene]];
-  if (scene === 'cave') return [caveGround()];
+  if (scene === 'cave') { const st = digStage(); return CAVE_STAGES.slice(Math.max(0, st-1), Math.min(3, st+2)); }
   if (scene === 'cove' || scene === 'isle') return [scene + '-back', scene + '-top'];
   return [scene];
 }
@@ -136,7 +141,6 @@ function prepareScene(scene){
   if (['home','treehouse','workshop','nursery','kitchen'].includes(scene)) groups.push('room-friends');
   if (scene==='nursery' || inMill(scene)) groups.push('room-nests');
   if (scene==='island' && S.day===1) groups.push('kitchen-props','quest-items');
-  if ((scene==='island'||scene==='cove') && S.day>=2) groups.push('mole-cart');
   if (scene==='garden') groups.push('westprops');
   if (S.day===6 && scene==='meadow') groups.push('west-pass');
   if (scene !== 'deep') groups.push('pip-poses', 'pip-extras');

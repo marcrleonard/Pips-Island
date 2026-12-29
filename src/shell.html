@@ -289,7 +289,7 @@ body {
 #library .books { display:flex; flex-wrap:wrap; gap:14px; justify-content:center; }
 #library button { font:inherit; color:inherit; cursor:pointer; border:0; background:none; padding:0; }
 #library .book { width:clamp(108px,17vw,150px); display:flex; flex-direction:column; align-items:center; gap:6px; }
-#library .cover { width:100%; aspect-ratio:3/4; border-radius:8px 14px 14px 8px; background:linear-gradient(160deg,var(--a),var(--b)); border-left:10px solid #0003; box-shadow:0 5px #0003; }
+#library .cover { width:100%; aspect-ratio:3/4; border-radius:8px 14px 14px 8px; background:linear-gradient(160deg,var(--a),var(--b)); border-left:10px solid #0003; box-shadow:0 5px #0003; background-origin:border-box; background-repeat:no-repeat; }
 #library .book:hover .cover,#library .book:focus-visible .cover { transform:translateY(-4px); outline:4px solid #ffca5f; }
 #library .title { font:800 clamp(15px,2.4vmin,21px)/1.15 var(--display); }
 #library .note { font:700 14px var(--display); color:#bc7722; min-height:1em; }

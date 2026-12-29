@@ -50,13 +50,6 @@ function unstickPlayer(){
   const reach = S.scene==="island" ? 700 : 480;  // Old saves may be beyond either northern beach.
   for (let r=10; r<=reach; r+=10) for (let a=0; a<Math.PI*2; a+=Math.PI/12) { const x=P.x+Math.cos(a)*r, y=P.y+Math.sin(a)*r; if (ok(x,y)) { P.x=x; P.y=y; return; } }
 }
-function rideCart(){
-  if(!['island','cove'].includes(S.scene) || !S.visitedCove || S.day<2 || S.dialog || S.ending || S.trans || pendingDialogue===S)return;
-  const to=S.scene==='island'?'cove':'island';
-  goTo(to);
-  Object.assign(S.trans,{cart:true,half:1.15,label:to==='cove'?'To Seagrass Cove':'Home to the oak'});
-  chime([392,523,659],.1);
-}
 function goTo(scene){
   if (!S.trans) {
     S.trans = { to: scene, from: S.scene, t: 0, swapped: false };
@@ -75,11 +68,7 @@ function updateTrans(dt){
   if (!T.swapped && T.t >= half) {
     T.swapped = true; S.scene = T.to; S.trail = []; cam.snap = true;
     const P = S.player;
-    if (T.cart) {
-      Object.assign(P,T.to==='island'?{x:1150,y:1000}:{x:339,y:520});
-      S.coveLadderArmed=false;S.doorArmed=false;
-    }
-    else if (isWest(T.to) || isWest(T.from)) enterWest(T);
+    if (isWest(T.to) || isWest(T.from)) enterWest(T);
     else if (visits[T.to] || visits[T.from]) enterVisit(T);
     else if (T.to==='kitchen' || T.from==='kitchen') enterKitchenDoor(T.to);
     else if (T.sail) arriveBy(T); else
@@ -108,7 +97,7 @@ function updateTrans(dt){
       speak(bakingHint());
     }
     if (S.scene==='cave' && !S.visitedCave) { S.visitedCave = true; speak('pip.cave.first'); }
-    if (S.scene==='cove' && !S.visitedCove) { S.visitedCove = true; renderQuests(); speak(['pip.cove.first','pip.cove.cart']); }
+    if (S.scene==='cove' && !S.visitedCove) { S.visitedCove = true; renderQuests(); speak('pip.cove.first'); }
     if (S.scene==='highland' && !S.visitedHighland) { S.visitedHighland = true; speak('pip.highland.first'); }
     if (S.scene==='deep' && !S.visitedDeep) { S.visitedDeep = true; speak('pip.deep.first'); }
   }
@@ -116,7 +105,7 @@ function updateTrans(dt){
 function updateDoor(){
   const P = S.player, d = d2(P.x,P.y,burrow.x,burrow.y+60);
   if (d > 60) S.doorArmed = true;
-  if (S.doorArmed && d < 30 && !S.dialog && !S.ending) goTo('cave');
+  if (S.doorArmed && d < 30 && !S.dialog && !eveningLocked()) goTo('cave');
 }
 
 // ---------- Crystal song ----------
