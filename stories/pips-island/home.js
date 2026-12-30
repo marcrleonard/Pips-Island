@@ -193,11 +193,11 @@ function drawHome(t,ents){
         paintStorySprite('bluebells',x+6,140,1,.39);
       }
       // the toy boat's picture is centred, so lift it to sit on the shelf like the rest
-      paintStorySprite(items[i],x,i===2?136:139,1,[.86,.95,.48,.35,1.48,.74,.49][i]);
+      paintStorySprite(items[i],x,i===2?129:139,1,[.86,.95,.95,.35,1.48,.74,.49][i]);
       sparkle(x+12,116,t+i);
     });
     // The whale badge from Moonwake hangs on the wall above the shell, so the shell never covers it.
-    if (treasures()[1] && h.beacon?.whales) paintStorySprite('brass-whale',shelfX[1]+2,96,1,.5);
+    if (treasures()[1] && h.beacon?.whales) paintStorySprite('brass-whale',shelfX[1]+2,93,1,.8);
     return;
   }
   const step=gardenStep();
