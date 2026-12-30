@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<!-- Older versions ran from file:///android_asset. Hand their saved game to the app once. -->
+<script>
+var keys = ['pips-island:save', 'pips-island:sound'], found = {};
+for (var i = 0; i < keys.length; i++) {
+  var value = localStorage.getItem(keys[i]);
+  if (value !== null) found[keys[i]] = value;
+}
+Migrate.done(JSON.stringify(found));
+</script>

@@ -6,7 +6,7 @@ import shutil
 import subprocess
 import tempfile
 from pathlib import Path
-from zipfile import ZipFile, ZIP_DEFLATED
+from zipfile import ZipFile, ZIP_DEFLATED, ZIP_STORED
 
 from build import ROOT, build
 
@@ -37,12 +37,20 @@ def setup():
 
 
 def add_game(apk, work):
-    page = work / 'index.html'
-    build(page, include_voices=True)
+    # The page loads each scene's paintings, dialogue and voices as separate files, like the
+    # website. One page with everything embedded (over 200 MB) runs a Fire tablet out of memory.
+    site = work / 'site'
+    page = site / 'index.html'
+    build(page, app=True)
     html = re.sub(r'<link [^>]*https://fonts\.googleapis\.com[^>]*>', '', page.read_text())
     with ZipFile(apk, 'a', ZIP_DEFLATED) as z:
         z.write(work / 'classes.dex', 'classes.dex')
         z.writestr('assets/index.html', html.encode())
+        z.write(ANDROID / 'migrate.html', 'assets/migrate.html')
+        for f in sorted((site / 'assets').iterdir()):
+            z.write(f, 'assets/assets/' + f.name, ZIP_DEFLATED if f.suffix == '.json' else ZIP_STORED)
+        for f in sorted((ROOT / 'audio/voice').rglob('*.mp3')):
+            z.write(f, 'assets/' + f.relative_to(ROOT).as_posix(), ZIP_STORED)
 
 
 def main():
@@ -69,8 +77,9 @@ def main():
             '-o', apk, res)
         run('javac', '-source', '8', '-target', '8', '-bootclasspath', jar,
             '-d', work, ANDROID / 'MainActivity.java')
+        # Include the WebView client, migration bridge and anonymous callbacks.
         run(tools / 'd8', '--lib', jar, '--min-api', '22', '--output', work,
-            work / 'com/marcrleonard/pipsisland/MainActivity.class')
+            *sorted(work.rglob('*.class')))
         add_game(apk, work)
         run(tools / 'zipalign', '-f', '4', apk, aligned)
         run(tools / 'apksigner', 'sign', '--ks', KEY, '--ks-pass', 'file:' + str(PASSWORD),

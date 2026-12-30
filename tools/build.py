@@ -34,7 +34,10 @@ def write_worker(out, resources):
     (out.parent / 'sw.js').write_text(constants + worker, encoding='utf-8')
 
 
-def build(out, hosted=False, include_voices=False):
+def build(out, hosted=False, include_voices=False, app=False):
+    """hosted: the website (scene files beside the page, plus the offline service worker).
+    app: the Fire tablet app (scene files beside the page, no service worker)."""
+    split = hosted or app
     out.parent.mkdir(parents=True, exist_ok=True)
     asset_dir = out.parent / 'assets'
     art_dir = STORY_DIR / 'art'
@@ -42,7 +45,7 @@ def build(out, hosted=False, include_voices=False):
     for group in ('atlases', 'terrain'):
         for entry in art[group].values():
             source = art_dir / entry.pop('file')
-            if hosted:
+            if split:
                 asset_dir.mkdir(exist_ok=True)
                 shutil.copyfile(source, asset_dir / source.name)
                 entry['src'] = f'assets/{source.name}'
@@ -59,7 +62,7 @@ def build(out, hosted=False, include_voices=False):
         scene = max(matches, default=(0, 'island'))[1]
         chunks[scene][name] = conversation
         index[name] = scene
-    if hosted:
+    if split:
         for scene, chunk in chunks.items():
             (asset_dir / f'dialogue-{scene}.json').write_text(encode(chunk), encoding='utf-8')
 
@@ -67,8 +70,8 @@ def build(out, hosted=False, include_voices=False):
     data = {
         'STORY_ART': art,
         'STORY': read_json(STORY_DIR / 'story.json'),
-        'DIALOGUE_INDEX': index if hosted else {},
-        'EMBEDDED_DIALOGUE': {} if hosted else conversations,
+        'DIALOGUE_INDEX': index if split else {},
+        'EMBEDDED_DIALOGUE': {} if split else conversations,
         'CAST': read_json(STORY_DIR / 'cast.json'),
         'AUDIO_MANIFEST': manifest,
         'OFFLINE_VOICES': {path: data_url(ROOT / path, 'audio/mpeg') for path in manifest['files']}
@@ -81,9 +84,10 @@ def build(out, hosted=False, include_voices=False):
                              for file in files)
     shell = (ROOT / 'src/shell.html').read_text(encoding='utf-8')
     world_map = art_dir / 'world-map.webp'
-    if hosted:
+    if split:
         shutil.copyfile(world_map, asset_dir / world_map.name)
         shell = shell.replace('WORLD_MAP_URL', 'assets/' + world_map.name)
+    if hosted:
         resources = {entry['src']: out.parent / entry['src']
                      for group in ('atlases', 'terrain') for entry in art[group].values()}
         resources['assets/' + world_map.name] = asset_dir / world_map.name
