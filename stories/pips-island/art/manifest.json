@@ -3143,6 +3143,8 @@
     "puff-hunt": {
       "file": "puff-hunt.webp"
     },
+    "puff-bather": {"file": "puff-bather.webp"},
+    "puff-tub-room": {"file": "puff-tub-room.webp"},
     "puff-tub": {
       "file": "puff-tub.webp"
     },

@@ -4,8 +4,6 @@ const puffNames=['Puddle','Skipper','Poppy','Moss'];
 const puffToys=['toy-duck','toy-boat','toy-octopus','toy-turtle'];
 const toyNames=['duck','boat','octopus','turtle'];
 const shelfSpots=[[277,118],[404,118],[150,241],[294,241],[400,241],[207,375]];
-// Where the mud is painted on puff-tub-muddy.
-const soapSpots=[[196,229],[527,233],[396,296],[309,209],[357,60],[477,169],[320,296],[435,261]];
 const shellTones=[523,659,784], shellColors=['#71c6bf','#ffd36e','#f59a98'];
 const lullabies=[[0,1,2],[1,2,0,1],[0,2,1,0,2],[2,0,1,2,1,0]];
 const puffSong=[0,1,2,1,0].map(n=>shellTones[n]);
@@ -23,7 +21,7 @@ function startNearbyBath(){
   const i=nests.findIndex(([x,y])=>d2(x,y,S.player.x,S.player.y)<46);
   if (i<0) return false;
   S.bathTarget=-1;
-  if (!['hunt','tub','tub-muddy','tub-left','tub-right','nest','tucked','bath-items'].every(k=>storyAtlases['puff-'+k]?.bmp)) return false;
+  if (!['hunt','tub-room','bather','nest','tucked','bath-items'].every(k=>storyAtlases['puff-'+k]?.bmp)) return false;
   clearGoal(); dragging=false;
   for (const k in keys) keys[k]=false;
   if (!S.home.bathReady && !S.home.pufflings?.some(Boolean)){
@@ -31,6 +29,7 @@ function startNearbyBath(){
     return true;
   }
   puffIndex=i;
+  startPaddling();
   const flock=S.home.pufflings??=[];
   if (!flock[i] || (flock[i].stage==='hunt' && flock[i].level<sleepCount())){
     const level=sleepCount();
@@ -57,6 +56,7 @@ function puffHint(){
 }
 function puffStage(stage){
   const p=currentPuff();
+  if (stage==='soap') startPaddling();
   p.stage=stage; p.spots=[]; puffGuide=false; bathProg={};
   if (stage==='asleep'){
     chime([784,659,523],.24);renderQuests();
@@ -94,75 +94,124 @@ function paintToyShelf(p){
     });
   }
 }
-// Washing is a scrub game like brushing a fossil. The mud and bubbles ride on a
-// puffling who splashes about, a little more with each one Pip tucks in.
-let bathFrame=0, bathProg={}, bathLayer, bathMask;
-// Only the puffling wiggles: it rocks about a point at the waterline, while the
-// room, the tub and the toy stay put.
-const BATH_PIVOT=[360,300];
-function bathSway(t,level){
-  const a=1+level;
-  return {dx:2*a*Math.sin(t*2.7), r:.018*a*Math.sin(t*2.1)};
+// Each piece keeps the coordinate system of the original 720 × 480 painting.
+// The two wing pivots sit behind the breast, with the neck above them.
+const bathParts={
+  left:[480,0,312,222,116,184], right:[800,0,270,222,432,172],
+  body:[0,370,450,240,214,178], head:[0,0,474,360,202,24],
+  lidL:[480,230,150,126,267,107], lidR:[640,230,126,120,401,73],
+};
+// Atlas rectangle, local position, joint, scrub centre.
+const soapSpots=[
+  [480,370,114,96,162,206,'left',198,232],
+  [606,370,96,120,494,196,'right',525,237],
+  [714,370,183,117,346,248,'body',395,297],
+  [480,500,138,114,258,170,'head',310,210],
+  [630,500,174,90,292,34,'head',357,60]
+];
+let bathFrame=0, bathProg={}, bathStart=0, lastSplash=-10, splashSide=1;
+const paddles=[{side:-1},{side:1}];
+function startPaddling(){
+  bathStart=performance.now()/1000;
+  lastSplash=-10;
+  for (const paddle of paddles){
+    paddle.wet=false;
+    paddle.hit=-10;
+  }
 }
-function bathSpot(i,t,level){
-  const [x,y]=soapSpots[i], {dx,r}=bathSway(t,level), c=Math.cos(r), sn=Math.sin(r);
-  const ux=x-BATH_PIVOT[0], uy=y-BATH_PIVOT[1];
-  return [BATH_PIVOT[0]+dx+ux*c-uy*sn, BATH_PIVOT[1]+ux*sn+uy*c];
+function bathPose(t,level){
+  const time=t-bathStart, beat=time*(2.4+.48*level), phase=beat%(Math.PI*4);
+  // Two scoops and a rest. A freshly cleaned patch gets a quick happy flap.
+  const age=Math.max(0,t-lastSplash), kick=Math.max(0,1-age/.64);
+  const stroke=Math.sin(beat)*Math.max(0,Math.min(1,1.45+.95*Math.cos(beat/2)));
+  const reach=Math.max(-.56,Math.min(.56,(.31+.05*level)*stroke+.3*kick*Math.sin(age*10)*splashSide));
+  const bob=3*Math.sin(beat-1)+5*kick;
+  const nod=.035*Math.sin(beat-.65)+.055*kick;
+  return {
+    left:[287,268,-reach-.035,bob], right:[456,263,-reach+.035,bob],
+    body:[362,296,0,bob], head:[363,227,nod,bob+3*Math.cos(beat)],
+    blink:age<.21 || (phase>8.4 && phase<9.04), beat, reach
+  };
 }
-function bathCanvases(){
-  if (bathLayer) return;
-  const mk=()=>{const c=document.createElement('canvas');c.width=1080;c.height=720;return c;};
-  bathLayer=mk(); bathMask=mk();
-  const m=bathMask.getContext('2d');
-  m.filter='blur(22px)'; m.fillStyle='#fff';
-  m.beginPath(); m.ellipse(548,230,372,268,0,0,Math.PI*2); m.fill();
-  // Fade out softly into the water, where the rocking is smallest anyway.
-  m.filter='none'; m.globalCompositeOperation='destination-out';
-  const fade=m.createLinearGradient(0,396,0,452);
-  fade.addColorStop(0,'rgba(0,0,0,0)'); fade.addColorStop(1,'#000');
-  m.fillStyle=fade; m.fillRect(0,396,1080,324);
+function bathSpot(i,pose){
+  const [,,,,,,joint,x,y]=soapSpots[i], [cx,cy,a,dy]=pose[joint];
+  const c=Math.cos(a),s=Math.sin(a);
+  return [cx+(x-cx)*c-(y-cy)*s,cy+dy+(x-cx)*s+(y-cy)*c];
 }
-function drawBathPicture(g,art,sw,clip){
-  g.save();
-  g.translate(BATH_PIVOT[0]+sw.dx,BATH_PIVOT[1]);g.rotate(sw.r);g.translate(-BATH_PIVOT[0],-BATH_PIVOT[1]);
-  if (clip){g.beginPath();g.arc(clip[0],clip[1],clip[2],0,Math.PI*2);g.clip();}
-  g.drawImage(storyAtlases[art].bmp,0,0,720,480);
-  g.restore();
+function bathPiece([sx,sy,w,h,x,y]){
+  bench.drawImage(storyAtlases['puff-bather'].bmp,sx,sy,w,h,x,y,w/1.5,h/1.5);
+}
+function bathJoint(name,pose,p){
+  const [cx,cy,a,dy]=pose[name];
+  bench.save();
+  bench.translate(cx,cy+dy); bench.rotate(a); bench.translate(-cx,-cy);
+  bathPiece(bathParts[name]);
+  if (name==='head' && pose.blink){
+    bathPiece(bathParts.lidL);bathPiece(bathParts.lidR);
+  }
+  if (p.stage==='soap') for (let i=0;i<2+p.level;i++){
+    const spot=soapSpots[i];
+    if (spot[6]!==name || p.spots.includes(i)) continue;
+    const prog=bathProg[i]||0;
+    bench.globalAlpha=1-prog;
+    bathPiece(spot);
+  }
+  bench.restore();
+}
+function bathWater(pose,t){
+  // A wing dipping into the water starts a ripple and a short spray.
+  for(const paddle of paddles){
+    const {side}=paddle, x=360+side*184, y=312;
+    const dip=-side*pose.reach;
+    if (dip>.25 && !paddle.wet){
+      paddle.hit=t;
+      paddle.wet=true;
+    }
+    if (dip<.14) paddle.wet=false;
+    const age=(t-paddle.hit)/.72;
+    if (age>=1 || age<0) continue;
+    bench.save();
+    bench.globalAlpha=(1-age)*.83;
+    bench.strokeStyle='#ecffef';bench.lineWidth=1.6;
+    bench.beginPath();bench.ellipse(x,y,18+55*age,4+10*age,0,0,Math.PI*2);bench.stroke();
+    for(let j=0;j<6;j++){
+      const u=(age-j*.035)*1.5;
+      if(u<0 || u>1) continue;
+      const size=6+j%3*2;
+      bench.drawImage(storyAtlases['puff-bather'].bmp,780,230,24,30,
+        x+side*(j-2)*23*u,y-4*u*(1-u)*(35+19*(j%3)),size,size*1.25);
+    }
+    bench.restore();
+  }
 }
 function drawBathFrame(p,t){
-  const {stage,spots,level}=p, count=2+level, sw=bathSway(t,level);
-  const art=stage==='soap'?'puff-tub-muddy':'puff-tub';
-  bathCanvases();
+  const {stage,spots,level}=p, count=2+level, pose=bathPose(t,level);
   bench.setTransform(1.5,0,0,1.5,0,0);
-  // The still painting first, then the rocking puffling feathered on top.
-  bench.drawImage(storyAtlases[art].bmp,0,0,720,480);
-  const g=bathLayer.getContext('2d');
-  g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.clearRect(0,0,1080,720);
-  g.setTransform(1.5,0,0,1.5,0,0);
-  drawBathPicture(g,art,sw);
-  if (stage==='soap'){
-    soapSpots.forEach(([x,y],i)=>{
-      const prog=spots.includes(i)||i>=count?1:bathProg[i]||0;
-      if (prog>0) drawBathPicture(g,'puff-tub',sw,[x,y,58*Math.min(1,prog*1.15)]);
-    });
-  }
-  g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='destination-in';g.drawImage(bathMask,0,0);
-  g.globalCompositeOperation='source-over';
-  bench.drawImage(bathLayer,0,0,720,480);
-  food(puffToys[puffIndex],144,306,94);
-  recipeLabel(stage==='soap'?'Rub the mud away':'Rub the bubbles away',spots.length+'/'+count);
+  bench.drawImage(storyAtlases['puff-tub-room'].bmp,0,0,720,480);
+  bench.save();
+  bench.beginPath();bench.moveTo(0,0);bench.lineTo(720,0);bench.lineTo(720,290);
+  bench.quadraticCurveTo(360,360+5*Math.sin(pose.beat),0,290);bench.closePath();bench.clip();
+  for(const name of ['body','left','right','head']) bathJoint(name,pose,p);
+  bench.restore();
+  bathWater(pose,t);
+  food(puffToys[puffIndex],144+4*Math.sin(t*2),306+3*Math.sin(pose.beat-.6),94,.07*Math.sin(pose.beat));
   disc(630,396,70,'#713f24');disc(630,396,65,'#fff3d5');
+  if (stage==='dry'){
+    food('puff-towel',630,396,126);
+    puffRing(630,396,64);
+    return;
+  }
   food('puff-'+(stage==='soap'?'soap':'jug'),630,396,126);
   let first=true;
-  for (let i=0;i<count;i++){
-    if (spots.includes(i)) continue;
-    const [x,y]=bathSpot(i,t,level), prog=bathProg[i]||0;
-    if (stage==='rinse'){
+  for(let i=0;i<count;i++){
+    if(spots.includes(i)) continue;
+    const [x,y]=bathSpot(i,pose), prog=bathProg[i]||0;
+    if(stage==='rinse'){
       bench.save();bench.globalAlpha=1-.8*prog;
       food('puff-foam',x,y,137*(1-.35*prog));
       bench.restore();
     }
-    if (puffGuide && first) puffRing(x,y,50);
+    if(puffGuide && first) puffRing(x,y,50);
     first=false;
   }
 }
@@ -170,30 +219,27 @@ function bathLoop(now){
   bathFrame=0;
   if (!recipe.open || S.scene!=='nursery') return;
   const p=currentPuff();
-  if (!p || !['soap','rinse'].includes(p.stage)) return;
+  if (!p || !['soap','rinse','dry'].includes(p.stage)) return;
   drawBathFrame(p,now/1000);
   bathFrame=requestAnimationFrame(bathLoop);
 }
 function paintBath(p){
-  const {stage}=p;
-  if (stage==='dry'){
-    stationBackground('puff-tub-left');
-    food(puffToys[puffIndex],144,306,94);
-    recipeLabel('Tap the towel',puffNames[puffIndex]);
-    disc(630,396,70,'#713f24');disc(630,396,65,'#fff3d5');
-    food('puff-towel',630,396,126);
-    puffRing(630,396,64);
-    recipeButton(630,396,150,150,'Dry with the towel',()=>puffStage('song'));
-    return;
-  }
   cancelAnimationFrame(bathFrame);
   for (const button of station.querySelectorAll('button')) button.remove();
+  if (p.stage==='dry'){
+    recipeLabel('Tap the towel',puffNames[puffIndex]);
+    recipeButton(630,396,150,150,'Dry with the towel',()=>puffStage('song'));
+  } else {
+    recipeLabel(p.stage==='soap'?'Rub the mud away':'Rub the bubbles away',p.spots.length+'/'+(2+p.level));
+  }
+  drawBathFrame(p,performance.now()/1000);
   bathFrame=requestAnimationFrame(bathLoop);
 }
 function washSpot(i){
   const p=currentPuff();
   if (p.spots.includes(i)) return;
   p.spots.push(i);
+  lastSplash=performance.now()/1000; splashSide=i%2?1:-1;
   chime([440+80*p.spots.length,700+80*p.spots.length],.05);
   if (p.spots.length===2+p.level) puffStage(p.stage==='soap'?'rinse':'dry');
   else paintPuff();
@@ -210,10 +256,10 @@ station.addEventListener('pointerdown',e=>{
   let last=at(e);
   function rub(x,y,amount){
     if (p.stage!==stage) return;
-    const t=performance.now()/1000;
+    const pose=bathPose(performance.now()/1000,p.level);
     for (let i=0;i<2+p.level;i++){
       if (p.spots.includes(i)) continue;
-      const [sx,sy]=bathSpot(i,t,p.level);
+      const [sx,sy]=bathSpot(i,pose);
       if (d2(sx,sy,x,y)>58) continue;
       bathProg[i]=(bathProg[i]||0)+amount;
       if (bathProg[i]>=1){ delete bathProg[i]; washSpot(i); }
